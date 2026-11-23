@@ -34,3 +34,11 @@ work/
 
 # Local delivery archives and extracted source snapshots
 /交付资料/
+
+# Repository exports, private key containers and local configuration
+*.bundle
+*.p12
+*.pfx
+*.jks
+assistant.properties
+demo-accounts.json

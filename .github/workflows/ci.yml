@@ -23,6 +23,10 @@ jobs:
           node-version: '24.21.0'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - name: Check tracked files for local credentials and build outputs
+        run: |
+          python3 scripts/check_repository.py
+          python3 scripts/test_repository_check.py
       - name: Frozen migrations and module dependencies
         run: |
           python3 skills/project-scaffold/scripts/scaffold.py --root . --check
