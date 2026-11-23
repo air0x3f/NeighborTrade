@@ -1,0 +1,87 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam ArrowColor #285C45
+skinparam classBackgroundColor #F2F7F3
+skinparam componentBackgroundColor #F2F7F3
+skinparam rectangleBackgroundColor #F2F7F3
+hide empty members
+class User {
+id: Long
+status: UserStatus
+}
+class Product {
+intentType: SALE / GIFT / EXCHANGE
+exchangeTerms
+id: Long
+auditStatus
+listingStatus
+version
+}
+class ProductImage {
+objectKey
+cover
+order
+}
+class ProductAudit {
+decision
+reviewerId
+}
+class Reservation {
+status
+respondByAt
+activeProductId
+}
+class ReservationSnapshot {
+intentType
+exchangeTerms
+price
+title
+location
+}
+class TradeArrangement {
+versionNo
+buyerConfirmedAt
+sellerConfirmedAt
+}
+class CancellationRequest {
+status
+noticeNotificationId
+}
+class CaseDeadline {
+startedAt
+deadlineAt
+status
+}
+class Notification {
+deliveryStatus
+sentAt
+dedupeKey
+}
+class ScheduledTask {
+leaseToken
+attemptCount
+status
+}
+class Review {
+rating
+reviewerId
+revieweeId
+}
+User "1" -- "0..*" Product : seller
+Product "1" *-- "0..*" ProductImage
+Product "1" -- "0..*" ProductAudit
+Product "1" -- "0..*" Reservation
+Reservation "1" *-- "1" ReservationSnapshot
+Reservation "1" -- "0..*" TradeArrangement
+Reservation "1" -- "0..*" CancellationRequest
+CancellationRequest "1" -- "0..1" CaseDeadline : 本阶段取消确认期限
+CancellationRequest "1" ..> "0..*" Notification : business_type/id 逻辑关联
+Notification "1" ..> "0..*" ScheduledTask : 逻辑关联；无 FK
+Reservation "1" -- "0..2" Review
+note bottom of ScheduledTask : 类图表达职责和逻辑关联\n虚线不表示数据库已有外键
+@enduml

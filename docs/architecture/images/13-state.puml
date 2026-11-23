@@ -1,0 +1,31 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam ArrowColor #285C45
+skinparam classBackgroundColor #F2F7F3
+skinparam componentBackgroundColor #F2F7F3
+skinparam rectangleBackgroundColor #F2F7F3
+[*] --> PENDING : 创建预约 / 占用商品
+PENDING --> ACCEPTED : 卖家接受
+PENDING --> REJECTED : 卖家拒绝
+PENDING --> EXPIRED : 24h 未响应
+PENDING --> CANCELLED : 买家撤回
+ACCEPTED --> CANCEL_PENDING : 发起取消协商
+CANCEL_PENDING --> ACCEPTED : 拒绝 / 撤回
+CANCEL_PENDING --> CANCELLED : 对方同意
+CANCEL_PENDING --> PLATFORM_REVIEW : 已成功通知后 48h 仍未达成一致
+ACCEPTED --> COMPLETED : 当前上下文下双方确认完成
+COMPLETED --> [*]
+REJECTED --> [*]
+EXPIRED --> [*]
+CANCELLED --> [*]
+state "PLATFORM_REVIEW\n仍占用，平台独立处理" as PLATFORM_REVIEW
+note right of PLATFORM_REVIEW : 不自动同意，不释放商品
+note right of COMPLETED : 同事务商品改为 SOLD
+PLATFORM_REVIEW --> FORCE_TERMINATED : 平台独立决定终止
+FORCE_TERMINATED --> [*]
+@enduml

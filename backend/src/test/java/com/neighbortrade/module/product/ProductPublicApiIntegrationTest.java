@@ -1,0 +1,309 @@
+package com.neighbortrade.module.product;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.neighbortrade.common.id.SnowflakeIdGenerator;
+import com.neighbortrade.module.product.entity.AuditStatus;
+import com.neighbortrade.module.product.entity.ListingStatus;
+import com.neighbortrade.common.contract.ReservationStatus;
+import com.neighbortrade.module.user.entity.UserStatus;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Transactional
+class ProductPublicApiIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private SnowflakeIdGenerator idGenerator;
+
+    private ProductTestFixture fixture;
+
+    @BeforeEach
+    void setUp() {
+        fixture = new ProductTestFixture(jdbcTemplate, idGenerator);
+    }
+
+    @Test
+    void defaultListReturnsOnlyFreePublicProducts() throws Exception {
+        FixtureData data = fixtureWithFreeAndReserved();
+
+        JsonNode body = list("?size=50&categoryId=" + data.categoryId());
+        List<Long> ids = contentIds(body);
+        assertThat(ids).contains(data.freeProductId());
+        assertThat(ids).doesNotContain(data.reservedProductId());
+    }
+
+    @Test
+    void availabilityReservedReturnsOnlyReservedProducts() throws Exception {
+        FixtureData data = fixtureWithFreeAndReserved();
+
+        List<Long> reserved = contentIds(list(
+                "?size=50&categoryId=" + data.categoryId() + "&availability=RESERVED"));
+        assertThat(reserved).containsExactly(data.reservedProductId());
+
+        List<Long> all = contentIds(list(
+                "?size=50&categoryId=" + data.categoryId() + "&availability=ALL"));
+        assertThat(all).contains(data.freeProductId(), data.reservedProductId());
+    }
+
+    @Test
+    void freeProductDetailIsPublicAndDoesNotExposeReservationPrivateData() throws Exception {
+        FixtureData data = fixtureWithFreeAndReserved();
+
+        mockMvc.perform(get("/api/products/{id}", data.freeProductId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.id").value(data.freeProductId()))
+                .andExpect(jsonPath("$.data.availability").value("FREE"))
+                .andExpect(jsonPath("$.data.title").value(data.freeTitle()))
+                .andExpect(jsonPath("$.data.auditStatus").doesNotExist())
+                .andExpect(jsonPath("$.data.listingStatus").doesNotExist())
+                .andExpect(jsonPath("$.data.auditorId").doesNotExist())
+                .andExpect(jsonPath("$.data.auditNote").doesNotExist())
+                .andExpect(jsonPath("$.data.buyerId").doesNotExist())
+                .andExpect(jsonPath("$.data.requestMessage").doesNotExist())
+                .andExpect(jsonPath("$.data.seller.email").doesNotExist())
+                .andExpect(jsonPath("$.data.seller.phone").doesNotExist());
+    }
+
+    @Test
+    void reservedProductDetailIsPublicAndExplicitlyReserved() throws Exception {
+        FixtureData data = fixtureWithFreeAndReserved();
+        jdbcTemplate.update("UPDATE reservations SET request_message = ? WHERE product_id = ?",
+                "SECRET_BUYER_MESSAGE", data.reservedProductId());
+
+        MvcResult result = mockMvc.perform(get("/api/products/{id}", data.reservedProductId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.id").value(data.reservedProductId()))
+                .andExpect(jsonPath("$.data.availability").value("RESERVED"))
+                .andReturn();
+
+        String response = result.getResponse().getContentAsString();
+        assertThat(response).doesNotContain("SECRET_BUYER_MESSAGE");
+        assertThat(response).doesNotContain("auditNote");
+        assertThat(response).doesNotContain("buyerId");
+    }
+
+    @Test
+    void completedReservationWithListedProductIsExcludedAsCorruptData() throws Exception {
+        long seller = fixture.createUser(UserStatus.ACTIVE);
+        long buyer = fixture.createUser(UserStatus.ACTIVE);
+        long category = fixture.createCategory(null, unique("COMPLETED_LISTED_CAT"), 1, true);
+        long product = fixture.createProduct(seller, category, unique("completed-listed"),
+                AuditStatus.APPROVED, ListingStatus.LISTED);
+        fixture.createReservation(product, buyer, seller, ReservationStatus.COMPLETED);
+
+        assertThat(contentIds(list("?size=50&categoryId=" + category))).doesNotContain(product);
+        mockMvc.perform(get("/api/products/{id}", product))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void completedReservationWithSoldProductIsNotPublic() throws Exception {
+        long seller = fixture.createUser(UserStatus.ACTIVE);
+        long buyer = fixture.createUser(UserStatus.ACTIVE);
+        long category = fixture.createCategory(null, unique("COMPLETED_SOLD_CAT"), 1, true);
+        long product = fixture.createProduct(seller, category, unique("completed-sold"),
+                AuditStatus.APPROVED, ListingStatus.SOLD);
+        fixture.createReservation(product, buyer, seller, ReservationStatus.COMPLETED);
+
+        assertThat(contentIds(list("?size=50&categoryId=" + category))).doesNotContain(product);
+        mockMvc.perform(get("/api/products/{id}", product))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void cancelledReservationWithListedProductIsFreeAndPublic() throws Exception {
+        long seller = fixture.createUser(UserStatus.ACTIVE);
+        long buyer = fixture.createUser(UserStatus.ACTIVE);
+        long category = fixture.createCategory(null, unique("CANCELLED_LISTED_CAT"), 1, true);
+        long product = fixture.createProduct(seller, category, unique("cancelled-listed"),
+                AuditStatus.APPROVED, ListingStatus.LISTED);
+        fixture.createReservation(product, buyer, seller, ReservationStatus.CANCELLED);
+
+        assertThat(contentIds(list("?size=50&categoryId=" + category))).containsExactly(product);
+        mockMvc.perform(get("/api/products/{id}", product))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.availability").value("FREE"));
+    }
+
+    @Test
+    void acceptedReservationWithListedProductIsReservedAndPublic() throws Exception {
+        long seller = fixture.createUser(UserStatus.ACTIVE);
+        long buyer = fixture.createUser(UserStatus.ACTIVE);
+        long category = fixture.createCategory(null, unique("ACCEPTED_LISTED_CAT"), 1, true);
+        long product = fixture.createProduct(seller, category, unique("accepted-listed"),
+                AuditStatus.APPROVED, ListingStatus.LISTED);
+        fixture.createReservation(product, buyer, seller, ReservationStatus.ACCEPTED);
+
+        assertThat(contentIds(list("?size=50&categoryId=" + category
+                + "&availability=RESERVED"))).containsExactly(product);
+        mockMvc.perform(get("/api/products/{id}", product))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.availability").value("RESERVED"));
+    }
+
+    @Test
+    void soldProductDetailIsUniformlyNotFound() throws Exception {
+        long seller = fixture.createUser(UserStatus.ACTIVE);
+        long category = fixture.createCategory(null, unique("SOLD_CAT"), 1, true);
+        long product = fixture.createProduct(
+                seller, category, unique("sold"), AuditStatus.APPROVED, ListingStatus.SOLD);
+
+        mockMvc.perform(get("/api/products/{id}", product))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+    }
+
+    @Test
+    void hiddenAuditAndListingStatesAreNotListedOrVisible() throws Exception {
+        long seller = fixture.createUser(UserStatus.ACTIVE);
+        long category = fixture.createCategory(null, unique("HIDDEN_CAT"), 1, true);
+        List<Long> hidden = new ArrayList<>();
+        hidden.add(fixture.createProduct(seller, category, unique("pending"),
+                AuditStatus.PENDING, ListingStatus.DRAFT));
+        hidden.add(fixture.createProduct(seller, category, unique("rejected"),
+                AuditStatus.REJECTED, ListingStatus.DRAFT));
+        hidden.add(fixture.createProduct(seller, category, unique("delisted"),
+                AuditStatus.APPROVED, ListingStatus.DELISTED));
+        hidden.add(fixture.createProduct(seller, category, unique("draft"),
+                AuditStatus.APPROVED, ListingStatus.DRAFT));
+
+        List<Long> listed = contentIds(list("?size=50&categoryId=" + category));
+        assertThat(listed).doesNotContainAnyElementsOf(hidden);
+        for (Long id : hidden) {
+            mockMvc.perform(get("/api/products/{id}", id))
+                    .andExpect(status().isNotFound());
+        }
+    }
+
+    @Test
+    void bannedSellerProductsAreHiddenFromListAndDetail() throws Exception {
+        long seller = fixture.createUser(UserStatus.BANNED);
+        long category = fixture.createCategory(null, unique("BANNED_CAT"), 1, true);
+        long product = fixture.createProduct(seller, category, unique("banned"),
+                AuditStatus.APPROVED, ListingStatus.LISTED);
+
+        assertThat(contentIds(list("?size=50&categoryId=" + category))).doesNotContain(product);
+        mockMvc.perform(get("/api/products/{id}", product))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void inactiveCategoryAndChildOfInactiveCategoryAreHidden() throws Exception {
+        long seller = fixture.createUser(UserStatus.ACTIVE);
+        long inactive = fixture.createCategory(null, unique("INACTIVE_PARENT"), 1, false);
+        long activeChild = fixture.createCategory(inactive, unique("ACTIVE_CHILD"), 1, true);
+        long product = fixture.createProduct(seller, activeChild, unique("inactive-cat"),
+                AuditStatus.APPROVED, ListingStatus.LISTED);
+
+        assertThat(contentIds(list("?size=50&categoryId=" + activeChild))).doesNotContain(product);
+        mockMvc.perform(get("/api/products/{id}", product))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void keywordCategoryConditionAndRegionFiltersWork() throws Exception {
+        long seller = fixture.createUser(UserStatus.ACTIVE);
+        long category = fixture.createCategory(null, unique("FILTER_CAT"), 1, true);
+        long product = fixture.createProduct(seller, category, unique("Stage0Camera"),
+                AuditStatus.APPROVED, ListingStatus.LISTED);
+
+        List<Long> byKeyword = contentIds(list("?size=50&categoryId=" + category
+                + "&keyword=Stage0Camera"));
+        assertThat(byKeyword).containsExactly(product);
+
+        assertThat(contentIds(list("?size=50&categoryId=" + category
+                + "&conditionCode=GOOD&provinceCode=310000&cityCode=310100")))
+                .containsExactly(product);
+        assertThat(contentIds(list("?size=50&categoryId=" + category
+                + "&conditionCode=NEW"))).isEmpty();
+    }
+
+    @Test
+    void invalidQueryParametersReturnValidationErrors() throws Exception {
+        mockMvc.perform(get("/api/products").param("availability", "UNKNOWN"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        mockMvc.perform(get("/api/products").param("size", "51"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/products").param("page", "-1"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/products").param("conditionCode", "MINT"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/products").param("provinceCode", "abc"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/products").param("page", "abc"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void publicProductWithoutCategorySafetyIsNotFound() throws Exception {
+        mockMvc.perform(get("/api/products/{id}", 999999999L))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+    }
+
+    private FixtureData fixtureWithFreeAndReserved() {
+        long seller = fixture.createUser(UserStatus.ACTIVE);
+        long buyer = fixture.createUser(UserStatus.ACTIVE);
+        long category = fixture.createCategory(null, unique("FREE_RESERVED_CAT"), 1, true);
+        long freeProduct = fixture.createProduct(seller, category, unique("free"),
+                AuditStatus.APPROVED, ListingStatus.LISTED);
+        long reservedProduct = fixture.createProduct(seller, category, unique("reserved"),
+                AuditStatus.APPROVED, ListingStatus.LISTED);
+        fixture.createReservation(reservedProduct, buyer, seller, ReservationStatus.PENDING);
+        return new FixtureData(category, freeProduct, reservedProduct,
+                jdbcTemplate.queryForObject("SELECT title FROM products WHERE id = ?",
+                        String.class, freeProduct));
+    }
+
+    private JsonNode list(String query) throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/products" + query))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(result.getResponse().getContentAsString());
+    }
+
+    private static List<Long> contentIds(JsonNode body) {
+        List<Long> ids = new ArrayList<>();
+        body.path("data").path("content").forEach(node -> ids.add(node.path("id").asLong()));
+        return ids;
+    }
+
+    private static String unique(String prefix) {
+        return prefix + "_" + UUID.randomUUID().toString().replace("-", "").substring(0, 10);
+    }
+
+    private record FixtureData(long categoryId, long freeProductId, long reservedProductId,
+                               String freeTitle) {
+    }
+}

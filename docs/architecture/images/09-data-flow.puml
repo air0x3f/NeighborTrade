@@ -1,0 +1,30 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam ArrowColor #285C45
+skinparam classBackgroundColor #F2F7F3
+skinparam componentBackgroundColor #F2F7F3
+skinparam rectangleBackgroundColor #F2F7F3
+start
+:校验身份 / 商品可预约;
+:锁商品并写预约、快照及元数据;
+:同事务写通知与持久任务;
+:提交;
+fork
+ :返回调用者;
+fork again
+ :短事务 claim 并提交租约;
+ :按类型调用处理器;
+ :IN_APP 通知 PENDING -> SENT;
+ :成功记录 attempt；原始取消通知激活期限;
+end fork
+:双方当前条款下确认完成;
+:同事务预约 COMPLETED + 商品 SOLD + 审计;
+:参与者写不可变评价;
+:按需 SQL 聚合公开星级分布;
+stop
+@enduml

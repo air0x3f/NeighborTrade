@@ -1,0 +1,170 @@
+# 真实源码盘点
+
+自动生成；包占位不算已实现模块。路由为候选，正式覆盖依据运行时测试。
+
+| 模块 | Java 文件数 |
+|---|---|
+| admin | 11 |
+| assistant | 4 |
+| dispute | 15 |
+| notification | 11 |
+| product | 66 |
+| reservation | 38 |
+| review | 7 |
+| user | 22 |
+
+## 业务模块依赖
+
+- admin → product
+- admin → user
+- dispute → notification
+- dispute → product
+- dispute → reservation
+- product → user
+- reservation → notification
+- reservation → product
+- reservation → user
+- review → notification
+- review → product
+- review → reservation
+
+## 路由候选
+
+| 方法 | 路由 | 源文件 |
+|---|---|---|
+| GET | /api/admin/ping | backend\src\main\java\com\neighbortrade\module\admin\controller\AdminAccessController.java |
+| POST | /api/admin/products/{productId}/force-delist | backend\src\main\java\com\neighbortrade\module\admin\controller\AdminProductController.java |
+| GET | /api/admin/users | backend\src\main\java\com\neighbortrade\module\admin\controller\AdminUserController.java |
+| POST | /api/admin/users/{id}/roles | backend\src\main\java\com\neighbortrade\module\admin\controller\AdminUserController.java |
+| GET | /api/admin/audit-logs | backend\src\main\java\com\neighbortrade\module\admin\controller\AdminUserController.java |
+| GET | /api/admin/calendars | backend\src\main\java\com\neighbortrade\module\admin\controller\AdminUserController.java |
+| POST | /api/admin/calendars/{year}/verify-source | backend\src\main\java\com\neighbortrade\module\admin\controller\AdminUserController.java |
+| GET | /api/auditor/products/pending | backend\src\main\java\com\neighbortrade\module\admin\controller\AuditorProductController.java |
+| GET | /api/auditor/products/{productId} | backend\src\main\java\com\neighbortrade\module\admin\controller\AuditorProductController.java |
+| GET | /api/auditor/products/{productId}/images/{imageId}/content | backend\src\main\java\com\neighbortrade\module\admin\controller\AuditorProductController.java |
+| POST | /api/auditor/products/{productId}/approve | backend\src\main\java\com\neighbortrade\module\admin\controller\AuditorProductController.java |
+| POST | /api/auditor/products/{productId}/reject | backend\src\main\java\com\neighbortrade\module\admin\controller\AuditorProductController.java |
+| GET | /api/admin/cancellation-reviews | backend\src\main\java\com\neighbortrade\module\admin\controller\CancellationReviewController.java |
+| GET | /api/admin/cancellation-reviews/{id} | backend\src\main\java\com\neighbortrade\module\admin\controller\CancellationReviewController.java |
+| GET | /api/assistant/status | backend\src\main\java\com\neighbortrade\module\assistant\AssistantController.java |
+| POST | /api/assistant/chat | backend\src\main\java\com\neighbortrade\module\assistant\AssistantController.java |
+| GET | /api/cases | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| GET | /api/cases/{id} | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/cases | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/cases/{id}/statements | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/cases/{id}/evidences | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/cases/{id}/review-evidences | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| GET | /api/evidences/{id}/content | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/evidences/{id}/review | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/cases/{id}/contacts | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/cases/{id}/reservation-resolution | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/cases/{id}/decisions | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/governance-windows/{id}/extend | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| GET | /api/admin/cases/{id}/assignees | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/cases/{id}/assignment | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/cases/{id}/handover-reviews | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| GET | /api/appeals | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| GET | /api/appeals/{id} | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/decisions/{id}/appeals | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/appeals/{id}/review | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/appeals/{id}/reexaminations | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| GET | /api/reexaminations/{id}/kind | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| GET | /api/reexaminations/{id} | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/reexaminations/{id}/accept | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/reexaminations/{id}/replies | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/reexaminations/{id}/review | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| GET | /api/punishments | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| GET | /api/punishments/{id} | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/punishments | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/punishments/{id}/approval | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/punishments/{id}/pause-requests | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/punishment-pauses/{id}/review | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| GET | /api/association-cases | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| GET | /api/association-cases/{id} | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/association-cases | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/association-cases/{id}/statements | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/association-cases/{id}/evidences | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/association-cases/{id}/extend | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/association-cases/{id}/decision | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/association-cases/{id}/appeals | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| GET | /api/association-appeals/{id} | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/association-appeals/{id}/review | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/association-appeals/{id}/reexaminations | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| GET | /api/association-reexaminations/{id} | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/association-reexaminations/{id}/accept | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/association-reexaminations/{id}/replies | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| POST | /api/admin/association-reexaminations/{id}/review | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| GET | /api/my/notifications/unread-count | backend\src\main\java\com\neighbortrade\module\notification\controller\NotificationController.java |
+| POST | /api/my/notifications/{id}/read | backend\src\main\java\com\neighbortrade\module\notification\controller\NotificationController.java |
+| GET | /api/my/notifications | backend\src\main\java\com\neighbortrade\module\notification\controller\NotificationController.java |
+| GET | /api/categories/tree | backend\src\main\java\com\neighbortrade\module\product\controller\CategoryController.java |
+| GET | /api/my/products/{productId} | backend\src\main\java\com\neighbortrade\module\product\controller\MyProductController.java |
+| GET | /api/my/products | backend\src\main\java\com\neighbortrade\module\product\controller\MyProductController.java |
+| GET | /api/products/{productId}/images/{imageId} | backend\src\main\java\com\neighbortrade\module\product\controller\ProductImageController.java |
+| POST | /api/my/products/{productId}/images | backend\src\main\java\com\neighbortrade\module\product\controller\ProductImageManagementController.java |
+| GET | /api/my/products/{productId}/images/{imageId}/content | backend\src\main\java\com\neighbortrade\module\product\controller\ProductImageManagementController.java |
+| GET | /api/my/products/{productId}/images | backend\src\main\java\com\neighbortrade\module\product\controller\ProductImageManagementController.java |
+| PUT | /api/my/products/{productId}/images/order | backend\src\main\java\com\neighbortrade\module\product\controller\ProductImageManagementController.java |
+| PUT | /api/my/products/{productId}/images/{imageId}/cover | backend\src\main\java\com\neighbortrade\module\product\controller\ProductImageManagementController.java |
+| DELETE | /api/my/products/{productId}/images/{imageId} | backend\src\main\java\com\neighbortrade\module\product\controller\ProductImageManagementController.java |
+| POST | /api/products | backend\src\main\java\com\neighbortrade\module\product\controller\ProductManagementController.java |
+| PUT | /api/products/{productId} | backend\src\main\java\com\neighbortrade\module\product\controller\ProductManagementController.java |
+| GET | /api/products | backend\src\main\java\com\neighbortrade\module\product\controller\PublicProductController.java |
+| GET | /api/products/{productId} | backend\src\main\java\com\neighbortrade\module\product\controller\PublicProductController.java |
+| POST | /api/my/products/{productId}/submit-audit | backend\src\main\java\com\neighbortrade\module\product\controller\SellerProductWorkflowController.java |
+| GET | /api/my/products/{productId}/audit-history | backend\src\main\java\com\neighbortrade\module\product\controller\SellerProductWorkflowController.java |
+| POST | /api/my/products/{productId}/list | backend\src\main\java\com\neighbortrade\module\product\controller\SellerProductWorkflowController.java |
+| POST | /api/my/products/{productId}/delist | backend\src\main\java\com\neighbortrade\module\product\controller\SellerProductWorkflowController.java |
+| POST | /api/reservations/{reservationId}/cancellation-requests | backend\src\main\java\com\neighbortrade\module\reservation\controller\CancellationController.java |
+| GET | /api/reservations/{reservationId}/cancellation-requests | backend\src\main\java\com\neighbortrade\module\reservation\controller\CancellationController.java |
+| GET | /api/cancellation-requests/{id} | backend\src\main\java\com\neighbortrade\module\reservation\controller\CancellationController.java |
+| POST | /api/cancellation-requests/{id}/approve | backend\src\main\java\com\neighbortrade\module\reservation\controller\CancellationController.java |
+| POST | /api/cancellation-requests/{id}/reject | backend\src\main\java\com\neighbortrade\module\reservation\controller\CancellationController.java |
+| POST | /api/cancellation-requests/{id}/withdraw | backend\src\main\java\com\neighbortrade\module\reservation\controller\CancellationController.java |
+| GET | /api/reservations/{reservationId}/completion-confirmations | backend\src\main\java\com\neighbortrade\module\reservation\controller\CompletionController.java |
+| POST | /api/reservations/{reservationId}/completion-confirmations | backend\src\main\java\com\neighbortrade\module\reservation\controller\CompletionController.java |
+| POST | /api/exchanges | backend\src\main\java\com\neighbortrade\module\reservation\controller\ExchangeController.java |
+| GET | /api/my/exchanges | backend\src\main\java\com\neighbortrade\module\reservation\controller\ExchangeController.java |
+| GET | /api/exchanges/{id} | backend\src\main\java\com\neighbortrade\module\reservation\controller\ExchangeController.java |
+| POST | /api/exchanges/{id}/accept | backend\src\main\java\com\neighbortrade\module\reservation\controller\ExchangeController.java |
+| POST | /api/exchanges/{id}/reject | backend\src\main\java\com\neighbortrade\module\reservation\controller\ExchangeController.java |
+| POST | /api/exchanges/{id}/withdraw | backend\src\main\java\com\neighbortrade\module\reservation\controller\ExchangeController.java |
+| GET | /api/reservations/{id}/exchange | backend\src\main\java\com\neighbortrade\module\reservation\controller\ExchangeController.java |
+| GET | /api/exchanges/{id}/snapshots/{snapshot}/images/{image}/content | backend\src\main\java\com\neighbortrade\module\reservation\controller\ExchangeController.java |
+| POST | /api/reservations | backend\src\main\java\com\neighbortrade\module\reservation\controller\ReservationController.java |
+| GET | /api/reservations/{reservationId} | backend\src\main\java\com\neighbortrade\module\reservation\controller\ReservationController.java |
+| GET | /api/reservations/{reservationId}/snapshot-images/{imageId}/content | backend\src\main\java\com\neighbortrade\module\reservation\controller\ReservationController.java |
+| GET | /api/my/reservations | backend\src\main\java\com\neighbortrade\module\reservation\controller\ReservationController.java |
+| POST | /api/reservations/{reservationId}/withdraw | backend\src\main\java\com\neighbortrade\module\reservation\controller\ReservationController.java |
+| POST | /api/seller/reservations/{reservationId}/accept | backend\src\main\java\com\neighbortrade\module\reservation\controller\SellerReservationController.java |
+| POST | /api/seller/reservations/{reservationId}/reject | backend\src\main\java\com\neighbortrade\module\reservation\controller\SellerReservationController.java |
+| POST | /api/reservations/{reservationId}/trade-arrangements | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeArrangementController.java |
+| GET | /api/reservations/{reservationId}/trade-arrangements | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeArrangementController.java |
+| GET | /api/trade-arrangements/{id} | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeArrangementController.java |
+| POST | /api/trade-arrangements/{id}/confirm | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeArrangementController.java |
+| POST | /api/trade-arrangements/{id}/reject | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeArrangementController.java |
+| POST | /api/products/{product}/waitlist | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeCoordinationController.java |
+| GET | /api/my/waitlist | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeCoordinationController.java |
+| POST | /api/my/waitlist/{entry}/withdraw | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeCoordinationController.java |
+| POST | /api/my/waitlist/{entry}/claim | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeCoordinationController.java |
+| POST | /api/reservation-bundles | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeCoordinationController.java |
+| GET | /api/products/{product}/bundle-options | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeCoordinationController.java |
+| GET | /api/reservations/{reservation}/bundle | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeCoordinationController.java |
+| GET | /api/my/handover-schedule | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeCoordinationController.java |
+| GET | /api/reservations/{reservation}/handover-events | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeCoordinationController.java |
+| POST | /api/reservations/{reservation}/handover-events | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeCoordinationController.java |
+| POST | /api/reservations/{reservationId}/reviews | backend\src\main\java\com\neighbortrade\module\review\controller\ReviewController.java |
+| GET | /api/reservations/{reservationId}/reviews | backend\src\main\java\com\neighbortrade\module\review\controller\ReviewController.java |
+| GET | /api/my/reviews | backend\src\main\java\com\neighbortrade\module\review\controller\ReviewController.java |
+| GET | /api/users/{userId}/review-summary | backend\src\main\java\com\neighbortrade\module\review\controller\ReviewController.java |
+| GET | /api/auth/access | backend\src\main\java\com\neighbortrade\module\user\controller\AuthController.java |
+| POST | /api/auth/register | backend\src\main\java\com\neighbortrade\module\user\controller\AuthController.java |
+| POST | /api/auth/login | backend\src\main\java\com\neighbortrade\module\user\controller\AuthController.java |
+| GET | /api/auth/me | backend\src\main\java\com\neighbortrade\module\user\controller\AuthController.java |
+| GET | /api/auth/credit | backend\src\main\java\com\neighbortrade\module\user\controller\CreditController.java |
+| GET | /api/auth/profile | backend\src\main\java\com\neighbortrade\module\user\controller\ProfileController.java |
+| PUT | /api/auth/profile | backend\src\main\java\com\neighbortrade\module\user\controller\ProfileController.java |
+
+## 需要处理的问题
+
+未检测到循环依赖或 Controller/Repository 越层导入；这不替代运行时与业务规则验证。

@@ -1,0 +1,40 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam packageBackgroundColor #F2F7F3
+skinparam ArrowColor #285C45
+rectangle "NeighborTrade 一级功能" as root
+package "用户" as usr {
+  rectangle "注册\n登录\n账户能力" as f1
+}
+package "商品" as prod {
+  rectangle "搜索筛选\n图片与资料\n★审核和上架" as f2
+}
+package "预约" as res {
+  rectangle "预约、换物与快照\n★候补及组合占用\n★交接日程及签到\n协商取消与完成" as f3
+}
+package "评价" as rev {
+  rectangle "单次评价\n本人历史\n星级统计" as f4
+}
+package "通知" as notePkg {
+  rectangle "★站内通知\n定时提醒\n阅读状态" as f5
+}
+package "管理" as adm {
+  rectangle "商品治理\n用户与角色\n审计查询" as f6
+}
+package "纠纷" as disp {
+  rectangle "★双方举证\n预约处置与判责\n案件分派与签到复核\n处罚及救济" as f7
+}
+package "AI 助手" as assist {
+  rectangle "模型状态\n操作问答\n多轮追问" as f8
+}
+root --> usr
+root --> prod
+root --> res
+root --> rev
+root --> notePkg
+root --> adm
+root --> disp
+root --> assist
+@enduml

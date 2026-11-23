@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-10",
+  "scope": "Windows, existing JAR and dist, Vite preview, isolated MySQL 8.4.13",
+  "cumulativeStartupSeconds": {
+    "mysql": 2.07,
+    "backend": 13.13,
+    "frontendAndSmoke": 14.81
+  },
+  "passedRequests": 120,
+  "failedRequests": 0,
+  "seconds": 15.0,
+  "requestsPerSecond": 8.0,
+  "metrics": {
+    "/api/categories/tree": {
+      "requests": 60,
+      "p50Ms": 36.95,
+      "p95Ms": 53.32,
+      "maxMs": 58.48
+    },
+    "/api/products?page=0&size=12": {
+      "requests": 60,
+      "p50Ms": 42.61,
+      "p95Ms": 50.31,
+      "maxMs": 61.21
+    }
+  },
+  "privateRequest": 401,
+  "spaDeepLink": 200,
+  "dockerUsed": false,
+  "downloadOrBuildIncluded": false,
+  "flywayEnabled": false
+}

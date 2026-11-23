@@ -1,0 +1,382 @@
+openapi: 3.0.3
+info:
+  title: NeighborTrade trade arrangement stage 3
+  version: 0.1.0
+  description: Incremental 5-operation contract. Participant-only; address/contact
+    excluded from notifications/audit summaries. Writes require reservation ACCEPTED.
+    Cancellation/review freezes writes. Historical reads survive closure. No completion/SOLD
+    or external logistics. Int64 IDs must be preserved without JavaScript numeric
+    precision loss.
+servers:
+- url: http://127.0.0.1:8080
+security:
+- bearerAuth: []
+paths:
+  /api/reservations/{reservationId}/trade-arrangements:
+    post:
+      operationId: proposeTradeArrangement
+      tags:
+      - Trade arrangements
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Success; repeated confirmation and identical rejection are
+            idempotent.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/BaseEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/TradeArrangement'
+        '400':
+          description: Malformed input, unsupported method, missing location/address/source
+            version, or blank/overlong rejection reason.
+        '401':
+          description: Missing or invalid credentials.
+        '403':
+          description: USER participant required; ADMIN/AUDITOR role alone does not
+            grant address access.
+        '404':
+          description: Reservation or arrangement not found.
+        '409':
+          description: TRADE_ARRANGEMENT_STATE_CONFLICT or TRADE_ARRANGEMENT_VERSION_CONFLICT;
+            refresh current state/history.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProposal'
+    get:
+      operationId: tradeArrangementHistory
+      tags:
+      - Trade arrangements
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Success; repeated confirmation and identical rejection are
+            idempotent.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/BaseEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/TradeArrangement'
+        '400':
+          description: Malformed input, unsupported method, missing location/address/source
+            version, or blank/overlong rejection reason.
+        '401':
+          description: Missing or invalid credentials.
+        '403':
+          description: USER participant required; ADMIN/AUDITOR role alone does not
+            grant address access.
+        '404':
+          description: Reservation or arrangement not found.
+        '409':
+          description: TRADE_ARRANGEMENT_STATE_CONFLICT or TRADE_ARRANGEMENT_VERSION_CONFLICT;
+            refresh current state/history.
+  /api/trade-arrangements/{id}:
+    get:
+      operationId: tradeArrangementDetail
+      tags:
+      - Trade arrangements
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Success; repeated confirmation and identical rejection are
+            idempotent.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/BaseEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/TradeArrangement'
+        '400':
+          description: Malformed input, unsupported method, missing location/address/source
+            version, or blank/overlong rejection reason.
+        '401':
+          description: Missing or invalid credentials.
+        '403':
+          description: USER participant required; ADMIN/AUDITOR role alone does not
+            grant address access.
+        '404':
+          description: Reservation or arrangement not found.
+        '409':
+          description: TRADE_ARRANGEMENT_STATE_CONFLICT or TRADE_ARRANGEMENT_VERSION_CONFLICT;
+            refresh current state/history.
+  /api/trade-arrangements/{id}/confirm:
+    post:
+      operationId: confirmTradeArrangement
+      tags:
+      - Trade arrangements
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Success; repeated confirmation and identical rejection are
+            idempotent.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/BaseEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/TradeArrangement'
+        '400':
+          description: Malformed input, unsupported method, missing location/address/source
+            version, or blank/overlong rejection reason.
+        '401':
+          description: Missing or invalid credentials.
+        '403':
+          description: USER participant required; ADMIN/AUDITOR role alone does not
+            grant address access.
+        '404':
+          description: Reservation or arrangement not found.
+        '409':
+          description: TRADE_ARRANGEMENT_STATE_CONFLICT or TRADE_ARRANGEMENT_VERSION_CONFLICT;
+            refresh current state/history.
+  /api/trade-arrangements/{id}/reject:
+    post:
+      operationId: rejectTradeArrangement
+      tags:
+      - Trade arrangements
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Success; repeated confirmation and identical rejection are
+            idempotent.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/BaseEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/TradeArrangement'
+        '400':
+          description: Malformed input, unsupported method, missing location/address/source
+            version, or blank/overlong rejection reason.
+        '401':
+          description: Missing or invalid credentials.
+        '403':
+          description: USER participant required; ADMIN/AUDITOR role alone does not
+            grant address access.
+        '404':
+          description: Reservation or arrangement not found.
+        '409':
+          description: TRADE_ARRANGEMENT_STATE_CONFLICT or TRADE_ARRANGEMENT_VERSION_CONFLICT;
+            refresh current state/history.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Rejection'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    BaseEnvelope:
+      type: object
+      required:
+      - code
+      - message
+      - timestamp
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    CreateProposal:
+      type: object
+      required:
+      - expectedLatestVersion
+      - tradeMethod
+      description: Complete content for the next immutable version. Unknown lifecycle/actor
+        flags are ignored. Both parties confirm material changes explicitly; proposal
+        creation is not consent.
+      properties:
+        expectedLatestVersion:
+          type: integer
+          minimum: 0
+          description: MAX(versionNo) over all history, including rejected versions;
+            0 before the first proposal.
+        tradeMethod:
+          type: string
+          enum:
+          - IN_PERSON
+          - MAIL
+        handoverAt:
+          type: string
+          format: date-time
+          nullable: true
+        handoverLocation:
+          type: string
+          maxLength: 255
+          nullable: true
+          description: Required and nonblank for IN_PERSON.
+        shippingAddress:
+          type: string
+          maxLength: 500
+          nullable: true
+          description: Required and nonblank for MAIL. Participant-only sensitive
+            data.
+        contactNote:
+          type: string
+          maxLength: 255
+          nullable: true
+        importantTerms:
+          type: string
+          maxLength: 10000
+          nullable: true
+        notes:
+          type: string
+          maxLength: 10000
+          nullable: true
+    Rejection:
+      type: object
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: Nonblank; the proposer may use this endpoint to withdraw an
+            outstanding proposal.
+    TradeArrangement:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        reservationId:
+          type: integer
+          format: int64
+        createdBy:
+          type: integer
+          format: int64
+        versionNo:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum:
+          - PENDING_CONFIRMATION
+          - CONFIRMED
+          - SUPERSEDED
+          - REJECTED
+        tradeMethod:
+          type: string
+          description: New proposals accept IN_PERSON or MAIL; DDL OTHER remains reserved.
+        keyChange:
+          type: boolean
+          description: Computed by the server, never accepted from the request.
+        handoverAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: UTC instant; millisecond precision
+        buyerConfirmedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: UTC instant; millisecond precision
+        sellerConfirmedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: UTC instant; millisecond precision
+        confirmedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: UTC instant; millisecond precision
+        supersededAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: UTC instant; millisecond precision
+        createdAt:
+          type: string
+          format: date-time
+          nullable: false
+          description: UTC instant; millisecond precision
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: false
+          description: UTC instant; millisecond precision
+        handoverLocation:
+          type: string
+          maxLength: 255
+          nullable: true
+        shippingAddress:
+          type: string
+          maxLength: 500
+          nullable: true
+        contactNote:
+          type: string
+          maxLength: 255
+          nullable: true
+        importantTerms:
+          type: string
+          maxLength: 10000
+          nullable: true
+        notes:
+          type: string
+          maxLength: 10000
+          nullable: true
+        rejectionReason:
+          type: string
+          maxLength: 1000
+          nullable: true

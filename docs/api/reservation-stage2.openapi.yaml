@@ -1,0 +1,322 @@
+openapi: 3.0.3
+info:
+  title: NeighborTrade cancellation stage 2
+  version: 0.1.0
+  description: Incremental contract for 6 stage-2 endpoints. This is not the complete
+    application API specification. No external delivery, evidence handling, adjudication
+    or V8 migration.
+servers:
+- url: http://localhost:8080
+security:
+- bearerAuth: []
+paths:
+  /api/reservations/{reservationId}/cancellation-requests:
+    post:
+      operationId: createCancellation
+      tags:
+      - Cancellation stage 2
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+      responses:
+        '200': &id001
+          description: Success; all times are UTC. Mutation requires USER and participant
+            ownership. ADMIN may read only.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+        '401':
+          description: Missing or invalid credentials
+        '403':
+          description: Role/participant/requester permission denied
+        '404':
+          description: Reservation or cancellation request not found
+        '409':
+          description: State conflict, pending request already exists, or 48h deadline
+            elapsed (escalation committed)
+        '400':
+          description: Malformed JSON or invalid reason/note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRequest'
+    get:
+      operationId: listCancellations
+      tags:
+      - Cancellation stage 2
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+      responses:
+        '200':
+          description: Success; all times are UTC. Mutation requires USER and participant
+            ownership. ADMIN may read only.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/BaseEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Cancellation'
+        '401':
+          description: Missing or invalid credentials
+        '403':
+          description: Role/participant/requester permission denied
+        '404':
+          description: Reservation or cancellation request not found
+        '409':
+          description: State conflict, pending request already exists, or 48h deadline
+            elapsed (escalation committed)
+  /api/cancellation-requests/{id}:
+    get:
+      operationId: getCancellation
+      tags:
+      - Cancellation stage 2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+      responses:
+        '200': *id001
+        '401':
+          description: Missing or invalid credentials
+        '403':
+          description: Role/participant/requester permission denied
+        '404':
+          description: Reservation or cancellation request not found
+        '409':
+          description: State conflict, pending request already exists, or 48h deadline
+            elapsed (escalation committed)
+  /api/cancellation-requests/{id}/approve:
+    post:
+      operationId: approveCancellation
+      tags:
+      - Cancellation stage 2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+      responses:
+        '200': *id001
+        '401':
+          description: Missing or invalid credentials
+        '403':
+          description: Role/participant/requester permission denied
+        '404':
+          description: Reservation or cancellation request not found
+        '409':
+          description: State conflict, pending request already exists, or 48h deadline
+            elapsed (escalation committed)
+        '400':
+          description: Malformed JSON or invalid reason/note
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resolution'
+  /api/cancellation-requests/{id}/reject:
+    post:
+      operationId: rejectCancellation
+      tags:
+      - Cancellation stage 2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+      responses:
+        '200': *id001
+        '401':
+          description: Missing or invalid credentials
+        '403':
+          description: Role/participant/requester permission denied
+        '404':
+          description: Reservation or cancellation request not found
+        '409':
+          description: State conflict, pending request already exists, or 48h deadline
+            elapsed (escalation committed)
+        '400':
+          description: Malformed JSON or invalid reason/note
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resolution'
+  /api/cancellation-requests/{id}/withdraw:
+    post:
+      operationId: withdrawCancellation
+      tags:
+      - Cancellation stage 2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+      responses:
+        '200': *id001
+        '401':
+          description: Missing or invalid credentials
+        '403':
+          description: Role/participant/requester permission denied
+        '404':
+          description: Reservation or cancellation request not found
+        '409':
+          description: State conflict, pending request already exists, or 48h deadline
+            elapsed (escalation committed)
+        '400':
+          description: Malformed JSON or invalid reason/note
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resolution'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    CreateRequest:
+      type: object
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: Must contain a non-whitespace character
+    Resolution:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 1000
+    Cancellation:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        reservationId:
+          type: integer
+          format: int64
+        requestedBy:
+          type: integer
+          format: int64
+        noticeNotificationId:
+          type: integer
+          format: int64
+          nullable: true
+        respondedBy:
+          type: integer
+          format: int64
+          nullable: true
+        noticeSentAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: UTC instant
+        deadlineAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: UTC instant
+        reminded24hAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: UTC instant
+        reminded40hAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: UTC instant
+        escalatedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: UTC instant
+        respondedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: UTC instant
+        withdrawnAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: UTC instant
+        createdAt:
+          type: string
+          format: date-time
+          nullable: false
+          description: UTC instant
+        status:
+          type: string
+          enum:
+          - PENDING
+          - APPROVED
+          - REJECTED
+          - WITHDRAWN
+        requestReason:
+          type: string
+        resolutionNote:
+          type: string
+          nullable: true
+    BaseEnvelope:
+      type: object
+      required:
+      - code
+      - message
+      - timestamp
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    Envelope:
+      allOf:
+      - $ref: '#/components/schemas/BaseEnvelope'
+      - type: object
+        properties:
+          data:
+            $ref: '#/components/schemas/Cancellation'

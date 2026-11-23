@@ -1,0 +1,5 @@
+*.sh text eol=lf
+Dockerfile text eol=lf
+mvnw text eol=lf
+database/migration/*.sql -text
+backend/src/main/resources/db/migration/*.sql -text

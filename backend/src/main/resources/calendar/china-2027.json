@@ -1,0 +1,1835 @@
+{
+  "year": 2027,
+  "sourceUrl": "https://www.forestry.gov.cn/lyj/1/szxx/20261105/695102.html",
+  "sourceTitle": "国务院办公厅关于2027年部分节假日安排的通知",
+  "sha256": "443ec69f9e89e5c089f7c777d4d0cadebb5e263fd4fc25d2d05266b87e66011b",
+  "hashScope": "canonical-date-records",
+  "days": [
+    {
+      "date": "2027-01-01",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-01-02",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-01-03",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-01-04",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-05",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-06",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-07",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-08",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-09",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-01-10",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-01-11",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-12",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-13",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-14",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-15",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-16",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-01-17",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-01-18",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-19",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-20",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-21",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-22",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-23",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-01-24",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-01-25",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-26",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-27",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-28",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-29",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-01-30",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-01-31",
+      "workday": true,
+      "type": "MAKEUP"
+    },
+    {
+      "date": "2027-02-01",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-02-02",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-02-03",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-02-04",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-02-05",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-02-06",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-02-07",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-02-08",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-02-09",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-02-10",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-02-11",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-02-12",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-02-13",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-02-14",
+      "workday": true,
+      "type": "MAKEUP"
+    },
+    {
+      "date": "2027-02-15",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-02-16",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-02-17",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-02-18",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-02-19",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-02-20",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-02-21",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-02-22",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-02-23",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-02-24",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-02-25",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-02-26",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-02-27",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-02-28",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-03-01",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-02",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-03",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-04",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-05",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-06",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-03-07",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-03-08",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-09",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-10",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-11",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-12",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-13",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-03-14",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-03-15",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-16",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-17",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-18",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-19",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-20",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-03-21",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-03-22",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-23",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-24",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-25",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-26",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-27",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-03-28",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-03-29",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-30",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-03-31",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-01",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-02",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-03",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-04-04",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-04-05",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-04-06",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-07",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-08",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-09",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-10",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-04-11",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-04-12",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-13",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-14",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-15",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-16",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-17",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-04-18",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-04-19",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-20",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-21",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-22",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-23",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-24",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-04-25",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-04-26",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-27",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-28",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-29",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-04-30",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-05-01",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-05-02",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-05-03",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-05-04",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-05-05",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-05-06",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-05-07",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-05-08",
+      "workday": true,
+      "type": "MAKEUP"
+    },
+    {
+      "date": "2027-05-09",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-05-10",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-05-11",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-05-12",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-05-13",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-05-14",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-05-15",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-05-16",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-05-17",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-05-18",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-05-19",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-05-20",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-05-21",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-05-22",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-05-23",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-05-24",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-05-25",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-05-26",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-05-27",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-05-28",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-05-29",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-05-30",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-05-31",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-01",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-02",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-03",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-04",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-05",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-06-06",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-06-07",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-08",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-09",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-06-10",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-11",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-12",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-06-13",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-06-14",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-15",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-16",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-17",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-18",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-19",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-06-20",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-06-21",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-22",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-23",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-24",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-25",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-26",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-06-27",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-06-28",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-29",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-06-30",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-01",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-02",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-03",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-07-04",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-07-05",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-06",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-07",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-08",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-09",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-10",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-07-11",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-07-12",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-13",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-14",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-15",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-16",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-17",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-07-18",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-07-19",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-20",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-21",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-22",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-23",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-24",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-07-25",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-07-26",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-27",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-28",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-29",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-30",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-07-31",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-08-01",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-08-02",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-03",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-04",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-05",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-06",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-07",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-08-08",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-08-09",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-10",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-11",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-12",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-13",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-14",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-08-15",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-08-16",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-17",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-18",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-19",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-20",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-21",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-08-22",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-08-23",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-24",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-25",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-26",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-27",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-28",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-08-29",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-08-30",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-08-31",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-01",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-02",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-03",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-04",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-09-05",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-09-06",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-07",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-08",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-09",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-10",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-11",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-09-12",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-09-13",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-14",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-15",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-09-16",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-17",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-18",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-09-19",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-09-20",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-21",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-22",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-23",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-24",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-25",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-09-26",
+      "workday": true,
+      "type": "MAKEUP"
+    },
+    {
+      "date": "2027-09-27",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-28",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-29",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-09-30",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-10-01",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-10-02",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-10-03",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-10-04",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-10-05",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-10-06",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-10-07",
+      "workday": false,
+      "type": "HOLIDAY"
+    },
+    {
+      "date": "2027-10-08",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-10-09",
+      "workday": true,
+      "type": "MAKEUP"
+    },
+    {
+      "date": "2027-10-10",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-10-11",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-10-12",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-10-13",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-10-14",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-10-15",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-10-16",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-10-17",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-10-18",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-10-19",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-10-20",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-10-21",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-10-22",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-10-23",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-10-24",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-10-25",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-10-26",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-10-27",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-10-28",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-10-29",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-10-30",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-10-31",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-11-01",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-02",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-03",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-04",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-05",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-06",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-11-07",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-11-08",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-09",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-10",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-11",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-12",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-13",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-11-14",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-11-15",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-16",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-17",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-18",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-19",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-20",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-11-21",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-11-22",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-23",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-24",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-25",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-26",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-27",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-11-28",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-11-29",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-11-30",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-01",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-02",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-03",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-04",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-12-05",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-12-06",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-07",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-08",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-09",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-10",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-11",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-12-12",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-12-13",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-14",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-15",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-16",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-17",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-18",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-12-19",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-12-20",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-21",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-22",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-23",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-24",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-25",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-12-26",
+      "workday": false,
+      "type": "WEEKEND"
+    },
+    {
+      "date": "2027-12-27",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-28",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-29",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-30",
+      "workday": true,
+      "type": "WEEKDAY"
+    },
+    {
+      "date": "2027-12-31",
+      "workday": true,
+      "type": "WEEKDAY"
+    }
+  ],
+  "sourcePageSha256": "7f3e070976e155ececeef8ddf6826ea3957445f89cbf84890c9b0ffc0e5877cf"
+}

@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-10",
+  "scope": "frontend unit regression and strict build; no browser or database tests",
+  "tests": {
+    "total": 53,
+    "passed": 53,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "new": 27,
+    "original": 26,
+    "exitCode": 0
+  },
+  "baselineReproduction": {
+    "total": 17,
+    "passed": 3,
+    "failed": 14
+  },
+  "suites": [
+    {
+      "file": "frontend/src/core/api.test.ts",
+      "passed": 26,
+      "status": "passed"
+    },
+    {
+      "file": "frontend/src/core/auth-session.test.ts",
+      "passed": 4,
+      "status": "passed"
+    },
+    {
+      "file": "frontend/src/core/request-lifecycle.test.ts",
+      "passed": 23,
+      "status": "passed"
+    }
+  ],
+  "build": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "typeCheck": "PASS",
+    "vite": "PASS"
+  },
+  "sourceFiles": [
+    {
+      "file": "frontend/src/core/api.ts",
+      "sha256": "ede042fe1016258dd58605a60be3aa5bdb2e1d6f46e36397a71c658f6272cd42"
+    },
+    {
+      "file": "frontend/src/core/auth.ts",
+      "sha256": "9f0210d699afafcd13e1b3d301b88909e8ca56df59cfe6ce1bb140f329764a5d"
+    },
+    {
+      "file": "frontend/src/core/api.test.ts",
+      "sha256": "405c665d7fbba3f959dea612d6f06efa1cecb0fd822540a242f13ec3dddd78ae"
+    },
+    {
+      "file": "frontend/src/core/request-lifecycle.test.ts",
+      "sha256": "ec3719dc2076bd08dc0b31a10db599ceb5179b00c0ce0919e8f9cf6152bf6fe0"
+    },
+    {
+      "file": "frontend/src/core/auth-session.test.ts",
+      "sha256": "95f63dd141a9a1474bc558266a28018a9926fb8c16119f5e530d53b1ea2719fc"
+    },
+    {
+      "file": "frontend/src/views/AuthView.vue",
+      "sha256": "116591d8a290252edf80c2cf336ae8c8f68b76cade6d064030bdf54505319dcf"
+    }
+  ],
+  "evidence": [
+    {
+      "file": "work/frontend-request-20261210/tests.json",
+      "sha256": "5bc240181a8df126774857e23dfe66d272dbaf846528dd5e165e257fd1746d4b"
+    },
+    {
+      "file": "work/frontend-request-20261210/tests.log",
+      "sha256": "d1ccf41686acdd994bb3e00e5d7abf6381f2e27444628337e9c4a299e060806f"
+    },
+    {
+      "file": "work/frontend-request-20261210/build.log",
+      "sha256": "66ff6f70f0b3ed1b5ab42ef8ec6be11f42e9ebbcabba15c77bf15a2011a17292"
+    },
+    {
+      "file": "work/frontend-request-20261210/regression-before.log",
+      "sha256": "01bbc376b176483be5f50090d3d81584feae50f2e993e48324af3d79ac514ada"
+    }
+  ],
+  "migrations": [
+    {
+      "file": "V1__create_user_and_role_tables.sql",
+      "sha256": "aa126b8d99fdc006a2fea40db8d8996c230fa79e09baf59bb0bcc96f9756109c",
+      "unchanged": true
+    },
+    {
+      "file": "V2__create_product_tables.sql",
+      "sha256": "6afd02782c4d7b50e1fb52567860adf5eb63b8fd13467e8b643b5034aae8b3a0",
+      "unchanged": true
+    },
+    {
+      "file": "V3__create_reservation_tables.sql",
+      "sha256": "4d7aca1096e085029d66e239b17933e16251bd7400a2df6add09a2a678cd400f",
+      "unchanged": true
+    },
+    {
+      "file": "V4__create_review_and_dispute_tables.sql",
+      "sha256": "205039bdf67ece1ed87e2988c65adccbc258399a21f69756b53d3f200755f9a8",
+      "unchanged": true
+    },
+    {
+      "file": "V5__create_punishment_and_association_tables.sql",
+      "sha256": "476022bd7a2a80fb9867803781db4874c428c82bb42c5607a649cfce47578846",
+      "unchanged": true
+    },
+    {
+      "file": "V6__create_notification_task_audit_tables.sql",
+      "sha256": "a312b6d80a0bc4c41cc88012ff0df10ef2e10c9ac29883938f2527c0a9dfd574",
+      "unchanged": true
+    },
+    {
+      "file": "V7__initialize_base_data.sql",
+      "sha256": "dae8beaf76c839745a3159a442bff427e99c640908af7bef99d65441877a7e94",
+      "unchanged": true
+    },
+    {
+      "file": "V8__extend_exchange_and_governance.sql",
+      "sha256": "50bc0c86331459e421e17873fca5e807219b3acee8cb2560266fba042fe115a3",
+      "unchanged": true
+    },
+    {
+      "file": "V9__add_structured_trade_intents.sql",
+      "sha256": "fcfe991082e8f4a40e91f30229d86d65921cca7577b97ff6120dc4afaa978232",
+      "unchanged": true
+    }
+  ],
+  "databaseConnected": false,
+  "databaseMigrated": false,
+  "backendTestsRerun": false,
+  "containersRebuilt": false,
+  "systemSettingsChanged": false
+}

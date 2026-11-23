@@ -1,0 +1,152 @@
+NeighborTrade database test log (historical baseline)
+Environment: MySQL 8.0.46, port 3307; mysql client, not Flyway; dedicated test database only.
+Database: neighbortrade_design_fix_test
+
+MIGRATIONS: V1-V7 executed successfully (7/7)
+
+PASS  seed users
+PASS  seed products
+PASS  seed product audit
+PASS  31 tables exist
+PASS  31 primary keys
+PASS  8 generated columns
+PASS  73 foreign keys
+PASS  156 CHECK constraints
+PASS  no AUTO_INCREMENT
+PASS  all FKs RESTRICT
+PASS  31 suspension/reexam tables present
+PASS  suspension composite unique key exists
+PASS  action log composite FK uses two columns
+PASS  first cover image accepted
+PASS  second cover image rejected (rejected 1062)
+PASS  non-cover image accepted
+PASS  reservation 1 pending
+PASS  second active reservation rejected (rejected 1062)
+PASS  close first reservation as EXPIRED
+PASS  history reservation after release accepted
+PASS  third active reservation rejected (rejected 1062)
+PASS  reservation accepts
+PASS  reservation enters CANCEL_PENDING
+PASS  sent cancellation notification
+PASS  first pending cancellation with successful notice
+PASS  second pending cancellation rejected (rejected 1062)
+PASS  failed notification record
+PASS  failed notification has no successful id
+PASS  reject cancellation by other party
+PASS  restore reservation to ACCEPTED
+PASS  failed notice cannot be used by cancellation (rejected 1452)
+PASS  trade arrangement v1 confirmed
+PASS  duplicate trade arrangement version rejected (rejected 1062)
+PASS  second confirmed version rejected while first active (rejected 1062)
+PASS  supersede old confirmed version
+PASS  trade arrangement v2 confirmed
+PASS  complete reservation
+PASS  buyer review accepted
+PASS  duplicate buyer review rejected (rejected 1062)
+PASS  seller review accepted
+PASS  create dispute case
+PASS  buyer decision accepted
+PASS  duplicate buyer decision rejected (rejected 1062)
+PASS  seller decision accepted
+PASS  new seller decision round 2
+PASS  dispute evidence accepted
+PASS  create account association case
+PASS  evidence with both owners rejected (rejected 3819)
+PASS  evidence with no owner rejected (rejected 3819)
+PASS  association evidence accepted
+PASS  evidence link accepted
+PASS  invalid evidence target type rejected (rejected 3819)
+PASS  appeal accepted
+PASS  second appeal for same decision rejected (rejected 1062)
+PASS  ordinary reexamination round 1 pending
+PASS  same appeal cannot have two active reexaminations (rejected 1062)
+PASS  complete ordinary reexamination round 1
+PASS  ordinary reexamination round 2 pending after round 1 complete
+PASS  duplicate ordinary reexamination round rejected (rejected 1062)
+PASS  third active ordinary reexamination rejected (rejected 1062)
+PASS  ordinary reexamination reviewer cannot be applicant (rejected 3819)
+PASS  ordinary reexamination round 2 in progress with independent reviewer
+PASS  complete ordinary reexamination round 2 with uphold
+PASS  duplicate ordinary round rejected when no active record exists (rejected 1062)
+PASS  ordinary reexamination requires new evidence text (rejected 3819)
+PASS  overturn must reference a new decision (rejected 3819)
+PASS  two ordinary reexamination rounds retained
+PASS  ordinary reexamination round history is 1 and 2
+PASS  account association appeal
+PASS  account reexamination round 1 pending
+PASS  same account appeal cannot have two active reexaminations (rejected 1062)
+PASS  complete account reexamination round 1
+PASS  account reexamination round 2 pending
+PASS  duplicate account reexamination round rejected (rejected 1062)
+PASS  account reexamination reviewer cannot be applicant (rejected 3819)
+PASS  account reexamination round 2 in progress
+PASS  complete account reexamination round 2 with overturn
+PASS  duplicate account round rejected when no active record exists (rejected 1062)
+PASS  two account reexamination rounds retained
+PASS  permanent punishment accepted
+PASS  initial permanent approval pending
+PASS  same admin cannot review permanent punishment (rejected 3819)
+PASS  different admin approves permanent punishment
+PASS  activate permanent punishment
+PASS  temporary punishment requires end time (rejected 3819)
+PASS  permanent punishment rejects end time (rejected 3819)
+PASS  second punishment for log cross-check
+PASS  suspension request by original decider accepted
+PASS  second open suspension for same punishment rejected (rejected 1062)
+PASS  original decider cannot approve own suspension (rejected 3819)
+PASS  different admin approves suspension
+PASS  suspension becomes ACTIVE
+PASS  suspension completes
+PASS  suspension scope cannot be empty (rejected 3819)
+PASS  suspension scope cannot be ALL (rejected 3819)
+PASS  suspension explicit scope accepted
+PASS  reject suspension request
+PASS  suspension request by third admin accepted
+PASS  decider cannot approve suspension requested by another admin (rejected 3819)
+PASS  independent admin rejects third-party suspension
+PASS  suspension with missing end rejected at approval
+PASS  approved suspension requires start and end (rejected 3819)
+PASS  approved suspension with start and end
+PASS  suspension active before expiry
+PASS  suspension expired record with actual end
+PASS  suspension action log requested
+PASS  suspension action log requires suspension request id (rejected 3819)
+PASS  suspension approval action log
+PASS  correct punishment and suspension association accepted
+PASS  wrong punishment with suspension request rejected (rejected 1452, contains fk_punishment_action_logs_suspension)
+PASS  ordinary punishment log with NULL suspension accepted
+PASS  cancellation deadline from successful notification
+PASS  cancellation deadline is exactly 48h
+PASS  duplicate cancellation deadline rejected (rejected 1062)
+PASS  cancellation deadline without notification rejected (rejected 3819)
+PASS  cancellation deadline 47h rejected (rejected 3819)
+PASS  failed notification cannot start case deadline (rejected 1452)
+PASS  24h reminder task created
+PASS  24h reminder idempotency key duplicate rejected (rejected 1062)
+PASS  40h reminder task created
+PASS  V7 rerun keeps 3 roles
+PASS  V7 rerun keeps 18 categories
+CONCURRENT ordinary reexamination: rounds=51,52; return_codes=[0, 1]; failed_index=uk_reexaminations_open; active_count=1
+PASS  concurrent ordinary reexamination uses open unique, not round unique [codes=[0, 1], failed_index=uk_reexaminations_open, round_index=False, active=1]
+CONCURRENT account reexamination: rounds=51,52; return_codes=[0, 1]; failed_index=uk_account_association_reexam_open; active_count=1
+PASS  concurrent account reexamination uses open unique, not round unique [codes=[0, 1], failed_index=uk_account_association_reexam_open, round_index=False, active=1]
+
+SUMMARY pass=124 fail=0
+
+NOT EXECUTED - BACKEND BUSINESS RULES
+PENDING  48 小时到期由调度任务进入 PLATFORM_REVIEW，且不得自动写 CANCELLED
+PENDING  24 小时/40 小时提醒在正确时间各发送一次，依赖 scheduled_tasks 幂等执行
+PENDING  case_deadlines.started_at 必须等于 notifications.sent_at，由服务层事务复制
+PENDING  同一申诉的相同证据/理由不得反复提交，由服务层做规范化指纹和人工审核
+PENDING  重新审查审核人员独立于原决定人/原调查人，数据库只能约束其不同于申请人
+PENDING  处罚暂停范围必须是原处罚范围的子集，且不得解除 LOGIN/ACCOUNT 等独立安全限制
+PENDING  暂停到期自动结束、申诉结束后恢复/调整/撤销处罚，由调度任务和服务层完成
+PENDING  原处罚决定人快照必须等于 punishments.created_by，由服务层写入
+PENDING  预约/撤销/暂停等业务状态迁移合法性，由后端状态机保证
+
+NOT EXECUTED - TRUE BACKEND CONCURRENCY
+PENDING  两个后端事务同时为同一商品创建预约时的商品行锁竞争（需要真实服务层并发测试）
+PENDING  两个管理员同时审批同一暂停申请时的行锁和幂等（需要真实服务层并发测试）
+
+DB-EXECUTED CONCURRENCY
+The PASS record above is a database-level concurrency test; backend transaction concurrency remains pending.

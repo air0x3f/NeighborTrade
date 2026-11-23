@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-09",
+  "base": "http://127.0.0.1:18000",
+  "checks": [
+    {
+      "check": "five_roles_login",
+      "result": "PASS"
+    },
+    {
+      "check": "create_image_audit_list_detail_filter_SALE",
+      "result": "PASS",
+      "productId": "389067836191936512"
+    },
+    {
+      "check": "create_image_audit_list_detail_filter_GIFT",
+      "result": "PASS",
+      "productId": "389067923173412864"
+    },
+    {
+      "check": "create_image_audit_list_detail_filter_EXCHANGE",
+      "result": "PASS",
+      "productId": "389067926126202880"
+    },
+    {
+      "check": "exchange_only_ordinary_reservation_rejected",
+      "result": "PASS"
+    },
+    {
+      "check": "invalid_gift_price_rejected",
+      "result": "PASS"
+    },
+    {
+      "check": "auditor_cannot_read_admin_cases",
+      "result": "PASS"
+    }
+  ],
+  "scope": "Real HTTP through Nginx, live backend and project Docker database; clearly labeled sample products only"
+}

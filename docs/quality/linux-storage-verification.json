@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-09",
+  "runtime": "isolated Linux Docker build stage, Java17, Maven3.9.16, network none, no database credentials or database connection",
+  "tests": 15,
+  "passed": 15,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "covers": "Includes four symlink cases skipped on Windows. Same source as final backend revision. Counts overlap Windows suite; do not add as unique extra cases.",
+  "cases": [
+    {
+      "name": "absolutePathIsRejected",
+      "class": "com.neighbortrade.module.product.LocalProductImageStorageTest",
+      "status": "PASS"
+    },
+    {
+      "name": "failedHardLinkPublishLeavesNoTargetOrTemporaryFile",
+      "class": "com.neighbortrade.module.product.LocalProductImageStorageTest",
+      "status": "PASS"
+    },
+    {
+      "name": "rootWithASymbolicLinkAncestorIsRejected",
+      "class": "com.neighbortrade.module.product.LocalProductImageStorageTest",
+      "status": "PASS"
+    },
+    {
+      "name": "normalFileInsideRootIsRead",
+      "class": "com.neighbortrade.module.product.LocalProductImageStorageTest",
+      "status": "PASS"
+    },
+    {
+      "name": "storeDoesNotOverwriteAnExistingObjectKey",
+      "class": "com.neighbortrade.module.product.LocalProductImageStorageTest",
+      "status": "PASS"
+    },
+    {
+      "name": "missingTargetIsRejected",
+      "class": "com.neighbortrade.module.product.LocalProductImageStorageTest",
+      "status": "PASS"
+    },
+    {
+      "name": "directoryTargetIsRejected",
+      "class": "com.neighbortrade.module.product.LocalProductImageStorageTest",
+      "status": "PASS"
+    },
+    {
+      "name": "concurrentWritesToTheSameObjectKeyHaveOneWinnerAndCompleteContent",
+      "class": "com.neighbortrade.module.product.LocalProductImageStorageTest",
+      "status": "PASS"
+    },
+    {
+      "name": "symbolicLinkOutsideRootIsRejected",
+      "class": "com.neighbortrade.module.product.LocalProductImageStorageTest",
+      "status": "PASS"
+    },
+    {
+      "name": "symbolicLinkFileReadWriteAndDeleteAreRejected",
+      "class": "com.neighbortrade.module.product.LocalProductImageStorageTest",
+      "status": "PASS"
+    },
+    {
+      "name": "storeReadAndDeleteRoundTrip",
+      "class": "com.neighbortrade.module.product.LocalProductImageStorageTest",
+      "status": "PASS"
+    },
+    {
+      "name": "ordinaryFileSystemErrorIsNotTreatedAsASuccessfulFallback",
+      "class": "com.neighbortrade.module.product.LocalProductImageStorageTest",
+      "status": "PASS"
+    },
+    {
+      "name": "parentTraversalIsRejected",
+      "class": "com.neighbortrade.module.product.LocalProductImageStorageTest",
+      "status": "PASS"
+    },
+    {
+      "name": "symbolicLinkDirectoryReadAndWriteAreRejected",
+      "class": "com.neighbortrade.module.product.LocalProductImageStorageTest",
+      "status": "PASS"
+    },
+    {
+      "name": "storeAndDeleteRejectParentTraversalAndAbsoluteKeys",
+      "class": "com.neighbortrade.module.product.LocalProductImageStorageTest",
+      "status": "PASS"
+    }
+  ]
+}

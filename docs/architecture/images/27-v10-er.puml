@@ -1,0 +1,31 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+left to right direction
+entity products
+entity users
+entity reservations
+entity trade_arrangements {
+  handover_end_at
+}
+entity dispute_cases {
+  assignment_version
+}
+entity reservation_waitlist
+entity reservation_bundles
+entity reservation_bundle_items
+entity trade_handover_events
+products ||--o{ reservation_waitlist
+users ||--o{ reservation_waitlist
+reservations |o--o| reservation_waitlist : 转为
+reservations ||--o| reservation_bundles : 主预约
+reservation_bundles ||--|{ reservation_bundle_items
+reservations ||--o| reservation_bundle_items : 成员
+reservations ||--o{ trade_arrangements
+trade_arrangements ||--o{ trade_handover_events
+trade_handover_events |o--o| trade_handover_events : 复核来源
+users ||--o{ trade_handover_events : 登记人
+users |o--o{ dispute_cases : 当前负责人
+@enduml

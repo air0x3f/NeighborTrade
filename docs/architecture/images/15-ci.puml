@@ -1,0 +1,30 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam ArrowColor #285C45
+skinparam classBackgroundColor #F2F7F3
+skinparam componentBackgroundColor #F2F7F3
+skinparam rectangleBackgroundColor #F2F7F3
+start
+:提交或 Pull Request;
+:冻结迁移哈希 + 源码依赖盘点;
+fork
+:前端 npm ci / 21项测试 / strict build;
+fork again
+:Java17 Maven 编译与测试;
+:隔离 MySQL 8.4.13 / 真实并发集成;
+end fork
+:接口覆盖与安全门禁;
+:打包 JAR / 镜像;
+:Compose 健康检查 / 只读 smoke;
+if (所有要求有实证？) then (是)
+:人工审查后发布;
+else (否)
+:保留失败报告，不声称交付验证通过;
+endif
+stop
+@enduml

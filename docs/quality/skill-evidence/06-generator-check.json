@@ -1,0 +1,6 @@
+{
+  "existingLastFilePreflight": "PASS",
+  "noPartialJavaSet": "PASS",
+  "outsideWorkRejected": "PASS",
+  "scope": "staging only; no production or database mutations"
+}

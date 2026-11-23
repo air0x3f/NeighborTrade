@@ -1,0 +1,884 @@
+{
+  "method": "approximate nonblank physical lines with lexical comment stripping; integrated application source only; not authorship, statement count, or coverage",
+  "backendJava": 11375,
+  "frontend": 7260,
+  "files": [
+    {
+      "path": "backend/src/main/java/com/neighbortrade/common/api/ApiResponse.java",
+      "lines": 21
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/common/api/ErrorCode.java",
+      "lines": 59
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/common/api/JsonProjection.java",
+      "lines": 17
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/common/api/PageResponse.java",
+      "lines": 14
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/common/bootstrap/MigrationCli.java",
+      "lines": 101
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/common/config/NeighborTradeProperties.java",
+      "lines": 12
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/common/config/OpenApiConfiguration.java",
+      "lines": 50
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/common/config/SchedulingConfig.java",
+      "lines": 7
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/common/config/SecurityConfig.java",
+      "lines": 81
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/common/contract/PlatformReviewCasePort.java",
+      "lines": 4
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/common/contract/ReservationGroupPort.java",
+      "lines": 8
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/common/contract/ReservationStatus.java",
+      "lines": 27
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/common/exception/ApiException.java",
+      "lines": 15
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/common/exception/GlobalExceptionHandler.java",
+      "lines": 79
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/common/health/HealthController.java",
+      "lines": 42
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/common/id/SnowflakeHighWaterMarkInitializer.java",
+      "lines": 75
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/common/id/SnowflakeIdGenerator.java",
+      "lines": 84
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/admin/controller/AdminAccessController.java",
+      "lines": 15
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/admin/controller/AdminProductController.java",
+      "lines": 31
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/admin/controller/AdminUserController.java",
+      "lines": 21
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/admin/controller/AuditorProductController.java",
+      "lines": 74
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/admin/controller/CancellationReviewController.java",
+      "lines": 23
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/admin/dto/CancellationReviewResponse.java",
+      "lines": 14
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/admin/repository/AdminUserRepository.java",
+      "lines": 18
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/admin/repository/CancellationReviewRepository.java",
+      "lines": 66
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/admin/service/AdminUserService.java",
+      "lines": 25
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/admin/service/CalendarSourceVerificationService.java",
+      "lines": 70
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/admin/service/CancellationReviewService.java",
+      "lines": 29
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/dispute/controller/GovernanceController.java",
+      "lines": 89
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/dispute/repository/GovernanceRepository.java",
+      "lines": 29
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/dispute/service/AppealService.java",
+      "lines": 148
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/dispute/service/AssociationService.java",
+      "lines": 161
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/dispute/service/BusinessCalendarService.java",
+      "lines": 46
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/dispute/service/CalendarBootstrap.java",
+      "lines": 11
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/dispute/service/EvidencePdfValidator.java",
+      "lines": 38
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/dispute/service/EvidenceService.java",
+      "lines": 115
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/dispute/service/GovernanceCaseService.java",
+      "lines": 205
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/dispute/service/GovernanceDeadlinePoller.java",
+      "lines": 32
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/dispute/service/GovernanceDeliveryConfiguration.java",
+      "lines": 20
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/dispute/service/GovernanceNoticeService.java",
+      "lines": 69
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/dispute/service/GovernanceQueryService.java",
+      "lines": 26
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/dispute/service/GovernanceWindowService.java",
+      "lines": 54
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/dispute/service/PunishmentService.java",
+      "lines": 124
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/notification/controller/NotificationController.java",
+      "lines": 49
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/notification/dto/NotificationResponse.java",
+      "lines": 15
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/notification/repository/NotificationRepository.java",
+      "lines": 177
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/notification/repository/ScheduledTaskRepository.java",
+      "lines": 226
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/notification/service/BusinessNotificationDelivery.java",
+      "lines": 6
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/notification/service/BusinessTaskHandler.java",
+      "lines": 6
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/notification/service/NotificationDeliverySupport.java",
+      "lines": 82
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/notification/service/NotificationOutboxService.java",
+      "lines": 66
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/notification/service/NotificationService.java",
+      "lines": 106
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/notification/service/ScheduledTaskExecutor.java",
+      "lines": 72
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/notification/service/ScheduledTaskFailureService.java",
+      "lines": 75
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/controller/CategoryController.java",
+      "lines": 20
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/controller/MyProductController.java",
+      "lines": 34
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/controller/ProductImageController.java",
+      "lines": 32
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/controller/ProductImageManagementController.java",
+      "lines": 91
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/controller/ProductManagementController.java",
+      "lines": 43
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/controller/PublicProductController.java",
+      "lines": 39
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/controller/SellerProductWorkflowController.java",
+      "lines": 50
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/domain/AvailabilityFilter.java",
+      "lines": 18
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/domain/ProductStatePolicy.java",
+      "lines": 41
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/domain/ProductVisibilityPolicy.java",
+      "lines": 43
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/domain/PublicProductQuery.java",
+      "lines": 16
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/domain/TradeIntent.java",
+      "lines": 15
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/ApproveAuditRequest.java",
+      "lines": 6
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/AuditorProductDetailResponse.java",
+      "lines": 32
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/AuditorProductImageResponse.java",
+      "lines": 11
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/AuditorProductSummaryResponse.java",
+      "lines": 18
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/CategoryNodeResponse.java",
+      "lines": 12
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/CategorySummary.java",
+      "lines": 7
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/CreateProductRequest.java",
+      "lines": 44
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/ForceDelistRequest.java",
+      "lines": 7
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/ManagedProductImageResponse.java",
+      "lines": 12
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/OwnedProductSummaryResponse.java",
+      "lines": 6
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/ProductAuditHistoryResponse.java",
+      "lines": 14
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/ProductAuditRecordResponse.java",
+      "lines": 14
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/ProductOwnerResponse.java",
+      "lines": 35
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/ProductWorkflowResponse.java",
+      "lines": 12
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/PublicProductDetailResponse.java",
+      "lines": 29
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/PublicProductImageResponse.java",
+      "lines": 11
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/PublicProductSummaryResponse.java",
+      "lines": 29
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/PublicSellerSummary.java",
+      "lines": 6
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/RejectAuditRequest.java",
+      "lines": 7
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/ReorderImagesRequest.java",
+      "lines": 12
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/dto/UpdateProductRequest.java",
+      "lines": 47
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/entity/AuditDecision.java",
+      "lines": 5
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/entity/AuditStatus.java",
+      "lines": 6
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/entity/Availability.java",
+      "lines": 5
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/entity/Category.java",
+      "lines": 79
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/entity/ConditionCode.java",
+      "lines": 20
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/entity/ListingStatus.java",
+      "lines": 7
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/entity/Product.java",
+      "lines": 181
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/entity/ProductAudit.java",
+      "lines": 85
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/entity/ProductImage.java",
+      "lines": 114
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/repository/CategoryRepository.java",
+      "lines": 7
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/repository/OwnerProductQueryRepository.java",
+      "lines": 29
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/repository/ProductAuditQueryRepository.java",
+      "lines": 194
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/repository/ProductAuditRepository.java",
+      "lines": 7
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/repository/ProductImageRepository.java",
+      "lines": 9
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/repository/ProductImageWriteRepository.java",
+      "lines": 159
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/repository/ProductReadRepository.java",
+      "lines": 326
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/repository/ProductRepository.java",
+      "lines": 5
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/repository/ProductWriteRepository.java",
+      "lines": 162
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/repository/ReservationOccupancyRepository.java",
+      "lines": 44
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/service/AuditLogService.java",
+      "lines": 99
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/service/CategoryService.java",
+      "lines": 111
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/service/ImageFormatDetector.java",
+      "lines": 32
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/service/ImageValidationService.java",
+      "lines": 149
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/service/LocalProductImageStorage.java",
+      "lines": 219
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/service/ProductAuditService.java",
+      "lines": 298
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/service/ProductImageAccessService.java",
+      "lines": 69
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/service/ProductImageCleanupService.java",
+      "lines": 53
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/service/ProductImageManagementService.java",
+      "lines": 361
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/service/ProductImageStorage.java",
+      "lines": 10
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/service/ProductLifecycleService.java",
+      "lines": 140
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/service/ProductManagementService.java",
+      "lines": 297
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/service/ProductReviewValidationService.java",
+      "lines": 99
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/product/service/PublicProductService.java",
+      "lines": 184
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/controller/CancellationController.java",
+      "lines": 52
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/controller/CompletionController.java",
+      "lines": 28
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/controller/ExchangeController.java",
+      "lines": 27
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/controller/ReservationController.java",
+      "lines": 88
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/controller/SellerReservationController.java",
+      "lines": 38
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/controller/TradeArrangementController.java",
+      "lines": 40
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/domain/TradeArrangementTerms.java",
+      "lines": 49
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/dto/CancellationResponse.java",
+      "lines": 20
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/dto/CompletionResponse.java",
+      "lines": 8
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/dto/CreateReservationRequest.java",
+      "lines": 13
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/dto/CreateTradeArrangementRequest.java",
+      "lines": 17
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/dto/ReservationDetailResponse.java",
+      "lines": 11
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/dto/ReservationImageResponse.java",
+      "lines": 11
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/dto/ReservationSnapshotResponse.java",
+      "lines": 27
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/dto/ReservationSummaryResponse.java",
+      "lines": 19
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/dto/SellerReservationActionRequest.java",
+      "lines": 9
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/dto/TradeArrangementResponse.java",
+      "lines": 10
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/dto/WithdrawReservationRequest.java",
+      "lines": 10
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/repository/CancellationRepository.java",
+      "lines": 95
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/repository/CompletionRepository.java",
+      "lines": 47
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/repository/ExchangeRepository.java",
+      "lines": 15
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/repository/ReservationQueryRepository.java",
+      "lines": 235
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/repository/ReservationWriteRepository.java",
+      "lines": 199
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/repository/TradeArrangementRepository.java",
+      "lines": 93
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/service/CancellationService.java",
+      "lines": 321
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/service/CompletionService.java",
+      "lines": 139
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/service/ExchangeCoordination.java",
+      "lines": 45
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/service/ExchangeOfferPoller.java",
+      "lines": 13
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/service/ExchangeService.java",
+      "lines": 152
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/service/ReservationService.java",
+      "lines": 535
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/service/ReservationSnapshotCleanupService.java",
+      "lines": 40
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/service/ReservationSnapshotImageService.java",
+      "lines": 65
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/service/ReservationTaskAdapter.java",
+      "lines": 22
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/service/ReservationTransactionRetry.java",
+      "lines": 44
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/reservation/service/TradeArrangementService.java",
+      "lines": 214
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/review/controller/ReviewController.java",
+      "lines": 39
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/review/dto/CreateReviewRequest.java",
+      "lines": 10
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/review/dto/ReviewRatingDeserializer.java",
+      "lines": 15
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/review/dto/ReviewResponse.java",
+      "lines": 4
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/review/dto/ReviewSummaryResponse.java",
+      "lines": 4
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/review/repository/ReviewRepository.java",
+      "lines": 71
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/review/service/ReviewService.java",
+      "lines": 101
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/controller/AuthController.java",
+      "lines": 47
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/controller/CreditController.java",
+      "lines": 12
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/controller/ProfileController.java",
+      "lines": 16
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/dto/CreditSummaryResponse.java",
+      "lines": 2
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/dto/LoginRequest.java",
+      "lines": 13
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/dto/LoginResponse.java",
+      "lines": 8
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/dto/RegisterRequest.java",
+      "lines": 24
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/dto/UserSummary.java",
+      "lines": 9
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/entity/RoleEntity.java",
+      "lines": 42
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/entity/UserEntity.java",
+      "lines": 135
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/entity/UserStatus.java",
+      "lines": 7
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/repository/AccountRestrictionRepository.java",
+      "lines": 32
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/repository/CreditProjectionRepository.java",
+      "lines": 14
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/repository/RoleRepository.java",
+      "lines": 7
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/repository/UserRepository.java",
+      "lines": 20
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/service/AccountAccessService.java",
+      "lines": 71
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/service/AuthService.java",
+      "lines": 134
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/service/CreditService.java",
+      "lines": 12
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/service/ProfileService.java",
+      "lines": 24
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/validation/PasswordConstraintValidator.java",
+      "lines": 18
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/validation/PasswordPolicy.java",
+      "lines": 31
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/module/user/validation/ValidPassword.java",
+      "lines": 17
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/NeighborTradeApplication.java",
+      "lines": 12
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/security/authentication/AuthenticatedUser.java",
+      "lines": 9
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/security/authentication/JwtAuthenticationFilter.java",
+      "lines": 60
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/security/jwt/JwtProperties.java",
+      "lines": 37
+    },
+    {
+      "path": "backend/src/main/java/com/neighbortrade/security/jwt/JwtService.java",
+      "lines": 60
+    },
+    {
+      "path": "frontend/src/App.vue",
+      "lines": 165
+    },
+    {
+      "path": "frontend/src/components/SecureImage.vue",
+      "lines": 59
+    },
+    {
+      "path": "frontend/src/components/StateTag.vue",
+      "lines": 9
+    },
+    {
+      "path": "frontend/src/core/api.ts",
+      "lines": 176
+    },
+    {
+      "path": "frontend/src/core/auth.ts",
+      "lines": 46
+    },
+    {
+      "path": "frontend/src/core/display.ts",
+      "lines": 84
+    },
+    {
+      "path": "frontend/src/core/governance.ts",
+      "lines": 169
+    },
+    {
+      "path": "frontend/src/core/models.ts",
+      "lines": 166
+    },
+    {
+      "path": "frontend/src/core/owned-products.ts",
+      "lines": 13
+    },
+    {
+      "path": "frontend/src/core/regions.ts",
+      "lines": 31
+    },
+    {
+      "path": "frontend/src/core/router.ts",
+      "lines": 112
+    },
+    {
+      "path": "frontend/src/main.ts",
+      "lines": 8
+    },
+    {
+      "path": "frontend/src/style.css",
+      "lines": 1793
+    },
+    {
+      "path": "frontend/src/views/AccessView.vue",
+      "lines": 75
+    },
+    {
+      "path": "frontend/src/views/AccountView.vue",
+      "lines": 172
+    },
+    {
+      "path": "frontend/src/views/AuditView.vue",
+      "lines": 180
+    },
+    {
+      "path": "frontend/src/views/AuthView.vue",
+      "lines": 157
+    },
+    {
+      "path": "frontend/src/views/ExchangesView.vue",
+      "lines": 286
+    },
+    {
+      "path": "frontend/src/views/GovernanceDetailView.vue",
+      "lines": 1045
+    },
+    {
+      "path": "frontend/src/views/GovernanceHubView.vue",
+      "lines": 385
+    },
+    {
+      "path": "frontend/src/views/ManageProductView.vue",
+      "lines": 285
+    },
+    {
+      "path": "frontend/src/views/MarketView.vue",
+      "lines": 181
+    },
+    {
+      "path": "frontend/src/views/MessagesView.vue",
+      "lines": 128
+    },
+    {
+      "path": "frontend/src/views/MyProductsView.vue",
+      "lines": 85
+    },
+    {
+      "path": "frontend/src/views/PlatformReviewView.vue",
+      "lines": 197
+    },
+    {
+      "path": "frontend/src/views/ProductFormView.vue",
+      "lines": 224
+    },
+    {
+      "path": "frontend/src/views/ProductView.vue",
+      "lines": 189
+    },
+    {
+      "path": "frontend/src/views/ReviewsView.vue",
+      "lines": 68
+    },
+    {
+      "path": "frontend/src/views/TradesView.vue",
+      "lines": 105
+    },
+    {
+      "path": "frontend/src/views/TradeView.vue",
+      "lines": 667
+    }
+  ],
+  "total": 18635
+}

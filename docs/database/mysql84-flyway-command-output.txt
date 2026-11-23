@@ -1,0 +1,97 @@
+NeighborTrade MySQL 8.4 + Flyway command output
+Flyway CLI: 10.22.0 (OSS Edition, bundled JRE 17.0.11)
+MySQL server: 8.4.13 on 127.0.0.1:3308, database neighbortrade_flyway_test
+Note: Flyway 10.22.0 prints a warning that MySQL 8.4 is newer than its officially tested range (latest supported 8.1). Actual migrate/info/validate succeeded.
+
+==============================================================================
+COMMAND: flyway info (before migrate)
+==============================================================================
+A more recent version of Flyway is available. Find out more about Flyway 13.13.0 at https://rd.gt/3rXiSlV
+
+Flyway OSS Edition 10.22.0 by Redgate
+
+See release notes here: https://rd.gt/416ObMi
+Database: jdbc:mysql://127.0.0.1:3308/neighbortrade_flyway_test?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false (MySQL 8.4)
+WARNING: Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+Schema history table `neighbortrade_flyway_test`.`flyway_schema_history` does not exist yet
+Schema version: << Empty Schema >>
+
++-----------+---------+------------------------------------------+------+--------------+---------+----------+
+| Category  | Version | Description                              | Type | Installed On | State   | Undoable |
++-----------+---------+------------------------------------------+------+--------------+---------+----------+
+| Versioned | 1       | create user and role tables              | SQL  |              | Pending | No       |
+| Versioned | 2       | create product tables                    | SQL  |              | Pending | No       |
+| Versioned | 3       | create reservation tables                | SQL  |              | Pending | No       |
+| Versioned | 4       | create review and dispute tables         | SQL  |              | Pending | No       |
+| Versioned | 5       | create punishment and association tables | SQL  |              | Pending | No       |
+| Versioned | 6       | create notification task audit tables    | SQL  |              | Pending | No       |
+| Versioned | 7       | initialize base data                     | SQL  |              | Pending | No       |
++-----------+---------+------------------------------------------+------+--------------+---------+----------+
+
+
+==============================================================================
+COMMAND: flyway migrate
+==============================================================================
+A more recent version of Flyway is available. Find out more about Flyway 13.13.0 at https://rd.gt/3rXiSlV
+
+Flyway OSS Edition 10.22.0 by Redgate
+
+See release notes here: https://rd.gt/416ObMi
+Database: jdbc:mysql://127.0.0.1:3308/neighbortrade_flyway_test?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false (MySQL 8.4)
+WARNING: Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+Schema history table `neighbortrade_flyway_test`.`flyway_schema_history` does not exist yet
+Successfully validated 7 migrations (execution time 00:00.041s)
+Creating Schema History table `neighbortrade_flyway_test`.`flyway_schema_history` ...
+Current version of schema `neighbortrade_flyway_test`: << Empty Schema >>
+Migrating schema `neighbortrade_flyway_test` to version "1 - create user and role tables"
+WARNING: DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+Migrating schema `neighbortrade_flyway_test` to version "2 - create product tables"
+WARNING: DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+WARNING: DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+Migrating schema `neighbortrade_flyway_test` to version "3 - create reservation tables"
+WARNING: DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+Migrating schema `neighbortrade_flyway_test` to version "4 - create review and dispute tables"
+WARNING: DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+Migrating schema `neighbortrade_flyway_test` to version "5 - create punishment and association tables"
+WARNING: DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+Migrating schema `neighbortrade_flyway_test` to version "6 - create notification task audit tables"
+Migrating schema `neighbortrade_flyway_test` to version "7 - initialize base data"
+Successfully applied 7 migrations to schema `neighbortrade_flyway_test`, now at version v7 (execution time 00:01.038s)
+
+==============================================================================
+COMMAND: flyway info (after migrate)
+==============================================================================
+A more recent version of Flyway is available. Find out more about Flyway 13.13.0 at https://rd.gt/3rXiSlV
+
+Flyway OSS Edition 10.22.0 by Redgate
+
+See release notes here: https://rd.gt/416ObMi
+Database: jdbc:mysql://127.0.0.1:3308/neighbortrade_flyway_test?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false (MySQL 8.4)
+WARNING: Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+Schema version: 7
+
++-----------+---------+------------------------------------------+------+---------------------+---------+----------+
+| Category  | Version | Description                              | Type | Installed On        | State   | Undoable |
++-----------+---------+------------------------------------------+------+---------------------+---------+----------+
+| Versioned | 1       | create user and role tables              | SQL  | 2026-11-28 23:16:25 | Success | No       |
+| Versioned | 2       | create product tables                    | SQL  | 2026-11-28 23:16:25 | Success | No       |
+| Versioned | 3       | create reservation tables                | SQL  | 2026-11-28 23:16:25 | Success | No       |
+| Versioned | 4       | create review and dispute tables         | SQL  | 2026-11-28 23:16:25 | Success | No       |
+| Versioned | 5       | create punishment and association tables | SQL  | 2026-11-28 23:16:25 | Success | No       |
+| Versioned | 6       | create notification task audit tables    | SQL  | 2026-11-28 23:16:26 | Success | No       |
+| Versioned | 7       | initialize base data                     | SQL  | 2026-11-28 23:16:26 | Success | No       |
++-----------+---------+------------------------------------------+------+---------------------+---------+----------+
+
+
+==============================================================================
+COMMAND: flyway validate
+==============================================================================
+A more recent version of Flyway is available. Find out more about Flyway 13.13.0 at https://rd.gt/3rXiSlV
+
+Flyway OSS Edition 10.22.0 by Redgate
+
+See release notes here: https://rd.gt/416ObMi
+Database: jdbc:mysql://127.0.0.1:3308/neighbortrade_flyway_test?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false (MySQL 8.4)
+WARNING: Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+Successfully validated 7 migrations (execution time 00:00.070s)
+

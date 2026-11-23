@@ -1,0 +1,81 @@
+{
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "targetSeconds": 390,
+  "bytes": 8185872,
+  "narration": "Microsoft Huihui Desktop system TTS, no cloning",
+  "nature": "AI-narrated draft with authentic UI keyframes and actual source excerpts, not continuous screen recording",
+  "segments": [
+    {
+      "segment": 1,
+      "targetSeconds": 40,
+      "originalVoiceSeconds": 57.863,
+      "tempo": 1.4466
+    },
+    {
+      "segment": 2,
+      "targetSeconds": 40,
+      "originalVoiceSeconds": 54.303,
+      "tempo": 1.3576
+    },
+    {
+      "segment": 3,
+      "targetSeconds": 40,
+      "originalVoiceSeconds": 60.157,
+      "tempo": 1.5039
+    },
+    {
+      "segment": 4,
+      "targetSeconds": 36,
+      "originalVoiceSeconds": 55.818,
+      "tempo": 1.5505
+    },
+    {
+      "segment": 5,
+      "targetSeconds": 36,
+      "originalVoiceSeconds": 54.974,
+      "tempo": 1.527
+    },
+    {
+      "segment": 6,
+      "targetSeconds": 36,
+      "originalVoiceSeconds": 57.858,
+      "tempo": 1.6072
+    },
+    {
+      "segment": 7,
+      "targetSeconds": 36,
+      "originalVoiceSeconds": 52.734,
+      "tempo": 1.4648
+    },
+    {
+      "segment": 8,
+      "targetSeconds": 36,
+      "originalVoiceSeconds": 54.359,
+      "tempo": 1.51
+    },
+    {
+      "segment": 9,
+      "targetSeconds": 30,
+      "originalVoiceSeconds": 50.647,
+      "tempo": 1.6882
+    },
+    {
+      "segment": 10,
+      "targetSeconds": 30,
+      "originalVoiceSeconds": 46.447,
+      "tempo": 1.5482
+    },
+    {
+      "segment": 11,
+      "targetSeconds": 30,
+      "originalVoiceSeconds": 50.731,
+      "tempo": 1.691
+    }
+  ],
+  "actualDurationSeconds": 390.05,
+  "audioRmsDb": -23.777648,
+  "fullAudioDecode": "PASS",
+  "observedVideo": "1920x1080 / 30 fps"
+}

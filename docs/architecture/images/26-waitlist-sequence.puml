@@ -1,0 +1,21 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+actor "原买家" as previous
+actor "队首" as next
+participant "预约服务" as booking
+database MySQL as db
+participant "站内信与轮询" as jobs
+previous -> booking : 撤回待处理预约
+booking -> db : 锁商品并释放原占用
+booking -> db : 分配唯一候补机会，保存 Outbox
+db --> jobs : 已提交
+jobs --> next : 通知可在 30 分钟内确认
+alt 队首及时确认
+  next -> booking : 确认机会
+  booking -> db : 锁商品、核验有效机会、创建预约
+else 机会过期
+  jobs -> db : 锁商品、结束旧机会、分配下一位
+end
+@enduml

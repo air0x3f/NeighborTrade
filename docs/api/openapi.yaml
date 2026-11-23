@@ -1,0 +1,6933 @@
+openapi: 3.0.1
+info:
+  title: NeighborTrade 已实现接口
+  description: 真实 Spring MVC 路由与 DTO 导出。Long ID 须无损解析；当前通知仅 IN_APP。业务状态门禁见专项契约。
+  version: 0.1.0
+servers:
+- url: http://127.0.0.1:18000
+  description: Local Compose gateway; availability requires a running verified stack
+paths:
+  /api/admin/appeals/{id}/review:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_review
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/association-appeals/{id}/review:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_associationAppealReview
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssociationReview'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/association-cases:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_associate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Association'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/association-cases/{id}/decision:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_associationDecision
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Approval'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/association-cases/{id}/extend:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_associationExtend
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Extension'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/association-reexaminations/{id}/accept:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_associationReexamAccept
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Approval'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/association-reexaminations/{id}/review:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_associationReexamReview
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssociationReview'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/audit-logs:
+    get:
+      tags:
+      - admin-user-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: AdminUser_audit
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/calendars:
+    get:
+      tags:
+      - admin-user-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: AdminUser_calendars
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/calendars/{year}/verify-source:
+    post:
+      tags:
+      - admin-user-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: AdminUser_verify
+      parameters:
+      - name: year
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVerification'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/cancellation-reviews:
+    get:
+      tags:
+      - cancellation-review-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: CancellationReview_page
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePageResponseSummary'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/cancellation-reviews/{id}:
+    get:
+      tags:
+      - cancellation-review-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: CancellationReview_detail
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseDetail'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/cases/{id}/assignees:
+    get:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_assignees
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/cases/{id}/assignment:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_assign
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Assignment'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseInteger'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/cases/{id}/contacts:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_contact
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Contact'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/cases/{id}/decisions:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_decide
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/cases/{id}/handover-reviews:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_reviewHandover
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandoverReview'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/cases/{id}/reservation-resolution:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_resolve
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resolution'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/evidences/{id}/review:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_evidenceReview
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvidenceReview'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/governance-windows/{id}/extend:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_extend
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Extension'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/ping:
+    get:
+      tags:
+      - admin-access-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: AdminAccess_ping
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseString'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/products/{productId}/force-delist:
+    post:
+      tags:
+      - admin-product-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: AdminProduct_forceDelist
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForceDelistRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseProductWorkflowResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/punishment-pauses/{id}/review:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_pauseReview
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PauseApproval'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/punishments:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_propose
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Punishment'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/punishments/{id}/approval:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_approve
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Approval'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/punishments/{id}/pause-requests:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_pause
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pause'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/reexaminations/{id}/accept:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_acceptReview
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Approval'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/reexaminations/{id}/review:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_conclude
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/users:
+    get:
+      tags:
+      - admin-user-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: AdminUser_users
+      parameters:
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/admin/users/{id}/roles:
+    post:
+      tags:
+      - admin-user-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: AdminUser_grant
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Role'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/appeals:
+    get:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_appeals
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/appeals/{id}:
+    get:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_appeal_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/appeals/{id}/reexaminations:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_reexam
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewEvidence'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/assistant/chat:
+    post:
+      tags:
+      - assistant-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Assistant_chat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Question'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseReply'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/assistant/status:
+    get:
+      tags:
+      - assistant-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Assistant_status
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseModelMode'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/association-appeals/{id}:
+    get:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_associationAppealDetail
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/association-appeals/{id}/reexaminations:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_associationReexam
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewEvidence'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/association-cases:
+    get:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_associations
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/association-cases/{id}:
+    get:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_association
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/association-cases/{id}/appeals:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_associationAppeal
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/association-cases/{id}/evidences:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_associationEvidence
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: description
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: discoveredAt
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      requestBody:
+        content:
+          application/json:
+            schema:
+              required:
+              - file
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/association-cases/{id}/statements:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_associationStatement
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Statement'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/association-reexaminations/{id}:
+    get:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_associationReexam_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/association-reexaminations/{id}/replies:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_associationReexamReply
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reply'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/auditor/products/pending:
+    get:
+      tags:
+      - auditor-product-controller
+      description: 角色门禁：hasAnyRole('AUDITOR','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: AuditorProduct_pending
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          default: oldest
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePageResponseAuditorProductSummaryResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/auditor/products/{productId}:
+    get:
+      tags:
+      - auditor-product-controller
+      description: 角色门禁：hasAnyRole('AUDITOR','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: AuditorProduct_detail
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseAuditorProductDetailResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/auditor/products/{productId}/approve:
+    post:
+      tags:
+      - auditor-product-controller
+      description: 角色门禁：hasAnyRole('AUDITOR','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: AuditorProduct_approve
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApproveAuditRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseProductAuditHistoryResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/auditor/products/{productId}/images/{imageId}/content:
+    get:
+      tags:
+      - auditor-product-controller
+      description: 角色门禁：hasAnyRole('AUDITOR','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: AuditorProduct_image
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: imageId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: 受状态与权限约束的商品图片
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/auditor/products/{productId}/reject:
+    post:
+      tags:
+      - auditor-product-controller
+      description: 角色门禁：hasAnyRole('AUDITOR','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: AuditorProduct_reject
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RejectAuditRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseProductAuditHistoryResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/auth/access:
+    get:
+      tags:
+      - auth-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Auth_access
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseAccessResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/auth/credit:
+    get:
+      tags:
+      - credit-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Credit_mine
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseCreditSummaryResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/auth/login:
+    post:
+      tags:
+      - auth-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Auth_login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLoginResponse'
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security: []
+  /api/auth/me:
+    get:
+      tags:
+      - auth-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Auth_me
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseUserSummary'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/auth/profile:
+    get:
+      tags:
+      - profile-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Profile_get
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseProfile'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    put:
+      tags:
+      - profile-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Profile_update
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Profile'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseProfile'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/auth/register:
+    post:
+      tags:
+      - auth-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Auth_register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseUserSummary'
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security: []
+  /api/cancellation-requests/{id}:
+    get:
+      tags:
+      - cancellation-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Cancellation_detail
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseCancellationResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/cancellation-requests/{id}/approve:
+    post:
+      tags:
+      - cancellation-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Cancellation_approve
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resolution'
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseCancellationResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/cancellation-requests/{id}/reject:
+    post:
+      tags:
+      - cancellation-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Cancellation_reject
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resolution'
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseCancellationResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/cancellation-requests/{id}/withdraw:
+    post:
+      tags:
+      - cancellation-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Cancellation_withdraw
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resolution'
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseCancellationResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/cases:
+    get:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_cases
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_open
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpenCase'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/cases/{id}:
+    get:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_detail
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/cases/{id}/evidences:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_upload
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: description
+        in: query
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              required:
+              - file
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/cases/{id}/review-evidences:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_reviewUpload
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: description
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: discoveredAt
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      requestBody:
+        content:
+          application/json:
+            schema:
+              required:
+              - file
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/cases/{id}/statements:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_statement
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Statement'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/categories/tree:
+    get:
+      tags:
+      - category-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Category_tree
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListCategoryNodeResponse'
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security: []
+  /api/decisions/{id}/appeals:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_appeal
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/evidences/{id}/content:
+    get:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_download
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: 受状态与权限约束的商品图片
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/exchanges:
+    post:
+      tags:
+      - exchange-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Exchange_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Proposal'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/exchanges/{id}:
+    get:
+      tags:
+      - exchange-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Exchange_detail
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/exchanges/{id}/accept:
+    post:
+      tags:
+      - exchange-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Exchange_accept
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/exchanges/{id}/reject:
+    post:
+      tags:
+      - exchange-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Exchange_reject
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/exchanges/{id}/snapshots/{snapshot}/images/{image}/content:
+    get:
+      tags:
+      - exchange-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Exchange_image
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: snapshot
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: image
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: 受状态与权限约束的商品图片
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/exchanges/{id}/withdraw:
+    post:
+      tags:
+      - exchange-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Exchange_withdraw
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/health:
+    get:
+      tags:
+      - health-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Health_health
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseHealthStatus'
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security: []
+  /api/my/exchanges:
+    get:
+      tags:
+      - exchange-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Exchange_list
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/handover-schedule:
+    get:
+      tags:
+      - trade-coordination-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: TradeCoordination_schedule
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/notifications:
+    get:
+      tags:
+      - notification-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Notification_list
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePageResponseNotificationResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/notifications/unread-count:
+    get:
+      tags:
+      - notification-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Notification_unread
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/notifications/{id}/read:
+    post:
+      tags:
+      - notification-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Notification_markRead
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/products:
+    get:
+      tags:
+      - my-product-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: MyProduct_listMine
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePageResponseOwnedProductSummaryResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/products/{productId}:
+    get:
+      tags:
+      - my-product-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: MyProduct_getMine
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseProductOwnerResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/products/{productId}/audit-history:
+    get:
+      tags:
+      - seller-product-workflow-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: SellerProductWorkflow_history
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseProductAuditHistoryResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/products/{productId}/delist:
+    post:
+      tags:
+      - seller-product-workflow-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: SellerProductWorkflow_delist
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseProductWorkflowResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/products/{productId}/images:
+    get:
+      tags:
+      - product-image-management-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: ProductImageManagement_list
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListManagedProductImageResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - product-image-management-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: ProductImageManagement_upload
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              required:
+              - file
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: 新图片已上传
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseManagedProductImageResponse'
+        '200':
+          description: 同一幂等键和内容的重放
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseManagedProductImageResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/products/{productId}/images/order:
+    put:
+      tags:
+      - product-image-management-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: ProductImageManagement_reorder
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderImagesRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListManagedProductImageResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/products/{productId}/images/{imageId}:
+    delete:
+      tags:
+      - product-image-management-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: ProductImageManagement_delete
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: imageId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/products/{productId}/images/{imageId}/content:
+    get:
+      tags:
+      - product-image-management-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: ProductImageManagement_preview
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: imageId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: 受状态与权限约束的商品图片
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/products/{productId}/images/{imageId}/cover:
+    put:
+      tags:
+      - product-image-management-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: ProductImageManagement_setCover
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: imageId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListManagedProductImageResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/products/{productId}/list:
+    post:
+      tags:
+      - seller-product-workflow-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: SellerProductWorkflow_list
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseProductWorkflowResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/products/{productId}/submit-audit:
+    post:
+      tags:
+      - seller-product-workflow-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: SellerProductWorkflow_submit
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseProductAuditHistoryResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/reservations:
+    get:
+      tags:
+      - reservation-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Reservation_mine
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePageResponseReservationSummaryResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/reviews:
+    get:
+      tags:
+      - review-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Review_mine
+      parameters:
+      - name: direction
+        in: query
+        required: false
+        schema:
+          type: string
+          default: RECEIVED
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePageResponseReviewResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/waitlist:
+    get:
+      tags:
+      - trade-coordination-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: TradeCoordination_waitlist
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/waitlist/{entry}/claim:
+    post:
+      tags:
+      - trade-coordination-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: TradeCoordination_claim
+      parameters:
+      - name: entry
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseReservationDetailResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/waitlist/{entry}/withdraw:
+    post:
+      tags:
+      - trade-coordination-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: TradeCoordination_withdraw
+      parameters:
+      - name: entry
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/products:
+    get:
+      tags:
+      - public-product-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: PublicProduct_list
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: categoryId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: provinceCode
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: cityCode
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: conditionCode
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: availability
+        in: query
+        required: false
+        schema:
+          type: string
+          default: FREE
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          default: newest
+      - name: intentType
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePageResponsePublicProductSummaryResponse'
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security: []
+    post:
+      tags:
+      - product-management-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: ProductManagement_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductRequest'
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseProductOwnerResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/products/{productId}:
+    get:
+      tags:
+      - public-product-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: PublicProduct_detail
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePublicProductDetailResponse'
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security: []
+    put:
+      tags:
+      - product-management-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: ProductManagement_update
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProductRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseProductOwnerResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/products/{productId}/images/{imageId}:
+    get:
+      tags:
+      - product-image-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: ProductImage_image
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: imageId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: 受状态与权限约束的商品图片
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security: []
+  /api/products/{product}/bundle-options:
+    get:
+      tags:
+      - trade-coordination-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: TradeCoordination_bundleOptions
+      parameters:
+      - name: product
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/products/{product}/waitlist:
+    post:
+      tags:
+      - trade-coordination-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: TradeCoordination_join
+      parameters:
+      - name: product
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/punishments:
+    get:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_punishments
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/punishments/{id}:
+    get:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_punishment
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/reexaminations/{id}:
+    get:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_reexam_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/reexaminations/{id}/kind:
+    get:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_reviewKind
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseString'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/reexaminations/{id}/replies:
+    post:
+      tags:
+      - governance-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Governance_reply
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Statement'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/reservation-bundles:
+    post:
+      tags:
+      - trade-coordination-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: TradeCoordination_bundle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Bundle'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseReservationDetailResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/reservations:
+    post:
+      tags:
+      - reservation-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Reservation_create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReservationRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseReservationDetailResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/reservations/{id}/exchange:
+    get:
+      tags:
+      - exchange-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Exchange_exchange
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/reservations/{reservationId}:
+    get:
+      tags:
+      - reservation-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Reservation_detail
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseReservationDetailResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/reservations/{reservationId}/cancellation-requests:
+    get:
+      tags:
+      - cancellation-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Cancellation_list
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListCancellationResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - cancellation-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Cancellation_create
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseCancellationResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/reservations/{reservationId}/completion-confirmations:
+    get:
+      tags:
+      - completion-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Completion_status
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseCompletionResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - completion-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Completion_confirm
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Confirmation'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseCompletionResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/reservations/{reservationId}/reviews:
+    get:
+      tags:
+      - review-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Review_forReservation
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListReviewResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - review-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Review_create
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReviewRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseReviewResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/reservations/{reservationId}/snapshot-images/{imageId}/content:
+    get:
+      tags:
+      - reservation-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Reservation_snapshotImage
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: imageId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: 受状态与权限约束的商品图片
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/reservations/{reservationId}/trade-arrangements:
+    get:
+      tags:
+      - trade-arrangement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: TradeArrangement_history
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListTradeArrangementResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - trade-arrangement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: TradeArrangement_create
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTradeArrangementRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseTradeArrangementResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/reservations/{reservationId}/withdraw:
+    post:
+      tags:
+      - reservation-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Reservation_withdraw
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WithdrawReservationRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseReservationDetailResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/reservations/{reservation}/bundle:
+    get:
+      tags:
+      - trade-coordination-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: TradeCoordination_bundle_1
+      parameters:
+      - name: reservation
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListReservationDetailResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/reservations/{reservation}/handover-events:
+    get:
+      tags:
+      - trade-coordination-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: TradeCoordination_events
+      parameters:
+      - name: reservation
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - trade-coordination-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: TradeCoordination_record
+      parameters:
+      - name: reservation
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandoverEvent'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/seller/reservations/{reservationId}/accept:
+    post:
+      tags:
+      - seller-reservation-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: SellerReservation_accept
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SellerReservationActionRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseReservationDetailResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/seller/reservations/{reservationId}/reject:
+    post:
+      tags:
+      - seller-reservation-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: SellerReservation_reject
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SellerReservationActionRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseReservationDetailResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/trade-arrangements/{id}:
+    get:
+      tags:
+      - trade-arrangement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: TradeArrangement_detail
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseTradeArrangementResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/trade-arrangements/{id}/confirm:
+    post:
+      tags:
+      - trade-arrangement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: TradeArrangement_confirm
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseTradeArrangementResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/trade-arrangements/{id}/reject:
+    post:
+      tags:
+      - trade-arrangement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: TradeArrangement_reject
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Rejection'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseTradeArrangementResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/users/{userId}/review-summary:
+    get:
+      tags:
+      - review-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Review_summary
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseReviewSummaryResponse'
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security: []
+components:
+  schemas:
+    UpdateProductRequest:
+      required:
+      - categoryId
+      - cityCode
+      - conditionCode
+      - description
+      - districtCode
+      - expectedUpdatedAt
+      - locationText
+      - price
+      - provinceCode
+      - title
+      type: object
+      properties:
+        categoryId:
+          minimum: 0
+          exclusiveMinimum: true
+          type: integer
+          format: int64
+        title:
+          maxLength: 200
+          minLength: 0
+          type: string
+        description:
+          maxLength: 10000
+          minLength: 0
+          type: string
+        price:
+          minimum: 0.0
+          exclusiveMinimum: false
+          type: number
+        conditionCode:
+          type: string
+          enum:
+          - NEW
+          - LIKE_NEW
+          - GOOD
+          - FAIR
+          - POOR
+        defects:
+          maxLength: 5000
+          minLength: 0
+          type: string
+        usageDescription:
+          maxLength: 5000
+          minLength: 0
+          type: string
+        repairHistory:
+          maxLength: 5000
+          minLength: 0
+          type: string
+        provinceCode:
+          minLength: 1
+          pattern: \d{6}
+          type: string
+        cityCode:
+          minLength: 1
+          pattern: \d{6}
+          type: string
+        districtCode:
+          minLength: 1
+          pattern: \d{6}
+          type: string
+        locationText:
+          maxLength: 255
+          minLength: 0
+          type: string
+        expectedUpdatedAt:
+          type: string
+          format: date-time
+        intentType:
+          type: string
+        exchangeTerms:
+          type: string
+    ApiResponseProductOwnerResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/ProductOwnerResponse'
+        timestamp:
+          type: string
+          format: date-time
+    CategorySummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        categoryCode:
+          type: string
+        name:
+          type: string
+    ProductOwnerResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        conditionCode:
+          type: string
+          enum:
+          - NEW
+          - LIKE_NEW
+          - GOOD
+          - FAIR
+          - POOR
+        defects:
+          type: string
+        usageDescription:
+          type: string
+        repairHistory:
+          type: string
+        provinceCode:
+          type: string
+        cityCode:
+          type: string
+        districtCode:
+          type: string
+        locationText:
+          type: string
+        category:
+          $ref: '#/components/schemas/CategorySummary'
+        seller:
+          $ref: '#/components/schemas/PublicSellerSummary'
+        auditStatus:
+          type: string
+          enum:
+          - PENDING
+          - APPROVED
+          - REJECTED
+        listingStatus:
+          type: string
+          enum:
+          - DRAFT
+          - LISTED
+          - DELISTED
+          - SOLD
+        availability:
+          type: string
+          enum:
+          - FREE
+          - RESERVED
+        publishedAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicProductImageResponse'
+        intentType:
+          type: string
+        exchangeTerms:
+          type: string
+    PublicProductImageResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        imageUrl:
+          type: string
+        mimeType:
+          type: string
+        widthPx:
+          type: integer
+          format: int32
+        heightPx:
+          type: integer
+          format: int32
+        sortOrder:
+          type: integer
+          format: int32
+        cover:
+          type: boolean
+    PublicSellerSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        displayName:
+          type: string
+    ApiResponseListManagedProductImageResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ManagedProductImageResponse'
+        timestamp:
+          type: string
+          format: date-time
+    ManagedProductImageResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        imageUrl:
+          type: string
+        previewUrl:
+          type: string
+        mimeType:
+          type: string
+        widthPx:
+          type: integer
+          format: int32
+        heightPx:
+          type: integer
+          format: int32
+        sortOrder:
+          type: integer
+          format: int32
+        cover:
+          type: boolean
+    ReorderImagesRequest:
+      required:
+      - imageIds
+      type: object
+      properties:
+        imageIds:
+          maxItems: 9
+          minItems: 1
+          type: array
+          items:
+            minimum: 0
+            exclusiveMinimum: true
+            type: integer
+            format: int64
+    Profile:
+      required:
+      - displayName
+      type: object
+      properties:
+        displayName:
+          maxLength: 100
+          minLength: 0
+          type: string
+        bio:
+          maxLength: 500
+          minLength: 0
+          type: string
+    ApiResponseProfile:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Profile'
+        timestamp:
+          type: string
+          format: date-time
+    Rejection:
+      required:
+      - reason
+      type: object
+      properties:
+        reason:
+          maxLength: 1000
+          minLength: 0
+          type: string
+    ApiResponseTradeArrangementResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/TradeArrangementResponse'
+        timestamp:
+          type: string
+          format: date-time
+    TradeArrangementResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        reservationId:
+          type: integer
+          format: int64
+        versionNo:
+          type: integer
+          format: int32
+        status:
+          type: string
+        tradeMethod:
+          type: string
+        handoverAt:
+          type: string
+          format: date-time
+        handoverLocation:
+          type: string
+        shippingAddress:
+          type: string
+        contactNote:
+          type: string
+        importantTerms:
+          type: string
+        notes:
+          type: string
+        keyChange:
+          type: boolean
+        createdBy:
+          type: integer
+          format: int64
+        buyerConfirmedAt:
+          type: string
+          format: date-time
+        sellerConfirmedAt:
+          type: string
+          format: date-time
+        confirmedAt:
+          type: string
+          format: date-time
+        supersededAt:
+          type: string
+          format: date-time
+        rejectionReason:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        handoverEndAt:
+          type: string
+          format: date-time
+    SellerReservationActionRequest:
+      type: object
+      properties:
+        message:
+          maxLength: 1000
+          minLength: 0
+          type: string
+    ApiResponseReservationDetailResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/ReservationDetailResponse'
+        timestamp:
+          type: string
+          format: date-time
+    ReservationDetailResponse:
+      type: object
+      properties:
+        summary:
+          $ref: '#/components/schemas/ReservationSummaryResponse'
+        requestMessage:
+          type: string
+        responseMessage:
+          type: string
+        closeReason:
+          type: string
+        respondedAt:
+          type: string
+          format: date-time
+        snapshot:
+          $ref: '#/components/schemas/ReservationSnapshotResponse'
+    ReservationImageResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        url:
+          type: string
+        mimeType:
+          type: string
+        fileSizeBytes:
+          type: integer
+          format: int64
+        widthPx:
+          type: integer
+          format: int32
+        heightPx:
+          type: integer
+          format: int32
+        sortOrder:
+          type: integer
+          format: int32
+    ReservationSnapshotResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        productId:
+          type: integer
+          format: int64
+        sellerId:
+          type: integer
+          format: int64
+        categoryName:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        conditionCode:
+          type: string
+        defects:
+          type: string
+        usageDescription:
+          type: string
+        repairHistory:
+          type: string
+        provinceCode:
+          type: string
+        cityCode:
+          type: string
+        districtCode:
+          type: string
+        locationText:
+          type: string
+        capturedAt:
+          type: string
+          format: date-time
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReservationImageResponse'
+        intentType:
+          type: string
+        exchangeTerms:
+          type: string
+    ReservationSummaryResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        productId:
+          type: integer
+          format: int64
+        buyerId:
+          type: integer
+          format: int64
+        sellerId:
+          type: integer
+          format: int64
+        buyerDisplayName:
+          type: string
+        sellerDisplayName:
+          type: string
+        status:
+          type: string
+        productTitle:
+          type: string
+        productPrice:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+        respondByAt:
+          type: string
+          format: date-time
+        acceptedAt:
+          type: string
+          format: date-time
+        closedAt:
+          type: string
+          format: date-time
+    CreateReservationRequest:
+      required:
+      - productId
+      type: object
+      properties:
+        productId:
+          minimum: 0
+          exclusiveMinimum: true
+          type: integer
+          format: int64
+        requestMessage:
+          maxLength: 1000
+          minLength: 0
+          type: string
+    HandoverEvent:
+      required:
+      - arrangementId
+      - type
+      type: object
+      properties:
+        arrangementId:
+          minimum: 0
+          exclusiveMinimum: true
+          type: integer
+          format: int64
+        type:
+          pattern: CHECK_IN|NO_SHOW
+          type: string
+        notes:
+          maxLength: 1000
+          minLength: 0
+          type: string
+    ApiResponseLong:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: integer
+          format: int64
+        timestamp:
+          type: string
+          format: date-time
+    WithdrawReservationRequest:
+      required:
+      - reason
+      type: object
+      properties:
+        reason:
+          maxLength: 1000
+          minLength: 0
+          type: string
+    CreateTradeArrangementRequest:
+      required:
+      - expectedLatestVersion
+      - tradeMethod
+      type: object
+      properties:
+        expectedLatestVersion:
+          minimum: 0
+          type: integer
+          format: int32
+        tradeMethod:
+          minLength: 1
+          pattern: IN_PERSON|MAIL
+          type: string
+        handoverAt:
+          type: string
+          format: date-time
+        handoverLocation:
+          maxLength: 255
+          minLength: 0
+          type: string
+        shippingAddress:
+          maxLength: 500
+          minLength: 0
+          type: string
+        contactNote:
+          maxLength: 255
+          minLength: 0
+          type: string
+        importantTerms:
+          maxLength: 10000
+          minLength: 0
+          type: string
+        notes:
+          maxLength: 10000
+          minLength: 0
+          type: string
+        handoverEndAt:
+          type: string
+          format: date-time
+    CreateReviewRequest:
+      required:
+      - rating
+      type: object
+      properties:
+        rating:
+          maximum: 5
+          minimum: 1
+          type: integer
+          format: int32
+        content:
+          maxLength: 2000
+          minLength: 0
+          type: string
+    ApiResponseReviewResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/ReviewResponse'
+        timestamp:
+          type: string
+          format: date-time
+    ReviewResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        reservationId:
+          type: integer
+          format: int64
+        reviewerId:
+          type: integer
+          format: int64
+        revieweeId:
+          type: integer
+          format: int64
+        rating:
+          type: integer
+          format: int32
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    Confirmation:
+      required:
+      - expectedContext
+      type: object
+      properties:
+        expectedContext:
+          maxLength: 100
+          minLength: 0
+          type: string
+    ApiResponseCompletionResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/CompletionResponse'
+        timestamp:
+          type: string
+          format: date-time
+    CompletionResponse:
+      type: object
+      properties:
+        reservationId:
+          type: integer
+          format: int64
+        reservationStatus:
+          type: string
+        productStatus:
+          type: string
+        effectiveArrangementId:
+          type: integer
+          format: int64
+        confirmationContext:
+          type: string
+        buyerConfirmedAt:
+          type: string
+          format: date-time
+        sellerConfirmedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        canConfirm:
+          type: boolean
+        blockReason:
+          type: string
+    CreateRequest:
+      required:
+      - reason
+      type: object
+      properties:
+        reason:
+          maxLength: 1000
+          minLength: 0
+          type: string
+    ApiResponseCancellationResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/CancellationResponse'
+        timestamp:
+          type: string
+          format: date-time
+    CancellationResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        reservationId:
+          type: integer
+          format: int64
+        requestedBy:
+          type: integer
+          format: int64
+        status:
+          type: string
+        requestReason:
+          type: string
+        noticeNotificationId:
+          type: integer
+          format: int64
+        noticeSentAt:
+          type: string
+          format: date-time
+        deadlineAt:
+          type: string
+          format: date-time
+        reminded24hAt:
+          type: string
+          format: date-time
+        reminded40hAt:
+          type: string
+          format: date-time
+        escalatedAt:
+          type: string
+          format: date-time
+        respondedBy:
+          type: integer
+          format: int64
+        respondedAt:
+          type: string
+          format: date-time
+        withdrawnAt:
+          type: string
+          format: date-time
+        resolutionNote:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    Bundle:
+      required:
+      - key
+      - productIds
+      type: object
+      properties:
+        productIds:
+          maxItems: 5
+          minItems: 2
+          type: array
+          items:
+            minimum: 0
+            exclusiveMinimum: true
+            type: integer
+            format: int64
+        message:
+          maxLength: 1000
+          minLength: 0
+          type: string
+        key:
+          type: string
+          format: uuid
+    Statement:
+      required:
+      - content
+      type: object
+      properties:
+        content:
+          maxLength: 10000
+          minLength: 0
+          type: string
+    CreateProductRequest:
+      required:
+      - categoryId
+      - cityCode
+      - conditionCode
+      - description
+      - districtCode
+      - locationText
+      - price
+      - provinceCode
+      - title
+      type: object
+      properties:
+        categoryId:
+          minimum: 0
+          exclusiveMinimum: true
+          type: integer
+          format: int64
+        title:
+          maxLength: 200
+          minLength: 0
+          type: string
+        description:
+          maxLength: 10000
+          minLength: 0
+          type: string
+        price:
+          minimum: 0.0
+          exclusiveMinimum: false
+          type: number
+        conditionCode:
+          type: string
+          enum:
+          - NEW
+          - LIKE_NEW
+          - GOOD
+          - FAIR
+          - POOR
+        defects:
+          maxLength: 5000
+          minLength: 0
+          type: string
+        usageDescription:
+          maxLength: 5000
+          minLength: 0
+          type: string
+        repairHistory:
+          maxLength: 5000
+          minLength: 0
+          type: string
+        provinceCode:
+          minLength: 1
+          pattern: \d{6}
+          type: string
+        cityCode:
+          minLength: 1
+          pattern: \d{6}
+          type: string
+        districtCode:
+          minLength: 1
+          pattern: \d{6}
+          type: string
+        locationText:
+          maxLength: 255
+          minLength: 0
+          type: string
+        intentType:
+          type: string
+        exchangeTerms:
+          type: string
+    ApiResponseVoid:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: object
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseProductAuditHistoryResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/ProductAuditHistoryResponse'
+        timestamp:
+          type: string
+          format: date-time
+    ProductAuditHistoryResponse:
+      type: object
+      properties:
+        productId:
+          type: integer
+          format: int64
+        auditStatus:
+          type: string
+          enum:
+          - PENDING
+          - APPROVED
+          - REJECTED
+        listingStatus:
+          type: string
+          enum:
+          - DRAFT
+          - LISTED
+          - DELISTED
+          - SOLD
+        submitted:
+          type: boolean
+        submittedAt:
+          type: string
+          format: date-time
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductAuditRecordResponse'
+    ProductAuditRecordResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        auditRound:
+          type: integer
+          format: int32
+        decision:
+          type: string
+          enum:
+          - APPROVED
+          - REJECTED
+        note:
+          type: string
+        auditorId:
+          type: integer
+          format: int64
+        auditorDisplayName:
+          type: string
+        decidedAt:
+          type: string
+          format: date-time
+        productUpdatedAt:
+          type: string
+          format: date-time
+    ApiResponseProductWorkflowResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/ProductWorkflowResponse'
+        timestamp:
+          type: string
+          format: date-time
+    ProductWorkflowResponse:
+      type: object
+      properties:
+        productId:
+          type: integer
+          format: int64
+        auditStatus:
+          type: string
+          enum:
+          - PENDING
+          - APPROVED
+          - REJECTED
+        listingStatus:
+          type: string
+          enum:
+          - DRAFT
+          - LISTED
+          - DELISTED
+          - SOLD
+        publishedAt:
+          type: string
+          format: date-time
+        delistedAt:
+          type: string
+          format: date-time
+    ApiResponseManagedProductImageResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/ManagedProductImageResponse'
+        timestamp:
+          type: string
+          format: date-time
+    Proposal:
+      required:
+      - idempotencyKey
+      - message
+      - offeredProductId
+      - targetProductId
+      type: object
+      properties:
+        offeredProductId:
+          minimum: 0
+          exclusiveMinimum: true
+          type: integer
+          format: int64
+        targetProductId:
+          minimum: 0
+          exclusiveMinimum: true
+          type: integer
+          format: int64
+        message:
+          maxLength: 2000
+          minLength: 0
+          type: string
+        idempotencyKey:
+          minLength: 1
+          pattern: '[0-9a-fA-F-]{36}'
+          type: string
+    Reason:
+      required:
+      - reason
+      type: object
+      properties:
+        reason:
+          maxLength: 10000
+          minLength: 0
+          type: string
+    OpenCase:
+      required:
+      - reason
+      - reservationId
+      - title
+      type: object
+      properties:
+        reservationId:
+          minimum: 0
+          exclusiveMinimum: true
+          type: integer
+          format: int64
+        title:
+          maxLength: 200
+          minLength: 0
+          type: string
+        reason:
+          maxLength: 10000
+          minLength: 0
+          type: string
+    Resolution:
+      type: object
+      properties:
+        note:
+          maxLength: 1000
+          minLength: 0
+          type: string
+    RegisterRequest:
+      required:
+      - displayName
+      - password
+      - username
+      type: object
+      properties:
+        username:
+          maxLength: 50
+          minLength: 3
+          pattern: ^[A-Za-z0-9_]+$
+          type: string
+        email:
+          maxLength: 254
+          minLength: 0
+          type: string
+          format: email
+        phone:
+          pattern: ^$|^\+?[0-9]{6,20}$
+          type: string
+        password:
+          minLength: 1
+          type: string
+        displayName:
+          maxLength: 100
+          minLength: 0
+          type: string
+    ApiResponseUserSummary:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/UserSummary'
+        timestamp:
+          type: string
+          format: date-time
+    UserSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        username:
+          type: string
+        displayName:
+          type: string
+        roles:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+    LoginRequest:
+      required:
+      - identifier
+      - password
+      type: object
+      properties:
+        identifier:
+          maxLength: 254
+          minLength: 0
+          type: string
+        password:
+          minLength: 1
+          type: string
+    ApiResponseLoginResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/LoginResponse'
+        timestamp:
+          type: string
+          format: date-time
+    LoginResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+        expiresIn:
+          type: integer
+          format: int64
+        user:
+          $ref: '#/components/schemas/UserSummary'
+    RejectAuditRequest:
+      required:
+      - reason
+      type: object
+      properties:
+        reason:
+          maxLength: 1000
+          minLength: 0
+          type: string
+    ApproveAuditRequest:
+      type: object
+      properties:
+        note:
+          maxLength: 1000
+          minLength: 0
+          type: string
+    Reply:
+      required:
+      - content
+      - phase
+      type: object
+      properties:
+        phase:
+          minLength: 1
+          type: string
+        content:
+          maxLength: 10000
+          minLength: 0
+          type: string
+    NewEvidence:
+      required:
+      - discoveredAt
+      - discoveryExplanation
+      - evidenceIds
+      - reason
+      - summary
+      type: object
+      properties:
+        reason:
+          maxLength: 10000
+          minLength: 0
+          type: string
+        summary:
+          maxLength: 10000
+          minLength: 0
+          type: string
+        discoveredAt:
+          type: string
+          format: date-time
+        discoveryExplanation:
+          maxLength: 2000
+          minLength: 0
+          type: string
+        evidenceIds:
+          maxItems: 20
+          minItems: 0
+          type: array
+          items:
+            minimum: 0
+            exclusiveMinimum: true
+            type: integer
+            format: int64
+    Question:
+      required:
+      - message
+      type: object
+      properties:
+        message:
+          maxLength: 500
+          minLength: 0
+          type: string
+        history:
+          maxItems: 4
+          minItems: 0
+          type: array
+          items:
+            $ref: '#/components/schemas/Turn'
+    Turn:
+      required:
+      - answer
+      - question
+      type: object
+      properties:
+        question:
+          maxLength: 500
+          minLength: 0
+          type: string
+        answer:
+          maxLength: 3000
+          minLength: 0
+          type: string
+    ApiResponseReply:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Reply'
+        timestamp:
+          type: string
+          format: date-time
+    Role:
+      required:
+      - role
+      type: object
+      properties:
+        role:
+          minLength: 1
+          pattern: USER|AUDITOR|ADMIN
+          type: string
+    Review:
+      required:
+      - basis
+      - outcome
+      - reason
+      type: object
+      properties:
+        outcome:
+          minLength: 1
+          type: string
+        result:
+          type: string
+        reason:
+          maxLength: 10000
+          minLength: 0
+          type: string
+        basis:
+          maxLength: 10000
+          minLength: 0
+          type: string
+    Approval:
+      required:
+      - approve
+      - reason
+      type: object
+      properties:
+        approve:
+          type: boolean
+        reason:
+          maxLength: 1000
+          minLength: 0
+          type: string
+    Punishment:
+      required:
+      - decisionId
+      - punishmentType
+      - reason
+      - scope
+      - startAt
+      - userId
+      type: object
+      properties:
+        userId:
+          minimum: 0
+          exclusiveMinimum: true
+          type: integer
+          format: int64
+        decisionId:
+          minimum: 0
+          exclusiveMinimum: true
+          type: integer
+          format: int64
+        punishmentType:
+          minLength: 1
+          type: string
+        scope:
+          minLength: 1
+          type: string
+        reason:
+          maxLength: 1000
+          minLength: 0
+          type: string
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+    Pause:
+      required:
+      - reason
+      - scope
+      type: object
+      properties:
+        scope:
+          minLength: 1
+          type: string
+        reason:
+          maxLength: 10000
+          minLength: 0
+          type: string
+    PauseApproval:
+      required:
+      - approve
+      - reason
+      type: object
+      properties:
+        approve:
+          type: boolean
+        reason:
+          maxLength: 1000
+          minLength: 0
+          type: string
+        hours:
+          maximum: 48
+          minimum: 0
+          type: integer
+          format: int32
+    ForceDelistRequest:
+      required:
+      - reason
+      type: object
+      properties:
+        reason:
+          maxLength: 1000
+          minLength: 0
+          type: string
+    Extension:
+      required:
+      - reason
+      type: object
+      properties:
+        amount:
+          maximum: 48
+          minimum: 1
+          type: integer
+          format: int32
+        reason:
+          maxLength: 2000
+          minLength: 0
+          type: string
+        assignmentVersion:
+          minimum: 0
+          type: integer
+          format: int32
+    EvidenceReview:
+      required:
+      - reason
+      - status
+      type: object
+      properties:
+        status:
+          minLength: 1
+          type: string
+        reason:
+          maxLength: 800
+          minLength: 0
+          type: string
+        assignmentVersion:
+          minimum: 0
+          type: integer
+          format: int32
+    HandoverReview:
+      required:
+      - outcome
+      - reason
+      - reportId
+      type: object
+      properties:
+        reportId:
+          minimum: 0
+          exclusiveMinimum: true
+          type: integer
+          format: int64
+        assignmentVersion:
+          minimum: 0
+          type: integer
+          format: int32
+        outcome:
+          minLength: 1
+          type: string
+        reason:
+          maxLength: 1000
+          minLength: 0
+          type: string
+    Decision:
+      required:
+      - basis
+      - explanation
+      - result
+      - subjectUserId
+      type: object
+      properties:
+        subjectUserId:
+          minimum: 0
+          exclusiveMinimum: true
+          type: integer
+          format: int64
+        result:
+          minLength: 1
+          type: string
+        explanation:
+          maxLength: 10000
+          minLength: 0
+          type: string
+        basis:
+          maxLength: 10000
+          minLength: 0
+          type: string
+        assignmentVersion:
+          minimum: 0
+          type: integer
+          format: int32
+    Contact:
+      required:
+      - contactedAt
+      - method
+      - note
+      - outcome
+      - partyUserId
+      type: object
+      properties:
+        partyUserId:
+          minimum: 0
+          exclusiveMinimum: true
+          type: integer
+          format: int64
+        method:
+          minLength: 1
+          type: string
+        outcome:
+          minLength: 1
+          type: string
+        note:
+          maxLength: 2000
+          minLength: 0
+          type: string
+        contactedAt:
+          type: string
+          format: date-time
+        assignmentVersion:
+          minimum: 0
+          type: integer
+          format: int32
+    Assignment:
+      required:
+      - assignmentVersion
+      - reason
+      type: object
+      properties:
+        assignmentVersion:
+          minimum: 0
+          type: integer
+          format: int32
+        assigneeId:
+          minimum: 0
+          exclusiveMinimum: true
+          type: integer
+          format: int64
+        reason:
+          maxLength: 600
+          minLength: 0
+          type: string
+    ApiResponseInteger:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: integer
+          format: int32
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseVerification:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Verification'
+        timestamp:
+          type: string
+          format: date-time
+    Verification:
+      type: object
+      properties:
+        year:
+          type: integer
+          format: int32
+        sourceUrl:
+          type: string
+        httpStatus:
+          type: integer
+          format: int32
+        reachable:
+          type: boolean
+        matchesReviewedPage:
+          type: boolean
+        pageSha256:
+          type: string
+        result:
+          type: string
+    AssociationReview:
+      required:
+      - basis
+      - outcome
+      - reason
+      type: object
+      properties:
+        outcome:
+          minLength: 1
+          type: string
+        reason:
+          maxLength: 4000
+          minLength: 0
+          type: string
+        basis:
+          maxLength: 4000
+          minLength: 0
+          type: string
+    Association:
+      required:
+      - evidenceSummary
+      - primaryUserId
+      - reason
+      - signal
+      - suspectedUserId
+      type: object
+      properties:
+        primaryUserId:
+          minimum: 0
+          exclusiveMinimum: true
+          type: integer
+          format: int64
+        suspectedUserId:
+          minimum: 0
+          exclusiveMinimum: true
+          type: integer
+          format: int64
+        signal:
+          minLength: 1
+          type: string
+        reason:
+          maxLength: 9000
+          minLength: 0
+          type: string
+        evidenceSummary:
+          maxLength: 10000
+          minLength: 0
+          type: string
+    ApiResponseReviewSummaryResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/ReviewSummaryResponse'
+        timestamp:
+          type: string
+          format: date-time
+    ReviewSummaryResponse:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+        totalCount:
+          type: integer
+          format: int64
+        averageRating:
+          type: number
+        oneStarCount:
+          type: integer
+          format: int64
+        twoStarCount:
+          type: integer
+          format: int64
+        threeStarCount:
+          type: integer
+          format: int64
+        fourStarCount:
+          type: integer
+          format: int64
+        fiveStarCount:
+          type: integer
+          format: int64
+    ApiResponseObject:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: object
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseListReservationDetailResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReservationDetailResponse'
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseListTradeArrangementResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TradeArrangementResponse'
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseListReviewResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewResponse'
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseListCancellationResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CancellationResponse'
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseString:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponsePageResponsePublicProductSummaryResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PageResponsePublicProductSummaryResponse'
+        timestamp:
+          type: string
+          format: date-time
+    PageResponsePublicProductSummaryResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicProductSummaryResponse'
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PublicProductSummaryResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        descriptionSummary:
+          type: string
+        price:
+          type: number
+        conditionCode:
+          type: string
+          enum:
+          - NEW
+          - LIKE_NEW
+          - GOOD
+          - FAIR
+          - POOR
+        defectsSummary:
+          type: string
+        provinceCode:
+          type: string
+        cityCode:
+          type: string
+        districtCode:
+          type: string
+        locationText:
+          type: string
+        categoryId:
+          type: integer
+          format: int64
+        categoryName:
+          type: string
+        coverImageId:
+          type: integer
+          format: int64
+        coverImageUrl:
+          type: string
+        coverWidthPx:
+          type: integer
+          format: int32
+        coverHeightPx:
+          type: integer
+          format: int32
+        publishedAt:
+          type: string
+          format: date-time
+        availability:
+          type: string
+          enum:
+          - FREE
+          - RESERVED
+        intentType:
+          type: string
+        exchangeTerms:
+          type: string
+    ApiResponsePublicProductDetailResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PublicProductDetailResponse'
+        timestamp:
+          type: string
+          format: date-time
+    PublicProductDetailResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        conditionCode:
+          type: string
+          enum:
+          - NEW
+          - LIKE_NEW
+          - GOOD
+          - FAIR
+          - POOR
+        defects:
+          type: string
+        usageDescription:
+          type: string
+        repairHistory:
+          type: string
+        provinceCode:
+          type: string
+        cityCode:
+          type: string
+        districtCode:
+          type: string
+        locationText:
+          type: string
+        category:
+          $ref: '#/components/schemas/CategorySummary'
+        seller:
+          $ref: '#/components/schemas/PublicSellerSummary'
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicProductImageResponse'
+        publishedAt:
+          type: string
+          format: date-time
+        availability:
+          type: string
+          enum:
+          - FREE
+          - RESERVED
+        intentType:
+          type: string
+        exchangeTerms:
+          type: string
+    ApiResponsePageResponseReviewResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PageResponseReviewResponse'
+        timestamp:
+          type: string
+          format: date-time
+    PageResponseReviewResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewResponse'
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    ApiResponsePageResponseReservationSummaryResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PageResponseReservationSummaryResponse'
+        timestamp:
+          type: string
+          format: date-time
+    PageResponseReservationSummaryResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReservationSummaryResponse'
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    ApiResponsePageResponseOwnedProductSummaryResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PageResponseOwnedProductSummaryResponse'
+        timestamp:
+          type: string
+          format: date-time
+    OwnedProductSummaryResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        price:
+          type: number
+        categoryName:
+          type: string
+        auditStatus:
+          type: string
+        listingStatus:
+          type: string
+        availability:
+          type: string
+        coverPreviewUrl:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    PageResponseOwnedProductSummaryResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnedProductSummaryResponse'
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    ApiResponsePageResponseNotificationResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PageResponseNotificationResponse'
+        timestamp:
+          type: string
+          format: date-time
+    NotificationResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        notificationType:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        businessType:
+          type: string
+        businessId:
+          type: integer
+          format: int64
+          nullable: true
+        deliveryStatus:
+          type: string
+        sentAt:
+          type: string
+          format: date-time
+        readAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    PageResponseNotificationResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificationResponse'
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    ApiResponseHealthStatus:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/HealthStatus'
+        timestamp:
+          type: string
+          format: date-time
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+        database:
+          type: string
+        apiVersion:
+          type: string
+    ApiResponseListCategoryNodeResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryNodeResponse'
+        timestamp:
+          type: string
+          format: date-time
+    CategoryNodeResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        parentId:
+          type: integer
+          format: int64
+        categoryCode:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        sortOrder:
+          type: integer
+          format: int32
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryNodeResponse'
+    ApiResponseCreditSummaryResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/CreditSummaryResponse'
+        timestamp:
+          type: string
+          format: date-time
+    CreditSummaryResponse:
+      type: object
+      properties:
+        currentDecisions:
+          type: integer
+          format: int64
+        currentViolations:
+          type: integer
+          format: int64
+        insufficientEvidence:
+          type: integer
+          format: int64
+        historicalDecisions:
+          type: integer
+          format: int64
+        activePunishments:
+          type: integer
+          format: int64
+    AccessResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        restrictedScopes:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        limitedAccount:
+          type: boolean
+        canPublish:
+          type: boolean
+        canTrade:
+          type: boolean
+        canCommunicate:
+          type: boolean
+    ApiResponseAccessResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/AccessResponse'
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseAuditorProductDetailResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/AuditorProductDetailResponse'
+        timestamp:
+          type: string
+          format: date-time
+    AuditorProductDetailResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        conditionCode:
+          type: string
+          enum:
+          - NEW
+          - LIKE_NEW
+          - GOOD
+          - FAIR
+          - POOR
+        defects:
+          type: string
+        usageDescription:
+          type: string
+        repairHistory:
+          type: string
+        provinceCode:
+          type: string
+        cityCode:
+          type: string
+        districtCode:
+          type: string
+        locationText:
+          type: string
+        category:
+          $ref: '#/components/schemas/CategorySummary'
+        seller:
+          $ref: '#/components/schemas/PublicSellerSummary'
+        auditStatus:
+          type: string
+          enum:
+          - PENDING
+          - APPROVED
+          - REJECTED
+        listingStatus:
+          type: string
+          enum:
+          - DRAFT
+          - LISTED
+          - DELISTED
+          - SOLD
+        availability:
+          type: string
+          enum:
+          - FREE
+          - RESERVED
+        submitted:
+          type: boolean
+        submittedAt:
+          type: string
+          format: date-time
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditorProductImageResponse'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductAuditRecordResponse'
+    AuditorProductImageResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        previewUrl:
+          type: string
+        mimeType:
+          type: string
+        widthPx:
+          type: integer
+          format: int32
+        heightPx:
+          type: integer
+          format: int32
+        sortOrder:
+          type: integer
+          format: int32
+        cover:
+          type: boolean
+    ApiResponsePageResponseAuditorProductSummaryResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PageResponseAuditorProductSummaryResponse'
+        timestamp:
+          type: string
+          format: date-time
+    AuditorProductSummaryResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        price:
+          type: number
+        conditionCode:
+          type: string
+          enum:
+          - NEW
+          - LIKE_NEW
+          - GOOD
+          - FAIR
+          - POOR
+        categoryId:
+          type: integer
+          format: int64
+        categoryName:
+          type: string
+        sellerDisplayName:
+          type: string
+        submittedAt:
+          type: string
+          format: date-time
+        imageCount:
+          type: integer
+          format: int32
+        coverImageId:
+          type: integer
+          format: int64
+        coverPreviewUrl:
+          type: string
+    PageResponseAuditorProductSummaryResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditorProductSummaryResponse'
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    ApiResponseModelMode:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: string
+          enum:
+          - DISABLED
+          - LOCAL
+          - REMOTE
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponsePageResponseSummary:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PageResponseSummary'
+        timestamp:
+          type: string
+          format: date-time
+    PageResponseSummary:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Summary'
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    Summary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        reservationId:
+          type: integer
+          format: int64
+        productId:
+          type: integer
+          format: int64
+        productTitle:
+          type: string
+        buyerDisplayName:
+          type: string
+        sellerDisplayName:
+          type: string
+        requesterDisplayName:
+          type: string
+        requestReason:
+          type: string
+        deadlineAt:
+          type: string
+          format: date-time
+        escalatedAt:
+          type: string
+          format: date-time
+    ApiResponseDetail:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Detail'
+        timestamp:
+          type: string
+          format: date-time
+    Detail:
+      type: object
+      properties:
+        request:
+          $ref: '#/components/schemas/Summary'
+        notices:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notice'
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+    Notice:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        notificationType:
+          type: string
+        deliveryStatus:
+          type: string
+        sentAt:
+          type: string
+          format: date-time
+        latestAttemptNo:
+          type: integer
+          format: int32
+        latestErrorCode:
+          type: string
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        notificationId:
+          type: integer
+          format: int64
+        status:
+          type: string
+        attemptCount:
+          type: integer
+          format: int32
+        maxAttempts:
+          type: integer
+          format: int32
+        idempotencyKey:
+          type: string
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

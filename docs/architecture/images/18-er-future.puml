@@ -1,0 +1,113 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam ArrowColor #285C45
+skinparam classBackgroundColor #F2F7F3
+skinparam componentBackgroundColor #F2F7F3
+skinparam rectangleBackgroundColor #F2F7F3
+hide empty methods
+left to right direction
+class "account_association_appeals" as account_association_appeals <<table>> {
+id : bigint unsigned <<PK>>
+association_case_id : bigint unsigned <<FK>>
+appellant_id : bigint unsigned <<FK>>
+reviewed_by : bigint unsigned <<FK>>
+}
+class "account_association_cases" as account_association_cases <<table>> {
+id : bigint unsigned <<PK>>
+primary_user_id : bigint unsigned <<FK>>
+suspected_user_id : bigint unsigned <<FK>>
+opened_by : bigint unsigned <<FK>>
+assigned_to : bigint unsigned <<FK>>
+decided_by : bigint unsigned <<FK>>
+}
+class "account_association_reexaminations" as account_association_reexaminations <<table>> {
+id : bigint unsigned <<PK>>
+appeal_id : bigint unsigned <<FK>>
+association_case_id : bigint unsigned <<FK>>
+applicant_id : bigint unsigned <<FK>>
+reviewer_id : bigint unsigned <<FK>>
+}
+class "appeals" as appeals <<table>> {
+id : bigint unsigned <<PK>>
+case_decision_id : bigint unsigned <<FK>>
+appellant_id : bigint unsigned <<FK>>
+reviewed_by : bigint unsigned <<FK>>
+}
+class "case_decisions" as case_decisions <<table>> {
+id : bigint unsigned <<PK>>
+dispute_case_id : bigint unsigned <<FK>>
+subject_user_id : bigint unsigned <<FK>>
+decided_by : bigint unsigned <<FK>>
+}
+class "dispute_cases" as dispute_cases <<table>> {
+id : bigint unsigned <<PK>>
+reservation_id : bigint unsigned <<FK>>
+opened_by : bigint unsigned <<FK>>
+assigned_auditor_id : bigint unsigned <<FK>>
+}
+class "evidence_links" as evidence_links <<table>> {
+id : bigint unsigned <<PK>>
+evidence_id : bigint unsigned <<FK>>
+linked_by : bigint unsigned <<FK>>
+}
+class "evidences" as evidences <<table>> {
+id : bigint unsigned <<PK>>
+dispute_case_id : bigint unsigned <<FK>>
+account_association_case_id : bigint unsigned <<FK>>
+submitter_id : bigint unsigned <<FK>>
+}
+class "punishment_action_logs" as punishment_action_logs <<table>> {
+id : bigint unsigned <<PK>>
+punishment_id : bigint unsigned <<FK>>
+suspension_request_id : bigint unsigned <<FK>>
+actor_id : bigint unsigned <<FK>>
+}
+class "punishment_approvals" as punishment_approvals <<table>> {
+id : bigint unsigned <<PK>>
+punishment_id : bigint unsigned <<FK>>
+proposed_by : bigint unsigned <<FK>>
+reviewed_by : bigint unsigned <<FK>>
+}
+class "punishment_suspension_requests" as punishment_suspension_requests <<table>> {
+id : bigint unsigned <<PK>>
+punishment_id : bigint unsigned <<FK>>
+punishment_decider_id : bigint unsigned <<FK>>
+requested_by : bigint unsigned <<FK>>
+reviewed_by : bigint unsigned <<FK>>
+}
+class "punishments" as punishments <<table>> {
+id : bigint unsigned <<PK>>
+user_id : bigint unsigned <<FK>>
+source_decision_id : bigint unsigned <<FK>>
+created_by : bigint unsigned <<FK>>
+}
+class "reexaminations" as reexaminations <<table>> {
+id : bigint unsigned <<PK>>
+appeal_id : bigint unsigned <<FK>>
+original_decision_id : bigint unsigned <<FK>>
+applicant_id : bigint unsigned <<FK>>
+reviewer_id : bigint unsigned <<FK>>
+result_decision_id : bigint unsigned <<FK>>
+}
+account_association_cases "1" -- "0..*" account_association_appeals : association_case_id
+account_association_appeals "1" -- "0..*" account_association_reexaminations : appeal_id
+account_association_cases "1" -- "0..*" account_association_reexaminations : association_case_id
+case_decisions "1" -- "0..*" appeals : case_decision_id
+dispute_cases "1" -- "0..*" case_decisions : dispute_case_id
+evidences "1" -- "0..*" evidence_links : evidence_id
+account_association_cases "0..1" -- "0..*" evidences : account_association_case_id
+dispute_cases "0..1" -- "0..*" evidences : dispute_case_id
+punishments "1" -- "0..*" punishment_action_logs : punishment_id
+punishment_suspension_requests "0..1" -- "0..*" punishment_action_logs : suspension_request_id
+punishments "1" -- "0..*" punishment_approvals : punishment_id
+punishments "1" -- "0..*" punishment_suspension_requests : punishment_id
+case_decisions "0..1" -- "0..*" punishments : source_decision_id
+appeals "1" -- "0..*" reexaminations : appeal_id
+case_decisions "1" -- "0..*" reexaminations : original_decision_id
+case_decisions "0..1" -- "0..*" reexaminations : result_decision_id
+@enduml

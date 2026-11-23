@@ -1,0 +1,45 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam ArrowColor #285C45
+skinparam classBackgroundColor #F2F7F3
+skinparam componentBackgroundColor #F2F7F3
+skinparam rectangleBackgroundColor #F2F7F3
+hide empty methods
+left to right direction
+class "account_association_cases" as account_association_cases <<table>> {
+id : bigint unsigned <<PK>>
+primary_user_id : bigint unsigned <<FK>>
+suspected_user_id : bigint unsigned <<FK>>
+opened_by : bigint unsigned <<FK>>
+assigned_to : bigint unsigned <<FK>>
+decided_by : bigint unsigned <<FK>>
+}
+class "account_association_appeals" as account_association_appeals <<table>> {
+id : bigint unsigned <<PK>>
+association_case_id : bigint unsigned <<FK>>
+appellant_id : bigint unsigned <<FK>>
+reviewed_by : bigint unsigned <<FK>>
+}
+class "account_association_reexaminations" as account_association_reexaminations <<table>> {
+id : bigint unsigned <<PK>>
+appeal_id : bigint unsigned <<FK>>
+association_case_id : bigint unsigned <<FK>>
+applicant_id : bigint unsigned <<FK>>
+reviewer_id : bigint unsigned <<FK>>
+}
+class "evidences" as evidences <<table>> {
+id : bigint unsigned <<PK>>
+dispute_case_id : bigint unsigned <<FK>>
+account_association_case_id : bigint unsigned <<FK>>
+submitter_id : bigint unsigned <<FK>>
+}
+account_association_cases "1" -- "0..*" account_association_appeals : association_case_id
+account_association_appeals "1" -- "0..*" account_association_reexaminations : appeal_id
+account_association_cases "1" -- "0..*" account_association_reexaminations : association_case_id
+account_association_cases "0..1" -- "0..*" evidences : account_association_case_id
+@enduml

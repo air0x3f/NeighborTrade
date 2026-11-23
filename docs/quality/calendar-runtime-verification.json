@@ -1,0 +1,26 @@
+[
+  {
+    "year": 2026,
+    "result": {
+      "year": 2026,
+      "sourceUrl": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202511/t20251104_4258873.html",
+      "httpStatus": 200,
+      "reachable": true,
+      "matchesReviewedPage": true,
+      "pageSha256": "de08af42e2e7caa894e612baa6607dbae1596a3abdc406cd966a0d74d78510c7",
+      "result": "MATCH"
+    }
+  },
+  {
+    "year": 2027,
+    "result": {
+      "year": 2027,
+      "sourceUrl": "https://www.forestry.gov.cn/lyj/1/szxx/20261105/695102.html",
+      "httpStatus": 200,
+      "reachable": true,
+      "matchesReviewedPage": true,
+      "pageSha256": "7f3e070976e155ececeef8ddf6826ea3957445f89cbf84890c9b0ffc0e5877cf",
+      "result": "MATCH"
+    }
+  }
+]

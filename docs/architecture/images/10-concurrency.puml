@@ -1,0 +1,28 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam ArrowColor #285C45
+skinparam classBackgroundColor #F2F7F3
+skinparam componentBackgroundColor #F2F7F3
+skinparam rectangleBackgroundColor #F2F7F3
+actor "买家 A" as A
+actor "买家 B" as B
+participant "事务 A" as TA
+participant "事务 B" as TB
+database "MySQL 商品/预约" as DB
+A -> TA : 同时预约同一商品
+B -> TB : 同时预约同一商品
+TA -> DB : SELECT product FOR UPDATE
+TB -> DB : SELECT product FOR UPDATE（等待）
+TA -> DB : INSERT PENDING reservation
+TA -> DB : COMMIT
+DB --> TB : 获得商品锁
+TB -> DB : 查询发现有效预约
+TB -> DB : ROLLBACK
+TB --> B : 409 RESERVATION_ALREADY_ACTIVE
+note over TA,DB : active_product_id 生成列唯一索引为数据库兜底\n不依赖前端按钮禁用
+@enduml

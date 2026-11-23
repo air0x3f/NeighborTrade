@@ -1,0 +1,36 @@
+# 本地数据库凭据、备份和临时验证数据不得提交到版本库
+.env
+.env.*
+*.local
+*.secret
+*.pem
+*.key
+
+# 数据库备份
+backups/
+*.sql.gz
+*.dump
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 临时验证目录、工具与日志
+.tmp_mysql_validation/
+.tools/
+*.log
+
+# 操作系统/编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+# Local task backups, credentials and scratch files
+work/
+
+# Local deployment secrets; keep configuration examples
+/.secrets/
+!**/.env.example
+
+# Local delivery archives and extracted source snapshots
+/交付资料/

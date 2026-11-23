@@ -1,0 +1,35 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam ArrowColor #285C45
+skinparam classBackgroundColor #F2F7F3
+skinparam componentBackgroundColor #F2F7F3
+skinparam rectangleBackgroundColor #F2F7F3
+node "开发机 / 课程演示主机" {
+node "Docker Linux Engine（V10 本机验证）" {
+node "frontend\nNginx UID101 / 128MiB" as F
+node "backend\nJava17 UID10001 / 768MiB" as B
+node "migrate 一次性进程\n512MiB" as M
+database "db\nMySQL8.4.13 / 1GiB" as D
+artifact "images 卷" as I
+artifact "mysql-data 卷" as V
+}
+artifact "主机 .secrets\n按服务挂载" as S
+}
+actor "本机浏览器" as U
+cloud "阿里云百炼\n可选" as A
+U --> F : 127.0.0.1:18000
+F --> B : web 网络 HTTP8080
+B --> D : internal data 网络 TCP3306
+M --> D : 迁移与安装表级 DML 权限
+B --> I
+D --> V
+S --> M : root / migrator，仅初始化
+S --> B : app / JWT / 可选模型密钥
+B ..> A : 配置后 HTTPS 出站
+note bottom of F : 本机已验证三项服务、迁移 V10 与代理\n教师可访问环境待接入
+@enduml

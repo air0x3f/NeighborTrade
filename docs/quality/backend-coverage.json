@@ -1,0 +1,302 @@
+{
+  "date": "2026-12-10",
+  "jacocoVersion": "0.8.14",
+  "database": "MySQL 8.4.13 on isolated 127.0.0.1:3308/neighbortrade_backend_test",
+  "totals": {
+    "tests": 458,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4,
+    "passed": 454
+  },
+  "suites": [
+    {
+      "name": "com.neighbortrade.common.api.ApiResponseTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.common.bootstrap.MigrationCliTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.common.config.SecurityBaselineTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.common.exception.GlobalExceptionHandlerTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.common.health.HealthEndpointTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.common.id.SnowflakeHighWaterMarkInitializerTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.common.id.SnowflakeIdGeneratorTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.infrastructure.ConfigTreeSecretTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.infrastructure.DatabaseIntegrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.infrastructure.FlywayMigrationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.infrastructure.OpenApiExportIntegrationTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.integration.FrontendSupportIntegrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.integration.FullScopeIntegrationTest",
+      "tests": 43,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.integration.PlatformGovernanceIntegrationTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.dispute.service.EvidencePdfValidatorTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.product.CategoryPublicTreeIntegrationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.product.LocalProductImageStorageTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4
+    },
+    {
+      "name": "com.neighbortrade.module.product.ProductAuditTransactionRollbackTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.product.ProductAuditWorkflowIntegrationTest",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.product.ProductImageAccessIntegrationTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.product.ProductImageFailureCompensationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.product.ProductImageManagementIntegrationTest",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.product.ProductManagementIntegrationTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.product.ProductPublicApiIntegrationTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.product.ProductStatePolicyTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.product.service.ImageValidationServiceTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.reservation.CancellationIntegrationTest",
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.reservation.CompletionIntegrationTest",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.reservation.ReservationIntegrationTest",
+      "tests": 42,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.reservation.service.ReservationTransactionRetryTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.reservation.TradeArrangementIntegrationTest",
+      "tests": 36,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.reservation.TradeArrangementTermsTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.review.ReviewIntegrationTest",
+      "tests": 38,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.module.user.AuthIntegrationTest",
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.neighbortrade.NeighborTradeApplicationTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "coverage": {
+    "INSTRUCTION": {
+      "covered": 30120,
+      "total": 36845,
+      "percent": 81.75
+    },
+    "BRANCH": {
+      "covered": 1910,
+      "total": 2967,
+      "percent": 64.37
+    },
+    "LINE": {
+      "covered": 4246,
+      "total": 4962,
+      "percent": 85.57
+    },
+    "COMPLEXITY": {
+      "covered": 1630,
+      "total": 2809,
+      "percent": 58.03
+    },
+    "METHOD": {
+      "covered": 1030,
+      "total": 1313,
+      "percent": 78.45
+    },
+    "CLASS": {
+      "covered": 230,
+      "total": 253,
+      "percent": 90.91
+    }
+  },
+  "thresholdsPercent": {
+    "LINE": 84,
+    "BRANCH": 63
+  },
+  "gate": "PASS",
+  "evidence": {
+    "backend/target/site/jacoco/jacoco.xml": "f8d290a4f579e1b943743d96c0829bc6317f43c81be11b594d8192d5b076823a",
+    "work/course-audit-20261210/backend-coverage.log": "921c61f7ce25e582afbf202dac7cd981cc466c58288296bbd9443a7fe99844cb",
+    "work/course-audit-20261210/jacoco-check.log": "23c7cd301f0cb86de8c2b215a4f649b6e2e33115e1251a174542f8cf6c548300"
+  },
+  "pinnedConfig": "e66528316a04bfb2e2095839fc86e02bbde2a88ec5b1b6a263ffa5269cc3372f"
+}

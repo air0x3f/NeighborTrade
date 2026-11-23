@@ -1,0 +1,101 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam ArrowColor #285C45
+skinparam classBackgroundColor #F2F7F3
+skinparam componentBackgroundColor #F2F7F3
+skinparam rectangleBackgroundColor #F2F7F3
+hide empty methods
+left to right direction
+class "users" as users <<table>> {
+id : bigint unsigned <<PK>>
+}
+class "roles" as roles <<table>> {
+id : bigint unsigned <<PK>>
+}
+class "user_roles" as user_roles <<table>> {
+user_id : bigint unsigned <<PK>>
+role_id : bigint unsigned <<PK>>
+granted_by : bigint unsigned <<FK>>
+}
+class "categories" as categories <<table>> {
+id : bigint unsigned <<PK>>
+parent_id : bigint unsigned <<FK>>
+}
+class "products" as products <<table>> {
+id : bigint unsigned <<PK>>
+seller_id : bigint unsigned <<FK>>
+category_id : bigint unsigned <<FK>>
+}
+class "product_images" as product_images <<table>> {
+id : bigint unsigned <<PK>>
+product_id : bigint unsigned <<FK>>
+}
+class "product_audits" as product_audits <<table>> {
+id : bigint unsigned <<PK>>
+product_id : bigint unsigned <<FK>>
+auditor_id : bigint unsigned <<FK>>
+}
+class "reservations" as reservations <<table>> {
+id : bigint unsigned <<PK>>
+product_id : bigint unsigned <<FK>>
+buyer_id : bigint unsigned <<FK>>
+seller_id : bigint unsigned <<FK>>
+}
+class "reservation_snapshots" as reservation_snapshots <<table>> {
+id : bigint unsigned <<PK>>
+reservation_id : bigint unsigned <<FK>>
+product_id : bigint unsigned <<FK>>
+seller_id : bigint unsigned <<FK>>
+}
+class "reservation_snapshot_images" as reservation_snapshot_images <<table>> {
+id : bigint unsigned <<PK>>
+snapshot_id : bigint unsigned <<FK>>
+}
+class "trade_arrangements" as trade_arrangements <<table>> {
+id : bigint unsigned <<PK>>
+reservation_id : bigint unsigned <<FK>>
+created_by : bigint unsigned <<FK>>
+}
+class "cancellation_requests" as cancellation_requests <<table>> {
+id : bigint unsigned <<PK>>
+reservation_id : bigint unsigned <<FK>>
+requested_by : bigint unsigned <<FK>>
+notice_notification_id : bigint unsigned <<FK>>
+responded_by : bigint unsigned <<FK>>
+}
+class "reviews" as reviews <<table>> {
+id : bigint unsigned <<PK>>
+reservation_id : bigint unsigned <<FK>>
+reviewer_id : bigint unsigned <<FK>>
+reviewee_id : bigint unsigned <<FK>>
+}
+users "1" -- "0..*" cancellation_requests : requested_by
+reservations "1" -- "0..*" cancellation_requests : reservation_id
+users "0..1" -- "0..*" cancellation_requests : responded_by
+categories "0..1" -- "0..*" categories : parent_id
+users "1" -- "0..*" product_audits : auditor_id
+products "1" -- "0..*" product_audits : product_id
+products "1" -- "0..*" product_images : product_id
+categories "1" -- "0..*" products : category_id
+users "1" -- "0..*" products : seller_id
+reservation_snapshots "1" -- "0..*" reservation_snapshot_images : snapshot_id
+products "1" -- "0..*" reservation_snapshots : product_id
+reservations "1" -- "0..*" reservation_snapshots : reservation_id
+users "1" -- "0..*" reservation_snapshots : seller_id
+users "1" -- "0..*" reservations : buyer_id
+products "1" -- "0..*" reservations : product_id
+users "1" -- "0..*" reservations : seller_id
+reservations "1" -- "0..*" reviews : reservation_id
+users "1" -- "0..*" reviews : reviewee_id
+users "1" -- "0..*" reviews : reviewer_id
+users "1" -- "0..*" trade_arrangements : created_by
+reservations "1" -- "0..*" trade_arrangements : reservation_id
+users "0..1" -- "0..*" user_roles : granted_by
+roles "1" -- "0..*" user_roles : role_id
+users "1" -- "0..*" user_roles : user_id
+@enduml

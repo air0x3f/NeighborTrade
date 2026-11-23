@@ -1,0 +1,26 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam ArrowColor #285C45
+skinparam classBackgroundColor #F2F7F3
+skinparam componentBackgroundColor #F2F7F3
+skinparam rectangleBackgroundColor #F2F7F3
+top to bottom direction
+component "接入：Controller + DTO\n请求校验 / HTTP 映射" as C
+component "应用：Service / 事务协调器\n鉴权、状态门禁、锁与幂等" as S
+component "领域词汇：entity / domain / common.contract\n状态策略、交易条款比较" as D
+component "持久化端口与实现：Repository\nJPA 用户查询 + JDBC 显式 SQL" as R
+database "MySQL / 本地图片存储" as DB
+C --> S
+S --> D
+S --> R
+R --> D
+R --> DB
+note right of C : 禁止 Controller 直接注入 Repository
+note right of R : 禁止 Repository 导入 service 包\n查询值对象放 domain / DTO
+note bottom of S : 预约事务显式调用商品锁仓储\n这是已记录的协调例外，非严格纯 DDD
+@enduml

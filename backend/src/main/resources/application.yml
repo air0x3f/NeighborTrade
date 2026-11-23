@@ -1,0 +1,102 @@
+spring:
+  application:
+    name: neighbortrade-backend
+  config:
+    import: optional:file:.env[.properties]
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3308/neighbortrade_dev?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${DB_USERNAME:neighbortrade_app}
+    password: ${DB_PASSWORD:}
+    hikari:
+      # DATETIME defaults and explicit UTC_TIMESTAMP writes must use the same clock.
+      connection-init-sql: "SET time_zone = '+00:00'"
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 5000
+      validation-timeout: 3000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Never let Hibernate create or alter the verified V1-V7 schema.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: false
+
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    # Flyway uses its own connection/credentials, separate from the application
+    # DataSource. The migration account must have DDL privileges; the runtime
+    # account must not.
+    url: ${FLYWAY_DB_URL:jdbc:mysql://127.0.0.1:3308/neighbortrade_dev?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false}
+    user: ${FLYWAY_DB_USERNAME:neighbortrade_migrator}
+    password: ${FLYWAY_DB_PASSWORD:}
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+    clean-disabled: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+# Explicit local opt-in. API schemas contain no user records or credentials.
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+    version: OPENAPI_3_0
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}
+    persist-authorization: false
+  packages-to-scan: com.neighbortrade
+  paths-to-match: /api/**
+  override-with-generic-response: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      # Do not expose database details to anonymous callers.
+      show-details: when-authorized
+
+info:
+  app:
+    name: ${spring.application.name}
+    version: 0.1.0
+
+neighbortrade:
+  api-version: v1
+  assistant:
+    base-url: ${AI_BASE_URL:}
+    model: ${AI_MODEL:}
+    api-key: ${AI_API_KEY:}
+  storage:
+    # Controlled local object root for product uploads and reservation snapshots.
+    # Leave empty to disable image storage operations.
+    image-root: ${IMAGE_STORAGE_ROOT:}
+  jwt:
+    # Must be supplied by the environment; never commit a real key.
+    # At least 32 bytes are required for HS256.
+    secret: ${JWT_SECRET:}
+    access-token-minutes: ${JWT_ACCESS_TOKEN_MINUTES:30}
+    issuer: ${JWT_ISSUER:neighbortrade}
+
+logging:
+  level:
+    root: INFO
+    com.neighbortrade: INFO
+    org.flywaydb: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%thread] %logger{36} - %msg%n"

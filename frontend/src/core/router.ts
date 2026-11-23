@@ -1,0 +1,122 @@
+import { createRouter, createWebHistory } from "vue-router";
+import { auth, bootstrap, hasRole } from "./auth";
+export const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    {
+      path: "/",
+      component: () => import("../views/MarketView.vue"),
+      meta: { title: "商品大厅" },
+    },
+    {
+      path: "/login",
+      component: () => import("../views/AuthView.vue"),
+      meta: { title: "登录" },
+    },
+    {
+      path: "/register",
+      component: () => import("../views/AuthView.vue"),
+      meta: { title: "注册" },
+    },
+    {
+      path: "/products/:id",
+      component: () => import("../views/ProductView.vue"),
+      meta: { title: "商品详情" },
+    },
+    {
+      path: "/my/products",
+      component: () => import("../views/MyProductsView.vue"),
+      meta: { title: "我的发布", roles: ["USER"] },
+    },
+    {
+      path: "/publish/:id?",
+      component: () => import("../views/ProductFormView.vue"),
+      meta: { title: "发布与编辑", roles: ["USER"] },
+    },
+    {
+      path: "/manage/:id",
+      component: () => import("../views/ManageProductView.vue"),
+      meta: { title: "管理商品", roles: ["USER"] },
+    },
+    {
+      path: "/trades",
+      component: () => import("../views/TradesView.vue"),
+      meta: { title: "预约与交易", roles: ["USER"] },
+    },
+    {
+      path: "/trades/:id",
+      component: () => import("../views/TradeView.vue"),
+      meta: { title: "交易详情", roles: ["USER"] },
+    },
+    {
+      path: "/messages",
+      component: () => import("../views/MessagesView.vue"),
+      meta: { title: "消息中心", roles: ["USER"] },
+    },
+    {
+      path: "/trade-coordination",
+      component: () => import("../views/TradeCoordinationView.vue"),
+      meta: { title: "候补与交接", roles: ["USER"] },
+    },
+    {
+      path: "/reviews",
+      component: () => import("../views/ReviewsView.vue"),
+      meta: { title: "我的评价", roles: ["USER"] },
+    },
+    {
+      path: "/account",
+      component: () => import("../views/AccountView.vue"),
+      meta: { title: "我的账户", auth: true },
+    },
+    {
+      path: "/assistant",
+      component: () => import("../views/AssistantView.vue"),
+      meta: { title: "AI 助手", auth: true },
+    },
+    {
+      path: "/account/access",
+      component: () => import("../views/AccessView.vue"),
+      meta: { title: "账户权限", auth: true },
+    },
+    {
+      path: "/audit/:id?",
+      component: () => import("../views/AuditView.vue"),
+      meta: { title: "商品审核", roles: ["AUDITOR", "ADMIN"] },
+    },
+    {
+      path: "/platform/review/:id?",
+      component: () => import("../views/PlatformReviewView.vue"),
+      meta: { title: "取消审查队列", roles: ["ADMIN"] },
+    },
+    {
+      path: "/exchanges/new",
+      name: "exchange-new",
+      component: () => import("../views/ExchangesView.vue"),
+      meta: { title: "提出换物", roles: ["USER"] },
+    },
+    {
+      path: "/exchanges/:id?",
+      component: () => import("../views/ExchangesView.vue"),
+      meta: { title: "完整换物", roles: ["USER"] },
+    },
+    {
+      path: "/governance",
+      component: () => import("../views/GovernanceHubView.vue"),
+      meta: { title: "帮助与平台处理", roles: ["USER", "ADMIN"] },
+    },
+    {
+      path: "/governance/:kind/:id",
+      component: () => import("../views/GovernanceDetailView.vue"),
+      meta: { title: "案件与权利记录", roles: ["USER", "ADMIN"] },
+    },
+    { path: "/:pathMatch(.*)*", redirect: "/" },
+  ],
+});
+router.beforeEach(async (to) => {
+  await bootstrap();
+  const roles = to.meta.roles as string[] | undefined;
+  if ((roles || to.meta.auth) && !auth.user)
+    return { path: "/login", query: { next: to.fullPath } };
+  if (roles && !hasRole(...roles)) return "/";
+  document.title = (String(to.meta.title) || "邻里易物") + " · 邻里易物";
+});

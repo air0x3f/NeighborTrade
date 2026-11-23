@@ -1,0 +1,27 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam ArrowColor #285C45
+skinparam classBackgroundColor #F2F7F3
+skinparam componentBackgroundColor #F2F7F3
+skinparam rectangleBackgroundColor #F2F7F3
+actor "用户" as U
+participant "TradeView" as V
+participant "CompletionService" as S
+database "MySQL" as DB
+U -> V : 读取当前完成确认 context=A
+V -> U : 显示确认弹窗
+... 另一方改变交易协商上下文 ...
+U -> V : 确认
+V -> S : confirm(reservationId, expectedContext=A)
+S -> DB : 锁 product -> reservation -> arrangements
+S -> S : 重算 context=B
+S -> DB : ROLLBACK（不写回执）
+S --> V : 409 COMPLETION_CONTEXT_CONFLICT
+V --> U : 刷新后重新查看并确认
+note over V,S : 不自动把旧点击重放到新交易条款
+@enduml

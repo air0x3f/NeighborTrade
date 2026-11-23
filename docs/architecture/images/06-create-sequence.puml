@@ -1,0 +1,28 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam ArrowColor #285C45
+skinparam classBackgroundColor #F2F7F3
+skinparam componentBackgroundColor #F2F7F3
+skinparam rectangleBackgroundColor #F2F7F3
+actor "买家" as B
+participant "ReservationController" as C
+participant "ReservationService" as S
+participant "Product / Snapshot" as P
+database "MySQL" as DB
+participant "NotificationOutbox" as O
+B -> C : POST /api/reservations
+C -> S : create(actor, productId, message)
+S -> DB : BEGIN; lock product
+S -> P : 校验可预约及意向、读取信息并复制图片
+S -> DB : INSERT reservation + snapshot（含意向条件）
+S -> O : 发布预约通知 + 响应超时任务
+O -> DB : 同一事务 INSERT notice / task
+S -> DB : COMMIT
+S --> B : 预约与不可变快照
+note over S,DB : 商品、预约、通知、任务元数据强一致\n文件复制由失败清理补偿
+@enduml

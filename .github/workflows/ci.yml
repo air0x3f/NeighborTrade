@@ -1,0 +1,48 @@
+name: NeighborTrade verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.21.0'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Frozen migrations and module dependencies
+        run: |
+          python3 skills/project-scaffold/scripts/scaffold.py --root . --check
+          python3 skills/arch-doc-sync/scripts/inventory.py --root .
+          python3 scripts/test_deployment_helpers.py
+      - name: Frontend tests and strict production build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - name: Full backend tests on isolated MySQL 8.4.13
+        run: |
+          chmod +x mvnw
+          python3 scripts/ci_backend.py
+      - name: Compose configuration and image smoke
+        run: |
+          python3 scripts/prepare_secrets.py
+          docker compose config --quiet
+          python3 scripts/run_stack.py up
+      - name: Stop this runner's demo services
+        if: always()
+        run: docker compose stop

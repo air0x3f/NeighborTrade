@@ -1,0 +1,31 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #285C45
+skinparam componentBackgroundColor #F2F7F3
+component "user\n注册 / 登录 / 实时能力与救济" as user
+component "product\n检索 / 图片 / 审核与上架" as product
+component "reservation\n预约 / 换物 / 候补 / 组合\n交接日程与签到" as reservation
+component "review\n单次评价 / 历史 / SQL星级统计" as review
+component "notification\nOutbox / 租约任务 / 消息已读" as notification
+component "admin\n商品治理 / 用户角色 / 审计" as admin
+component "dispute\n举证 / 责任与处罚 / 申诉复审\n案件分派与签到事实复核" as dispute
+component "assistant\n项目操作问答 / 多轮上下文" as assistant
+admin --> product
+admin --> user
+dispute --> notification
+dispute --> product
+dispute --> reservation
+product --> user
+reservation --> notification
+reservation --> product
+reservation --> user
+review --> notification
+review --> product
+review --> reservation
+note bottom of notification : common.contract隔离业务回调\n通知不反向import预约/纠纷实现
+note bottom of assistant : 独立模块\n外部模型调用经后端适配
+@enduml

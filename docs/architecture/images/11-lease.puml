@@ -1,0 +1,26 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam ArrowColor #285C45
+skinparam classBackgroundColor #F2F7F3
+skinparam componentBackgroundColor #F2F7F3
+skinparam rectangleBackgroundColor #F2F7F3
+participant "worker A" as A
+participant "worker B" as B
+database "scheduled_tasks" as T
+database "notifications" as N
+A -> T : claim -> leaseToken=A，提交
+... A 暂停超过 60 秒 ...
+B -> T : 重新 claim -> leaseToken=B，提交
+A -> N : 锁通知，准备站内信事务
+A -> T : 最后加任务锁并核对 token
+T --> A : 不再拥有租约
+A -> N : 回滚通知 / attempt 等全部准备写入
+B -> N : 通知锁内幂等发送
+B -> T : 核对 B，完成任务
+note over A,N : 当前 IN_APP 没有事务外网络副作用\n外部渠道不能套用该本地事务保证
+@enduml

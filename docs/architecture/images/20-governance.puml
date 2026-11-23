@@ -1,0 +1,35 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #285C45
+skinparam componentBackgroundColor #F2F7F3
+start
+:创建正式案件并通知双方;
+fork
+ :买方通知SENT;
+ :买方独立48h陈述举证;
+fork again
+ :卖方通知SENT;
+ :卖方独立48h陈述举证;
+end fork
+:实际联系记录 / 核验私人材料;
+:单独决定预约维持、终止或一次延期;
+:分别追加双方责任决定;
+:成功通知启动7自然日申诉机会;
+if (提出申诉?) then (是)
+ :非原决定者独立审核
+5法定工作日;
+ :维持 / 修改 / 撤销
+追加结果，原记录保留;
+ if (发现新证据后30日内申请?) then (是)
+  :5工作日受理，独立材料校验;
+  :对方SENT后48h回应;
+  :申请人SENT后24h补充;
+  :5工作日复审结论并保留轮次;
+ endif
+endif
+stop
+@enduml

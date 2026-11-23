@@ -1,0 +1,181 @@
+<script setup lang="ts">
+import { onMounted, ref, reactive } from "vue";
+import { api, query } from "../core/api";
+import { errorText, money, conditions } from "../core/display";
+import type { Product, Page, Category } from "../core/models";
+import SecureImage from "../components/SecureImage.vue";
+import StateTag from "../components/StateTag.vue";
+const products = ref<Product[]>([]),
+  categories = ref<Category[]>([]),
+  total = ref(0),
+  page = ref(1),
+  loading = ref(false),
+  error = ref("");
+const filters = reactive({
+  keyword: "",
+  intentType: "",
+  categoryId: "",
+  availability: "FREE",
+  sort: "newest",
+  conditionCode: "",
+});
+function flatten(items: Category[], prefix = ""): Category[] {
+  return items.flatMap((c) => [
+    { ...c, name: prefix + c.name },
+    ...flatten(c.children || [], prefix + "　"),
+  ]);
+}
+async function load() {
+  loading.value = true;
+  error.value = "";
+  try {
+    const result = await api<Page<Product>>(
+      "/api/products" + query({ ...filters, page: page.value - 1, size: 12 }),
+    );
+    products.value = result.content;
+    total.value = result.totalElements;
+  } catch (e) {
+    error.value = errorText(e);
+  } finally {
+    loading.value = false;
+  }
+}
+function search() {
+  page.value = 1;
+  void load();
+}
+onMounted(async () => {
+  void load();
+  try {
+    categories.value = flatten(await api<Category[]>("/api/categories/tree"));
+  } catch (e) {
+    error.value = errorText(e);
+  }
+});
+</script>
+<template>
+  <section class="market-hero">
+    <div>
+      <span class="eyebrow light">给闲置一个新开始</span>
+      <h1>让闲置，找到<br />下一位主人<span>。</span></h1>
+      <p>
+        认真描述物品，清楚约定交接。<br />从一次预约开始，让好物继续被使用。
+      </p>
+      <RouterLink to="/publish" class="hero-button">发布一件闲置</RouterLink>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="art-circle"></div>
+      <div class="art-card card-back">
+        <span>物品的新旅程</span>
+        <div class="book-stack"><i></i><i></i><i></i></div>
+      </div>
+      <div class="art-card card-front">
+        <div class="plant"><i></i><b></b><em></em><span></span></div>
+        <small>好物 · 再次相遇</small>
+        <div class="art-lines"><i></i><i></i></div>
+      </div>
+      <span class="art-spark">✳</span>
+    </div>
+  </section>
+  <div class="trust-strip">
+    <span>✓ 审核通过后展示</span><span>✓ 交易约定有版本</span
+    ><span>✓ 双方确认后完成</span>
+  </div>
+  <section class="section-heading">
+    <div>
+      <span class="eyebrow">发现好物</span>
+      <h2>物品大厅</h2>
+    </div>
+    <p>正在寻找，也许刚好有人闲置。</p>
+  </section>
+  <form class="filter-panel" @submit.prevent="search">
+    <el-input
+      v-model="filters.keyword"
+      placeholder="搜索物品名称或描述"
+      clearable
+      aria-label="搜索物品"
+    /><el-select
+      v-model="filters.categoryId"
+      placeholder="全部分类"
+      clearable
+      aria-label="商品分类"
+      ><el-option
+        v-for="c in categories"
+        :key="c.id"
+        :label="c.name"
+        :value="c.id" /></el-select
+    ><el-select v-model="filters.availability" aria-label="预约状态"
+      ><el-option label="可预约" value="FREE" /><el-option
+        label="已预约"
+        value="RESERVED" /><el-option label="全部物品" value="ALL" /></el-select
+    ><el-select v-model="filters.sort" aria-label="排序方式"
+      ><el-option label="最新发布" value="newest" /><el-option
+        label="价格从低到高"
+        value="price_asc" /><el-option
+        label="价格从高到低"
+        value="price_desc" /></el-select
+    ><el-select
+      v-model="filters.intentType"
+      aria-label="交易意向"
+      placeholder="全部意向"
+      ><el-option label="全部意向" value="" /><el-option
+        label="出售"
+        value="SALE" /><el-option label="赠送" value="GIFT" /><el-option
+        label="交换"
+        value="EXCHANGE" /></el-select
+    ><el-button type="primary" native-type="submit" :loading="loading"
+      >搜索物品</el-button
+    >
+  </form>
+  <el-alert
+    v-if="error"
+    :title="error"
+    type="error"
+    show-icon
+    :closable="false"
+    class="section-gap"
+  />
+  <div v-loading="loading" class="catalog-area">
+    <div v-if="products.length" class="product-grid">
+      <RouterLink
+        v-for="p in products"
+        :key="p.id"
+        :to="'/products/' + p.id"
+        class="product-card"
+        ><div class="card-image">
+          <SecureImage :src="p.coverImageUrl" :alt="p.title" /><StateTag
+            :value="p.availability"
+          />
+        </div>
+        <div class="product-card-body">
+          <span class="category-label">{{ p.categoryName }}</span>
+          <h3>{{ p.title }}</h3>
+          <p>{{ p.descriptionSummary }}</p>
+          <div class="product-meta">
+            <span>{{ conditions[p.conditionCode] }}</span><span>{{
+              p.locationText
+            }}</span>
+          </div>
+          <div class="product-card-bottom">
+            <strong><small>¥</small>{{ money(p.price) }}</strong
+            ><span>查看详情</span>
+          </div>
+        </div></RouterLink
+      >
+    </div>
+    <el-empty
+      v-else-if="!loading && !error"
+      description="暂时没有符合条件的物品，换个关键词看看"
+    />
+  </div>
+  <el-pagination
+    prev-text="上一页"
+    next-text="下一页"
+    v-if="total > 12"
+    v-model:current-page="page"
+    :total="total"
+    :page-size="12"
+    layout="prev,pager,next,total"
+    @current-change="load"
+  />
+</template>

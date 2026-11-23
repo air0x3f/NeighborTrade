@@ -1,0 +1,26 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam ArrowColor #285C45
+skinparam classBackgroundColor #F2F7F3
+skinparam componentBackgroundColor #F2F7F3
+skinparam rectangleBackgroundColor #F2F7F3
+participant "发送 worker" as W
+participant "撤回事务" as X
+database "cancellation_requests" as R
+database "notifications / deadline" as N
+W -> R : 先锁 request
+X -> R : 等待同一 request
+W -> N : 锁 notice，写 SENT 和成功 attempt
+W -> N : 从 sent_at 创建精确 48h deadline
+W -> W : 最后核对任务 lease 后提交
+R --> X : 获得申请锁
+X -> N : 锁 deadline / notices
+X -> N : SENT 保留；未发送提醒受控抑制
+X -> X : 取消未完成任务，提交撤回
+note over R,N : 若撤回先获得 request 锁，原始通知被抑制\n不发送、不创建期限；锁序相同，无反向环
+@enduml

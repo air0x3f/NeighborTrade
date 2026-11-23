@@ -1,0 +1,15 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+actor "共同参与人" as user
+participant "交易约定服务" as service
+database MySQL as db
+user -> service : 最终确认约定 A
+service -> db : 按编号锁定双方，查现行时段
+service -> db : 保存 A 为生效版本
+db --> service : 提交
+user -> service : 最终确认重叠的约定 B
+service -> db : 获取参与人锁，重新查询
+db --> service : 已确认时段 A 与 B 重叠
+service --> user : 拒绝生效，保留此前约定
+@enduml

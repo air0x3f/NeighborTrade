@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-10",
+  "previousGuardFailure": "V1–V7-only allow list rejected approved V8/V9",
+  "currentBaseline": {
+    "frozenFiles": 18,
+    "changed": [],
+    "missingIgnoreRules": [],
+    "checkOnly": true
+  },
+  "rejects": {
+    "unexpected": "Frozen migration check failed in database/migration: missing=[], unexpected=['V10__unapproved.sql'], drifted=[]",
+    "rename": "Frozen migration check failed in database/migration: missing=['V8__extend_exchange_and_governance.sql'], unexpected=['V8__renamed.sql'], drifted=[]",
+    "editedSecondCopy": "Frozen migration check failed in backend/src/main/resources/db/migration: missing=[], unexpected=[], drifted=['V9__add_structured_trade_intents.sql']"
+  }
+}

@@ -1,0 +1,42 @@
+spring:
+  datasource:
+    # Dedicated MySQL 8.4 test database only. Never point this at MySQL80/3306.
+    url: ${TEST_DB_URL:jdbc:mysql://127.0.0.1:3308/neighbortrade_backend_test?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${TEST_DB_USERNAME:neighbortrade_app}
+    password: ${TEST_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 5000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+  flyway:
+    enabled: true
+    # Test migrations use the dedicated migrator account, not the application
+    # account. Both URLs point at the isolated MySQL 8.4 test database.
+    url: ${TEST_FLYWAY_DB_URL:jdbc:mysql://127.0.0.1:3308/neighbortrade_backend_test?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false}
+    user: ${TEST_FLYWAY_DB_USERNAME:neighbortrade_migrator}
+    password: ${TEST_FLYWAY_DB_PASSWORD:}
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+    clean-disabled: true
+
+server:
+  port: 0
+
+logging:
+  level:
+    root: WARN
+    com.neighbortrade: INFO
+    org.flywaydb: INFO
+
+neighbortrade:
+  tasks:
+    # Tests invoke ScheduledTaskExecutor explicitly; avoid background races.
+    enabled: false
+    poll-interval-ms: 600000

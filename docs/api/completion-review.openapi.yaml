@@ -1,0 +1,423 @@
+openapi: 3.0.3
+info:
+  title: NeighborTrade completion and bilateral review API
+  version: 0.1.0
+  description: Incremental six-operation contract. Completion requires an accepted
+    reservation, an effective confirmed agreement and no outstanding proposal/cancellation.
+    GET the current opaque context before POSTing; after a conflict, require a fresh user action and never silently replay the old decision with a new context. Agreement/proposal/cancellation
+    changes invalidate earlier completion receipts. Both current-context confirmations
+    atomically set COMPLETED + SOLD. Reviews are immutable, participant-owned and
+    allowed only after completion. Public access exposes aggregate ratings, never
+    review bodies. No automatic completion, physical delivery verification, payments,
+    external channels or V8 migration. Preserve int64 ID precision in JavaScript.
+servers:
+- url: http://127.0.0.1:8080
+security:
+- bearerAuth: []
+paths:
+  /api/reservations/{reservationId}/completion-confirmations:
+    get:
+      operationId: completionStatus
+      tags:
+      - Completion and reviews
+      responses:
+        '200':
+          description: Success. Same-context completion retries and identical normalized
+            review retries are idempotent.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/BaseEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/Completion'
+        '400':
+          description: Invalid input; fractional/string ratings are rejected rather
+            than coerced.
+        '404':
+          description: Resource or active public profile not found.
+        '401':
+          description: Missing or invalid credentials.
+        '403':
+          description: USER participant/current user access required; supplied actor/recipient
+            IDs never authorize access.
+        '409':
+          description: Completion context/state conflict, review not allowed, or immutable
+            review already exists with different content.
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    post:
+      operationId: confirmCompletion
+      tags:
+      - Completion and reviews
+      responses:
+        '200':
+          description: Success. Same-context completion retries and identical normalized
+            review retries are idempotent.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/BaseEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/Completion'
+        '400':
+          description: Invalid input; fractional/string ratings are rejected rather
+            than coerced.
+        '404':
+          description: Resource or active public profile not found.
+        '401':
+          description: Missing or invalid credentials.
+        '403':
+          description: USER participant/current user access required; supplied actor/recipient
+            IDs never authorize access.
+        '409':
+          description: Completion context/state conflict, review not allowed, or immutable
+            review already exists with different content.
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompletionConfirmation'
+  /api/reservations/{reservationId}/reviews:
+    get:
+      operationId: transactionReviews
+      tags:
+      - Completion and reviews
+      responses:
+        '200':
+          description: Success. Same-context completion retries and identical normalized
+            review retries are idempotent.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/BaseEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Review'
+        '400':
+          description: Invalid input; fractional/string ratings are rejected rather
+            than coerced.
+        '404':
+          description: Resource or active public profile not found.
+        '401':
+          description: Missing or invalid credentials.
+        '403':
+          description: USER participant/current user access required; supplied actor/recipient
+            IDs never authorize access.
+        '409':
+          description: Completion context/state conflict, review not allowed, or immutable
+            review already exists with different content.
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    post:
+      operationId: createReview
+      tags:
+      - Completion and reviews
+      responses:
+        '200':
+          description: Success. Same-context completion retries and identical normalized
+            review retries are idempotent.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/BaseEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/Review'
+        '400':
+          description: Invalid input; fractional/string ratings are rejected rather
+            than coerced.
+        '404':
+          description: Resource or active public profile not found.
+        '401':
+          description: Missing or invalid credentials.
+        '403':
+          description: USER participant/current user access required; supplied actor/recipient
+            IDs never authorize access.
+        '409':
+          description: Completion context/state conflict, review not allowed, or immutable
+            review already exists with different content.
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReview'
+  /api/my/reviews:
+    get:
+      operationId: myReviews
+      tags:
+      - Completion and reviews
+      responses:
+        '200':
+          description: Success. Same-context completion retries and identical normalized
+            review retries are idempotent.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/BaseEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/ReviewPage'
+        '400':
+          description: Invalid input; fractional/string ratings are rejected rather
+            than coerced.
+        '404':
+          description: Resource or active public profile not found.
+        '401':
+          description: Missing or invalid credentials.
+        '403':
+          description: USER participant/current user access required; supplied actor/recipient
+            IDs never authorize access.
+        '409':
+          description: Completion context/state conflict, review not allowed, or immutable
+            review already exists with different content.
+      parameters:
+      - name: direction
+        in: query
+        schema:
+          type: string
+          enum:
+          - RECEIVED
+          - SENT
+          default: RECEIVED
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - name: size
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+  /api/users/{userId}/review-summary:
+    get:
+      operationId: publicReviewSummary
+      tags:
+      - Completion and reviews
+      responses:
+        '200':
+          description: Success. Same-context completion retries and identical normalized
+            review retries are idempotent.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/BaseEnvelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/ReviewSummary'
+        '400':
+          description: Invalid input; fractional/string ratings are rejected rather
+            than coerced.
+        '404':
+          description: Resource or active public profile not found.
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      security: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    BaseEnvelope:
+      type: object
+      required:
+      - code
+      - message
+      - timestamp
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    Completion:
+      type: object
+      properties:
+        reservationId:
+          type: integer
+          format: int64
+        reservationStatus:
+          type: string
+        productStatus:
+          type: string
+        effectiveArrangementId:
+          type: integer
+          format: int64
+          nullable: true
+        confirmationContext:
+          type: string
+          nullable: true
+          description: Opaque version guard. Echo in expectedContext; never parse
+            or treat as an authentication credential.
+        buyerConfirmedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: UTC instant
+        sellerConfirmedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: UTC instant
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: UTC instant
+        canConfirm:
+          type: boolean
+        blockReason:
+          type: string
+          nullable: true
+    CompletionConfirmation:
+      type: object
+      required:
+      - expectedContext
+      properties:
+        expectedContext:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Exact confirmationContext returned by the latest GET.
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        reservationId:
+          type: integer
+          format: int64
+        reviewerId:
+          type: integer
+          format: int64
+        revieweeId:
+          type: integer
+          format: int64
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        content:
+          type: string
+          nullable: true
+          maxLength: 2000
+        createdAt:
+          type: string
+          format: date-time
+          nullable: false
+          description: UTC instant
+    ReviewSummary:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+        totalCount:
+          type: integer
+          format: int64
+        averageRating:
+          type: number
+          nullable: true
+          description: SQL AVG rounded to two decimals; null when there are no valid
+            reviews.
+        oneStarCount:
+          type: integer
+          format: int64
+        twoStarCount:
+          type: integer
+          format: int64
+        threeStarCount:
+          type: integer
+          format: int64
+        fourStarCount:
+          type: integer
+          format: int64
+        fiveStarCount:
+          type: integer
+          format: int64
+    ReviewPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Review'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    CreateReview:
+      type: object
+      required:
+      - rating
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          description: JSON integer token required; do not send numeric strings or
+            fractions.
+        content:
+          type: string
+          nullable: true
+          maxLength: 2000

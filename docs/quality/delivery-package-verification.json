@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-10",
+  "sourceFileCount": 488,
+  "allSourceBytesMatch": true,
+  "requiredFiles": [
+    "backend/src/main/java/com/neighbortrade/module/reservation/service/ExchangeService.java",
+    "backend/src/main/java/com/neighbortrade/module/dispute/controller/GovernanceController.java",
+    "backend/src/main/java/com/neighbortrade/module/dispute/service/EvidencePdfValidator.java",
+    "backend/src/test/java/com/neighbortrade/integration/FullScopeIntegrationTest.java",
+    "frontend/src/views/ExchangesView.vue",
+    "docs/user/使用说明.md",
+    "docs/admin/管理员操作说明.md"
+  ],
+  "migrationCountPerCopy": 9,
+  "windowsBackend": {
+    "date": "2026-12-10",
+    "tests": 458,
+    "passed": 454,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 4
+  },
+  "linuxStorage": {
+    "date": "2026-12-09",
+    "tests": 15,
+    "passed": 15,
+    "skipped": 0,
+    "overlapsWindowsSuite": true
+  },
+  "frontendTests": 53,
+  "frontendVerificationDate": "2026-12-10",
+  "containerVerificationDate": "2026-12-09",
+  "containersRebuiltThisRevision": false,
+  "slideCount": 11,
+  "architecturePages": 61,
+  "credentialsIncluded": false,
+  "pending": [
+    "公网或校园网真实部署",
+    "本人连续操作口播录屏",
+    "教师审批及本人复核签署",
+    "真实长期Git记录；远程CI、性能和恢复实测尚无证据"
+  ],
+  "backendCoverage": {
+    "LINE": {
+      "covered": 4246,
+      "total": 4962,
+      "percent": 85.57
+    },
+    "BRANCH": {
+      "covered": 1910,
+      "total": 2967,
+      "percent": 64.37
+    }
+  },
+  "rubricSelfAssessment": 81,
+  "screenshots": 28,
+  "archiveFiles": 639,
+  "archiveSha256": "1cc3eab1901df2c419c4ef3aef1fc27014ffd0d06049c286e1eef56226389c21",
+  "archiveBytes": 4661900
+}

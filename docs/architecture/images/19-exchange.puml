@@ -1,0 +1,23 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #285C45
+skinparam componentBackgroundColor #F2F7F3
+[*] --> OFFERED : 提案保存双商品不可变快照
+OFFERED --> ACCEPTED : 对方接受\n双商品锁与两个预约原子提交
+OFFERED --> REJECTED : 对方拒绝
+OFFERED --> WITHDRAWN : 提案人撤回
+OFFERED --> EXPIRED : 24小时未接受
+ACCEPTED --> CANCEL_PENDING : 整笔取消申请
+CANCEL_PENDING --> ACCEPTED : 撤回 / 拒绝
+CANCEL_PENDING --> CANCELLED : 对方同意，整笔释放
+CANCEL_PENDING --> PLATFORM_REVIEW : 48小时协商未完成
+ACCEPTED --> PLATFORM_REVIEW : 双方申请平台处理
+PLATFORM_REVIEW --> ACCEPTED : 平台维持
+PLATFORM_REVIEW --> FORCE_TERMINATED : 独立预约处置决定
+ACCEPTED --> COMPLETED : 有效约定下双方确认\n两预约完成、两商品SOLD
+note right of ACCEPTED : 提案根表与两条关联预约协同推进状态\n两件商品占用、取消及完成保持同一事务
+@enduml

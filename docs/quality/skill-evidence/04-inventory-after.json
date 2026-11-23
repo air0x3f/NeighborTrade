@@ -1,0 +1,475 @@
+{
+  "modules": {
+    "admin": [
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\admin\\controller\\AdminAccessController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\admin\\controller\\AdminProductController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\admin\\controller\\AuditorProductController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\admin\\controller\\CancellationReviewController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\admin\\dto\\CancellationReviewResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\admin\\repository\\CancellationReviewRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\admin\\service\\CancellationReviewService.java"
+    ],
+    "notification": [
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\notification\\controller\\NotificationController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\notification\\dto\\NotificationResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\notification\\repository\\NotificationRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\notification\\repository\\ScheduledTaskRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\notification\\service\\BusinessNotificationDelivery.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\notification\\service\\BusinessTaskHandler.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\notification\\service\\NotificationDeliverySupport.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\notification\\service\\NotificationOutboxService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\notification\\service\\NotificationService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\notification\\service\\ScheduledTaskExecutor.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\notification\\service\\ScheduledTaskFailureService.java"
+    ],
+    "product": [
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\CategoryController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\MyProductController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\ProductImageController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\ProductImageManagementController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\ProductManagementController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\PublicProductController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\SellerProductWorkflowController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\domain\\AvailabilityFilter.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\domain\\ProductStatePolicy.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\domain\\ProductVisibilityPolicy.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\domain\\PublicProductQuery.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\ApproveAuditRequest.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\AuditorProductDetailResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\AuditorProductImageResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\AuditorProductSummaryResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\CategoryNodeResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\CategorySummary.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\CreateProductRequest.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\ForceDelistRequest.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\ManagedProductImageResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\OwnedProductSummaryResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\ProductAuditHistoryResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\ProductAuditRecordResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\ProductOwnerResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\ProductWorkflowResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\PublicProductDetailResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\PublicProductImageResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\PublicProductSummaryResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\PublicSellerSummary.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\RejectAuditRequest.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\ReorderImagesRequest.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\UpdateProductRequest.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\entity\\AuditDecision.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\entity\\AuditStatus.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\entity\\Availability.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\entity\\Category.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\entity\\ConditionCode.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\entity\\ListingStatus.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\entity\\Product.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\entity\\ProductAudit.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\entity\\ProductImage.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\repository\\CategoryRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\repository\\OwnerProductQueryRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\repository\\ProductAuditQueryRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\repository\\ProductAuditRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\repository\\ProductImageRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\repository\\ProductImageWriteRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\repository\\ProductReadRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\repository\\ProductRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\repository\\ProductWriteRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\repository\\ReservationOccupancyRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\AuditLogService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\CategoryService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\ImageFormatDetector.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\ImageValidationService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\LocalProductImageStorage.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\ProductAuditService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\ProductImageAccessService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\ProductImageCleanupService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\ProductImageManagementService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\ProductImageStorage.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\ProductLifecycleService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\ProductManagementService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\ProductReviewValidationService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\PublicProductService.java"
+    ],
+    "reservation": [
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\CancellationController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\CompletionController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\ReservationController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\SellerReservationController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\TradeArrangementController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\domain\\TradeArrangementTerms.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\dto\\CancellationResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\dto\\CompletionResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\dto\\CreateReservationRequest.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\dto\\CreateTradeArrangementRequest.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\dto\\ReservationDetailResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\dto\\ReservationImageResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\dto\\ReservationSnapshotResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\dto\\ReservationSummaryResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\dto\\SellerReservationActionRequest.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\dto\\TradeArrangementResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\dto\\WithdrawReservationRequest.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\repository\\CancellationRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\repository\\CompletionRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\repository\\ReservationQueryRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\repository\\ReservationWriteRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\repository\\TradeArrangementRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\CancellationService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\CompletionService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\ReservationService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\ReservationSnapshotCleanupService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\ReservationSnapshotImageService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\ReservationTaskAdapter.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\ReservationTransactionRetry.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\TradeArrangementService.java"
+    ],
+    "review": [
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\controller\\ReviewController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\dto\\CreateReviewRequest.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\dto\\ReviewRatingDeserializer.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\dto\\ReviewResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\dto\\ReviewSummaryResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\repository\\ReviewRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\service\\ReviewService.java"
+    ],
+    "user": [
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\controller\\AuthController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\dto\\LoginRequest.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\dto\\LoginResponse.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\dto\\RegisterRequest.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\dto\\UserSummary.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\entity\\RoleEntity.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\entity\\UserEntity.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\entity\\UserStatus.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\repository\\AccountRestrictionRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\repository\\RoleRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\repository\\UserRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\service\\AccountAccessService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\service\\AuthService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\validation\\PasswordConstraintValidator.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\validation\\PasswordPolicy.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\validation\\ValidPassword.java"
+    ]
+  },
+  "edges": [
+    [
+      "admin",
+      "product"
+    ],
+    [
+      "product",
+      "user"
+    ],
+    [
+      "reservation",
+      "notification"
+    ],
+    [
+      "reservation",
+      "product"
+    ],
+    [
+      "reservation",
+      "user"
+    ],
+    [
+      "review",
+      "notification"
+    ],
+    [
+      "review",
+      "product"
+    ],
+    [
+      "review",
+      "reservation"
+    ]
+  ],
+  "routeCandidates": [
+    {
+      "method": "GET",
+      "path": "/api/admin/ping",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\admin\\controller\\AdminAccessController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/products/{productId}/force-delist",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\admin\\controller\\AdminProductController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auditor/products/pending",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\admin\\controller\\AuditorProductController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auditor/products/{productId}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\admin\\controller\\AuditorProductController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auditor/products/{productId}/images/{imageId}/content",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\admin\\controller\\AuditorProductController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auditor/products/{productId}/approve",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\admin\\controller\\AuditorProductController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auditor/products/{productId}/reject",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\admin\\controller\\AuditorProductController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/cancellation-reviews",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\admin\\controller\\CancellationReviewController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/cancellation-reviews/{id}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\admin\\controller\\CancellationReviewController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/notifications/unread-count",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\notification\\controller\\NotificationController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/my/notifications/{id}/read",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\notification\\controller\\NotificationController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/notifications",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\notification\\controller\\NotificationController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/categories/tree",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\CategoryController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/products/{productId}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\MyProductController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/products",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\MyProductController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/products/{productId}/images/{imageId}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\ProductImageController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/my/products/{productId}/images",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\ProductImageManagementController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/products/{productId}/images/{imageId}/content",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\ProductImageManagementController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/products/{productId}/images",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\ProductImageManagementController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/my/products/{productId}/images/order",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\ProductImageManagementController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/my/products/{productId}/images/{imageId}/cover",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\ProductImageManagementController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/my/products/{productId}/images/{imageId}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\ProductImageManagementController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/products",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\ProductManagementController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/products/{productId}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\ProductManagementController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/products",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\PublicProductController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/products/{productId}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\PublicProductController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/my/products/{productId}/submit-audit",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\SellerProductWorkflowController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/products/{productId}/audit-history",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\SellerProductWorkflowController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/my/products/{productId}/list",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\SellerProductWorkflowController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/my/products/{productId}/delist",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\SellerProductWorkflowController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/{reservationId}/cancellation-requests",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\CancellationController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/{reservationId}/cancellation-requests",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\CancellationController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cancellation-requests/{id}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\CancellationController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cancellation-requests/{id}/approve",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\CancellationController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cancellation-requests/{id}/reject",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\CancellationController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cancellation-requests/{id}/withdraw",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\CancellationController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/{reservationId}/completion-confirmations",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\CompletionController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/{reservationId}/completion-confirmations",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\CompletionController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\ReservationController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/{reservationId}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\ReservationController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/{reservationId}/snapshot-images/{imageId}/content",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\ReservationController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/reservations",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\ReservationController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/{reservationId}/withdraw",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\ReservationController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/seller/reservations/{reservationId}/accept",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\SellerReservationController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/seller/reservations/{reservationId}/reject",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\SellerReservationController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/{reservationId}/trade-arrangements",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\TradeArrangementController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/{reservationId}/trade-arrangements",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\TradeArrangementController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/trade-arrangements/{id}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\TradeArrangementController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/trade-arrangements/{id}/confirm",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\TradeArrangementController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/trade-arrangements/{id}/reject",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\TradeArrangementController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/{reservationId}/reviews",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\controller\\ReviewController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/{reservationId}/reviews",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\controller\\ReviewController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/reviews",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\controller\\ReviewController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/{userId}/review-summary",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\controller\\ReviewController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/register",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\controller\\AuthController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\controller\\AuthController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\controller\\AuthController.java"
+    }
+  ],
+  "violations": [],
+  "limitations": "Regex source inventory, not a full Java AST; verify actual methods/paths using OpenApiExportIntegrationTest."
+}

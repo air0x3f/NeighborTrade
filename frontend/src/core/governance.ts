@@ -1,0 +1,179 @@
+import type { Id } from "./models";
+export interface GovernanceRecord {
+  id: Id;
+  actorId?: Id;
+  actorType?: string;
+  assignmentVersion?: number;
+  assignedAuditorId?: Id;
+  eventType?: string;
+  reportId?: Id;
+  recordedAt?: string;
+  notes?: string;
+  partyUserId?: Id;
+  contactedAt?: string;
+  requestReason?: string;
+  status?: string;
+  title?: string;
+  caseNo?: string;
+  appealNo?: string;
+  description?: string;
+  reason?: string;
+  content?: string;
+  decisionText?: string;
+  basis?: string;
+  responsibilityResult?: string;
+  username?: string;
+  displayName?: string;
+  roleCodes?: string;
+  partyRole?: string;
+  actionType?: string;
+  businessType?: string;
+  summary?: string;
+  outcome?: string;
+  note?: string;
+  method?: string;
+  reservationId?: Id;
+  subjectUserId?: Id;
+  submitterId?: Id;
+  recipientId?: Id;
+  userId?: Id;
+  businessId?: Id;
+  ownerId?: Id;
+  createdBy?: Id;
+  disputeCaseId?: Id;
+  caseDecisionId?: Id;
+  originalDecisionId?: Id;
+  decidedBy?: Id;
+  reviewedBy?: Id;
+  requestedBy?: Id;
+  proposedBy?: Id;
+  punishmentDeciderId?: Id;
+  scopeCode?: string;
+  punishmentType?: string;
+  primaryUserId?: Id;
+  suspectedUserId?: Id;
+  associationCaseId?: Id;
+  applicantId?: Id;
+  appellantId?: Id;
+  sourceDecisionId?: Id;
+  punishmentId?: Id;
+  firstReservationId?: Id;
+  secondReservationId?: Id;
+  createdAt?: string;
+  openedAt?: string;
+  submittedAt?: string;
+  decidedAt?: string;
+  sentAt?: string;
+  startAt?: string;
+  endAt?: string;
+  startedAt?: string;
+  deadlineAt?: string;
+  originalDeadlineAt?: string;
+  phase?: string;
+  ownerType?: string;
+  extensionCount?: number;
+  reexaminationRound?: number;
+  originalFilename?: string;
+  mimeType?: string;
+  fileSizeBytes?: number;
+  deliveryStatus?: string;
+  notificationType?: string;
+  lastError?: string;
+  attemptCount?: number;
+  maxAttempts?: number;
+  proposalBasis?: string;
+  reviewDecision?: string;
+  reviewBasis?: string;
+  reviewNote?: string;
+  investigationConclusion?: string;
+  allegationReason?: string;
+  evidenceSummary?: string;
+  applicationReason?: string;
+  newEvidenceSummary?: string;
+  resultSummary?: string;
+  calendarYear?: number;
+  coveredDays?: number;
+  sourceUrl?: string;
+  sourceTitle?: string;
+  sourceSha256?: string;
+  parties?: GovernanceRecord[];
+  statements?: GovernanceRecord[];
+  evidences?: GovernanceRecord[];
+  windows?: GovernanceRecord[];
+  decisions?: GovernanceRecord[];
+  contacts?: GovernanceRecord[];
+  resolutions?: GovernanceRecord[];
+  notices?: GovernanceRecord[];
+  tasks?: GovernanceRecord[];
+  actions?: GovernanceRecord[];
+  approvals?: GovernanceRecord[];
+  suspensions?: GovernanceRecord[];
+  reexaminations?: GovernanceRecord[];
+  appeals?: GovernanceRecord[];
+  outcomes?: GovernanceRecord[];
+  assignmentHistory?: GovernanceRecord[];
+  handoverEvents?: GovernanceRecord[];
+}
+export const phaseNames: Record<string, string> = {
+  EVIDENCE: "说明与证据提交",
+  APPEAL_WINDOW: "提出申诉",
+  APPEAL_REVIEW: "申诉审核",
+  REEXAM_ACCEPT: "新证据受理",
+  REEXAM_REVIEW: "新证据复审",
+  COUNTERPARTY_REPLY: "对方回应",
+  APPLICANT_REPLY: "申请人补充回应",
+  ASSOCIATION_REVIEW: "账号关联审查",
+};
+export const outcomeNames: Record<string, string> = {
+  MAINTAIN: "维持预约",
+  TERMINATE: "终止预约",
+  EXTEND: "延长处理",
+  UPHOLD: "维持原决定",
+  MODIFY: "修改原决定",
+  REVOKE: "撤销原决定",
+  NO_VIOLATION: "未发现违规",
+  VIOLATION: "存在违规",
+  INSUFFICIENT_EVIDENCE: "证据不足",
+};
+
+export const punishmentNames: Record<string, string> = {
+  FEATURE_RESTRICTION: "功能限制",
+  TEMPORARY_SUSPENSION: "临时账户限制",
+  PERMANENT_BAN: "永久限制",
+  WARNING: "警告",
+  CONTENT_REMOVAL: "内容处理",
+};
+export const scopeNames: Record<string, string> = {
+  ACCOUNT: "账户交易功能",
+  LOGIN: "账户交易功能",
+  ALL: "全部交易功能",
+  LISTING: "发布与管理商品",
+  TRADING: "预约与交易",
+  COMMUNICATION: "交流功能",
+};
+
+export const penaltyActions: Record<string, string> = {
+  PROPOSED: "提出处罚",
+  APPROVED: "独立复核通过",
+  REJECTED: "复核未通过",
+  ACTIVATED: "处罚进入生效状态",
+  REVOKED: "撤销处罚",
+  EXPIRED: "临时处罚到期",
+  EXTENDED: "延长临时期限",
+  SUSPENSION_REQUESTED: "申请单项暂停",
+  SUSPENSION_APPROVED: "独立审批暂停",
+  SUSPENSION_REJECTED: "暂停申请未通过",
+  SUSPENSION_STARTED: "单项暂停开始",
+  SUSPENSION_EXPIRED: "单项暂停到期",
+};
+export const noticeNames: Record<string, string> = {
+  CASE_EVIDENCE_REQUESTED: "双方说明与举证通知",
+  DECISION_FINAL: "最终责任决定通知",
+  RESERVATION_PLATFORM_RESOLVED: "预约平台处理结果",
+  ASSOCIATION_EVIDENCE_REQUESTED: "账号关联材料通知",
+  REEXAM_COUNTERPARTY_REPLY: "新证据对方回应通知",
+  REEXAM_APPLICANT_REPLY: "新证据申请人补充回应",
+  CASE_RESPONSIBILITY_UPDATED: "责任决定更新",
+  APPEAL_DECIDED: "申诉处理结果",
+  REEXAMINATION_DECIDED: "新证据复审结果",
+};

@@ -1,0 +1,37 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam ArrowColor #285C45
+skinparam classBackgroundColor #F2F7F3
+skinparam componentBackgroundColor #F2F7F3
+skinparam rectangleBackgroundColor #F2F7F3
+left to right direction
+actor "访客" as guest
+actor "普通用户\n买家 / 卖家" as user
+actor "审核员 AUDITOR" as auditor
+actor "管理员 ADMIN" as admin
+rectangle "NeighborTrade 系统边界" {
+usecase "发现与发布闲置商品" as product
+usecase "预约、取消协商与完成" as trade
+usecase "评价与站内通知" as social
+usecase "商品审核 / 平台审查队列" as govern
+usecase "站内 AI 操作问答" as assistant
+}
+cloud "阿里云百炼\n可选，待启用" as model
+guest --> product : 公开检索
+user --> product
+user --> trade
+user --> social
+user --> assistant
+assistant ..> model : 配置后通过 HTTPS
+auditor --> govern
+admin --> govern
+note bottom of trade
+不接支付、短信、邮件和地图服务
+线下交付与支付不在系统内完成
+end note
+@enduml

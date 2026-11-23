@@ -1,0 +1,108 @@
+openapi: 3.0.3
+info:
+  title: NeighborTrade 前端配套接口
+  version: 0.1.0
+  description: 本文件描述本轮新增接口；其余预约、约定、完成和评价契约见同目录的专项契约。
+servers:
+  - url: http://127.0.0.1:18080
+security:
+  - bearerAuth: []
+paths:
+  /api/my/products:
+    get:
+      operationId: listOwnedProducts
+      summary: 分页查询当前 USER 自己发布的商品
+      description: 所有权来自认证主体，不能通过请求指定其他 seller。含所有审核/上架状态；封面为需认证的本人预览地址。
+      parameters:
+        - in: query
+          name: page
+          schema: {type: integer, minimum: 0, default: 0}
+        - in: query
+          name: size
+          schema: {type: integer, minimum: 1, maximum: 50, default: 20}
+      responses:
+        '200':
+          description: 当前用户的分页结果
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code, data]
+                properties:
+                  code: {type: string, enum: [OK]}
+                  message: {type: string}
+                  data:
+                    type: object
+                    required: [content, page, size, totalElements, totalPages]
+                    properties:
+                      page: {type: integer}
+                      size: {type: integer}
+                      totalElements: {type: integer, format: int64}
+                      totalPages: {type: integer}
+                      content:
+                        type: array
+                        items: {$ref: '#/components/schemas/OwnedProduct'}
+        '400': {description: 分页参数不合法}
+        '401': {description: 未认证}
+        '403': {description: 不具有 USER 角色}
+  /api/my/notifications/unread-count:
+    get:
+      operationId: countOwnUnreadNotifications
+      summary: 当前 USER 的已送达未读通知数
+      description: 仅统计 SENT 且 read_at 为 NULL 的本人通知；PENDING/FAILED 不计入。
+      responses:
+        '200':
+          description: 未读数
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: {type: string, enum: [OK]}
+                  message: {type: string}
+                  data: {type: integer, format: int64, minimum: 0}
+        '401': {description: 未认证}
+        '403': {description: 不具有 USER 角色}
+  /api/my/notifications/{id}/read:
+    post:
+      operationId: readOwnDeliveredNotification
+      summary: 收件人标记站内通知为已读
+      description: SENT 通知才允许读取；重复读取保留原 read_at。不修改 sent_at、attempt、任务和案件期限。
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {type: integer, format: int64, minimum: 1}
+      responses:
+        '200':
+          description: 成功或已经读过
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: {type: string, enum: [OK]}
+                  message: {type: string}
+                  data: {nullable: true}
+        '401': {description: 未认证}
+        '403': {description: 不具有 USER 角色}
+        '404': {description: 通知不存在或不属于当前用户}
+        '409': {description: 通知尚未成功送达}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
+  schemas:
+    OwnedProduct:
+      type: object
+      required: [id, title, price, categoryName, auditStatus, listingStatus, availability, createdAt, updatedAt]
+      properties:
+        id: {type: integer, format: int64, minimum: 1, description: 客户端须无损解析为十进制字符串}
+        title: {type: string}
+        price: {type: number}
+        categoryName: {type: string}
+        auditStatus: {type: string, enum: [PENDING, APPROVED, REJECTED]}
+        listingStatus: {type: string, enum: [DRAFT, LISTED, DELISTED, SOLD]}
+        availability: {type: string, enum: [FREE, RESERVED]}
+        coverPreviewUrl: {type: string, nullable: true}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}

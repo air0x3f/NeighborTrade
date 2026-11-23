@@ -1,0 +1,30 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam ArrowColor #285C45
+skinparam classBackgroundColor #F2F7F3
+skinparam componentBackgroundColor #F2F7F3
+skinparam rectangleBackgroundColor #F2F7F3
+actor "浏览器" as B
+node "前端容器 / 本地 Vite" {
+component "Vue 3 + TypeScript\n静态 SPA" as V
+component "Nginx 8080\n同源 /api 反向代理" as G
+}
+node "后端容器（单实例）" {
+component "Spring Boot 3.5.16\nREST + Security + 定时执行器" as S
+}
+database "MySQL 8.4.13\n47 张业务表" as DB
+cloud "阿里云百炼\n可选" as AI
+artifact "商品及快照图片卷" as FS
+B --> G : HTTP 18000（仅回环地址）
+G --> V : 静态资源
+G --> S : HTTP / JSON 8080
+S --> DB : JDBC / TCP 3306（容器网）
+S --> FS : 文件 I/O
+S ..> AI : HTTPS，启用后
+note bottom of DB : 原生验证使用独立 127.0.0.1:3308\n没有主机 MySQL 3306 映射
+@enduml

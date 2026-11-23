@@ -1,0 +1,361 @@
+package com.neighbortrade.module.product.repository;
+
+import com.neighbortrade.common.api.PageResponse;
+import com.neighbortrade.module.product.domain.ProductVisibilityPolicy;
+import com.neighbortrade.module.product.dto.PublicProductSummaryResponse;
+import com.neighbortrade.module.product.entity.AuditStatus;
+import com.neighbortrade.module.product.entity.Availability;
+import com.neighbortrade.module.product.entity.ConditionCode;
+import com.neighbortrade.module.product.entity.ListingStatus;
+import com.neighbortrade.module.product.domain.AvailabilityFilter;
+import com.neighbortrade.module.product.domain.PublicProductQuery;
+import com.neighbortrade.common.contract.ReservationStatus;
+import com.neighbortrade.module.user.entity.UserStatus;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.math.BigDecimal;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+@Repository
+public class ProductReadRepository {
+
+    private static final String ACTIVE_RESERVATION_EXISTS = """
+            EXISTS (
+                SELECT 1 FROM reservations r
+                WHERE r.product_id = p.id
+                  AND r.status IN (:activeStatuses)
+            )
+            """;
+
+    private static final String COMPLETED_RESERVATION_EXISTS = """
+            EXISTS (
+                SELECT 1 FROM reservations completed_r
+                WHERE completed_r.product_id = p.id
+                  AND completed_r.status = 'COMPLETED'
+            )
+            """;
+
+    private final NamedParameterJdbcTemplate jdbcTemplate;
+
+    public ProductReadRepository(NamedParameterJdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    public PageResponse<PublicProductSummaryResponse> findPublicPage(
+            PublicProductQuery query, Set<Long> publicCategoryIds) {
+        if (publicCategoryIds.isEmpty()) {
+            return PageResponse.of(List.of(), query.page(), query.size(), 0);
+        }
+
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("publicCategoryIds", publicCategoryIds)
+                .addValue("activeStatuses", ReservationStatus.occupyingCodes())
+                .addValue("limit", query.size())
+                .addValue("offset", (long) query.page() * query.size());
+
+        String baseFrom = """
+                 FROM products p
+                 JOIN users s ON s.id = p.seller_id
+                 JOIN categories c ON c.id = p.category_id
+                """;
+
+        StringBuilder where = new StringBuilder()
+                .append(" WHERE ")
+                .append(ProductVisibilityPolicy.PUBLIC_VISIBILITY_SQL)
+                .append(" AND p.category_id IN (:publicCategoryIds)");
+
+        appendFilters(where, params, query);
+        if(query.intentType()!=null) {where.append(" AND p.intent_type=:intentType");params.addValue("intentType",query.intentType());}
+
+        Long total = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*)" + baseFrom + where, params, Long.class);
+        long totalElements = total == null ? 0 : total;
+        if (totalElements == 0) {
+            return PageResponse.of(List.of(), query.page(), query.size(), 0);
+        }
+
+        String select = """
+                SELECT p.id,
+                       p.title,
+                       LEFT(p.description, 240) AS description_summary,
+                       p.price, p.intent_type,p.exchange_terms,
+                       p.condition_code,
+                       LEFT(p.defects, 160) AS defects_summary,
+                       p.province_code,
+                       p.city_code,
+                       p.district_code,
+                       p.location_text,
+                       p.category_id,
+                       c.name AS category_name,
+                       pi.id AS cover_image_id,
+                       pi.width_px AS cover_width_px,
+                       pi.height_px AS cover_height_px,
+                       p.published_at,
+                       CASE WHEN %s THEN 'RESERVED' ELSE 'FREE' END AS availability
+                """.formatted(ACTIVE_RESERVATION_EXISTS);
+
+        String dataSql = select
+                + baseFrom
+                + " LEFT JOIN product_images pi ON pi.product_id = p.id AND pi.is_cover = 1"
+                + where
+                + " ORDER BY " + orderBy(query.sort())
+                + " LIMIT :limit OFFSET :offset";
+
+        List<PublicProductSummaryResponse> content = jdbcTemplate.query(
+                dataSql, params, new PublicProductSummaryRowMapper());
+
+        return PageResponse.of(content, query.page(), query.size(), totalElements);
+    }
+
+    public Optional<ProductDetailRow> findDetail(Long productId) {
+        String sql = """
+                SELECT p.id,
+                       p.seller_id,
+                       s.display_name AS seller_display_name,
+                       s.status AS seller_status,
+                       p.category_id,
+                       c.category_code,
+                       c.name AS category_name,
+                       c.is_active AS category_active,
+                       p.title,
+                       p.description,
+                       p.price, p.intent_type,p.exchange_terms,
+                       p.condition_code,
+                       p.defects,
+                       p.usage_description,
+                       p.repair_history,
+                       p.province_code,
+                       p.city_code,
+                       p.district_code,
+                       p.location_text,
+                       p.audit_status,
+                       p.listing_status,
+                       p.published_at,
+                       p.delisted_at,
+                       p.created_at,
+                       p.updated_at,
+                       CASE WHEN %s THEN 1 ELSE 0 END AS has_active_reservation,
+                       CASE WHEN %s THEN 1 ELSE 0 END AS has_completed_reservation
+                FROM products p
+                JOIN users s ON s.id = p.seller_id
+                JOIN categories c ON c.id = p.category_id
+                WHERE p.id = :productId
+                """.formatted(ACTIVE_RESERVATION_EXISTS, COMPLETED_RESERVATION_EXISTS);
+
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("productId", productId)
+                .addValue("activeStatuses", ReservationStatus.occupyingCodes());
+
+        List<ProductDetailRow> rows = jdbcTemplate.query(sql, params, new ProductDetailRowMapper());
+        return rows.stream().findFirst();
+    }
+
+    public Optional<ProductVisibilityRow> findVisibility(Long productId) {
+        String sql = """
+                SELECT p.id,
+                       p.category_id,
+                       p.audit_status,
+                       p.listing_status,
+                       s.status AS seller_status,
+                       c.is_active AS category_active,
+                       CASE WHEN %s THEN 1 ELSE 0 END AS has_active_reservation,
+                       CASE WHEN %s THEN 1 ELSE 0 END AS has_completed_reservation
+                FROM products p
+                JOIN users s ON s.id = p.seller_id
+                JOIN categories c ON c.id = p.category_id
+                WHERE p.id = :productId
+                """.formatted(ACTIVE_RESERVATION_EXISTS, COMPLETED_RESERVATION_EXISTS);
+
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("productId", productId)
+                .addValue("activeStatuses", ReservationStatus.occupyingCodes());
+        List<ProductVisibilityRow> rows = jdbcTemplate.query(sql, params, (rs, rowNum) ->
+                new ProductVisibilityRow(
+                        rs.getLong("id"),
+                        rs.getLong("category_id"),
+                        AuditStatus.valueOf(rs.getString("audit_status")),
+                        ListingStatus.valueOf(rs.getString("listing_status")),
+                        UserStatus.valueOf(rs.getString("seller_status")),
+                        rs.getBoolean("category_active"),
+                        rs.getBoolean("has_active_reservation"),
+                        rs.getBoolean("has_completed_reservation")));
+        return rows.stream().findFirst();
+    }
+
+    private static void appendFilters(StringBuilder where,
+                                      MapSqlParameterSource params,
+                                      PublicProductQuery query) {
+        if (query.categoryId() != null) {
+            where.append(" AND p.category_id = :categoryId");
+            params.addValue("categoryId", query.categoryId());
+        }
+        if (query.keyword() != null && !query.keyword().isBlank()) {
+            // ngram fulltext is the primary path; the LIKE fallback keeps short
+            // or ngram-unfriendly user terms searchable without dropping the
+            // database-side pagination/filtering boundary.
+            where.append(" AND (MATCH(p.title, p.description) AGAINST (:keyword IN BOOLEAN MODE)")
+                    .append(" OR p.title LIKE :keywordLike OR p.description LIKE :keywordLike)");
+            params.addValue("keyword", query.keyword());
+            params.addValue("keywordLike", "%" + query.keyword() + "%");
+        }
+        if (query.provinceCode() != null) {
+            where.append(" AND p.province_code = :provinceCode");
+            params.addValue("provinceCode", query.provinceCode());
+        }
+        if (query.cityCode() != null) {
+            where.append(" AND p.city_code = :cityCode");
+            params.addValue("cityCode", query.cityCode());
+        }
+        if (query.conditionCode() != null) {
+            where.append(" AND p.condition_code = :conditionCode");
+            params.addValue("conditionCode", query.conditionCode());
+        }
+        if (query.availability() == AvailabilityFilter.FREE) {
+            where.append(" AND NOT ").append(ACTIVE_RESERVATION_EXISTS);
+        } else if (query.availability() == AvailabilityFilter.RESERVED) {
+            where.append(" AND ").append(ACTIVE_RESERVATION_EXISTS);
+        }
+    }
+
+    private static String orderBy(String sort) {
+        return switch (sort) {
+            case "price_asc" -> "p.price ASC, p.id DESC";
+            case "price_desc" -> "p.price DESC, p.id DESC";
+            case "oldest" -> "p.published_at ASC, p.id ASC";
+            default -> "p.published_at DESC, p.id DESC";
+        };
+    }
+
+    private static LocalDateTime dateTime(ResultSet rs, String column) throws SQLException {
+        return rs.getObject(column, LocalDateTime.class);
+    }
+
+    private static Long nullableLong(ResultSet rs, String column) throws SQLException {
+        Object value = rs.getObject(column);
+        return value instanceof Number number ? number.longValue() : null;
+    }
+
+    private static Integer nullableInteger(ResultSet rs, String column) throws SQLException {
+        Object value = rs.getObject(column);
+        return value instanceof Number number ? number.intValue() : null;
+    }
+
+    private static final class PublicProductSummaryRowMapper implements RowMapper<PublicProductSummaryResponse> {
+        @Override
+        public PublicProductSummaryResponse mapRow(ResultSet rs, int rowNum) throws SQLException {
+            Long productId = rs.getLong("id");
+            Long coverImageId = nullableLong(rs, "cover_image_id");
+            String coverImageUrl = coverImageId == null
+                    ? null
+                    : "/api/products/" + productId + "/images/" + coverImageId;
+            return new PublicProductSummaryResponse(
+                    productId,
+                    rs.getString("title"),
+                    rs.getString("description_summary"),
+                    rs.getBigDecimal("price"),
+                    ConditionCode.valueOf(rs.getString("condition_code")),
+                    rs.getString("defects_summary"),
+                    rs.getString("province_code"),
+                    rs.getString("city_code"),
+                    rs.getString("district_code"),
+                    rs.getString("location_text"),
+                    rs.getLong("category_id"),
+                    rs.getString("category_name"),
+                    coverImageId,
+                    coverImageUrl,
+                    nullableInteger(rs, "cover_width_px"),
+                    nullableInteger(rs, "cover_height_px"),
+                    dateTime(rs, "published_at"),
+                    Availability.valueOf(rs.getString("availability")), rs.getString("intent_type"),rs.getString("exchange_terms"));
+        }
+    }
+
+    private static final class ProductDetailRowMapper implements RowMapper<ProductDetailRow> {
+        @Override
+        public ProductDetailRow mapRow(ResultSet rs, int rowNum) throws SQLException {
+            return new ProductDetailRow(
+                    rs.getLong("id"),
+                    rs.getLong("seller_id"),
+                    rs.getString("seller_display_name"),
+                    UserStatus.valueOf(rs.getString("seller_status")),
+                    rs.getLong("category_id"),
+                    rs.getString("category_code"),
+                    rs.getString("category_name"),
+                    rs.getBoolean("category_active"),
+                    rs.getString("title"),
+                    rs.getString("description"),
+                    rs.getBigDecimal("price"),
+                    ConditionCode.valueOf(rs.getString("condition_code")),
+                    rs.getString("defects"),
+                    rs.getString("usage_description"),
+                    rs.getString("repair_history"),
+                    rs.getString("province_code"),
+                    rs.getString("city_code"),
+                    rs.getString("district_code"),
+                    rs.getString("location_text"),
+                    AuditStatus.valueOf(rs.getString("audit_status")),
+                    ListingStatus.valueOf(rs.getString("listing_status")),
+                    dateTime(rs, "published_at"),
+                    dateTime(rs, "delisted_at"),
+                    dateTime(rs, "created_at"),
+                    dateTime(rs, "updated_at"),
+                    rs.getBoolean("has_active_reservation"),
+                    rs.getBoolean("has_completed_reservation"), rs.getString("intent_type"),rs.getString("exchange_terms"));
+        }
+    }
+
+    public record ProductVisibilityRow(
+            Long id,
+            Long categoryId,
+            AuditStatus auditStatus,
+            ListingStatus listingStatus,
+            UserStatus sellerStatus,
+            boolean categoryActive,
+            boolean hasActiveReservation,
+            boolean hasCompletedReservation
+    ) {
+    }
+
+    public record ProductDetailRow(
+            Long id,
+            Long sellerId,
+            String sellerDisplayName,
+            UserStatus sellerStatus,
+            Long categoryId,
+            String categoryCode,
+            String categoryName,
+            boolean categoryActive,
+            String title,
+            String description,
+            BigDecimal price,
+            ConditionCode conditionCode,
+            String defects,
+            String usageDescription,
+            String repairHistory,
+            String provinceCode,
+            String cityCode,
+            String districtCode,
+            String locationText,
+            AuditStatus auditStatus,
+            ListingStatus listingStatus,
+            LocalDateTime publishedAt,
+            LocalDateTime delistedAt,
+            LocalDateTime createdAt,
+            LocalDateTime updatedAt,
+            boolean hasActiveReservation,
+            boolean hasCompletedReservation
+    ,
+        String intentType, String exchangeTerms
+) {
+    public ProductDetailRow(Long id, Long sellerId, String sellerDisplayName, UserStatus sellerStatus, Long categoryId, String categoryCode, String categoryName, boolean categoryActive, String title, String description, BigDecimal price, ConditionCode conditionCode, String defects, String usageDescription, String repairHistory, String provinceCode, String cityCode, String districtCode, String locationText, AuditStatus auditStatus, ListingStatus listingStatus, LocalDateTime publishedAt, LocalDateTime delistedAt, LocalDateTime createdAt, LocalDateTime updatedAt, boolean hasActiveReservation, boolean hasCompletedReservation) { this(id, sellerId, sellerDisplayName, sellerStatus, categoryId, categoryCode, categoryName, categoryActive, title, description, price, conditionCode, defects, usageDescription, repairHistory, provinceCode, cityCode, districtCode, locationText, auditStatus, listingStatus, publishedAt, delistedAt, createdAt, updatedAt, hasActiveReservation, hasCompletedReservation, "SALE", null); }
+
+    }
+}

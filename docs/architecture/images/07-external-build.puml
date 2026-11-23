@@ -1,0 +1,24 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #285C45
+skinparam componentBackgroundColor #F2F7F3
+actor "管理员" as U
+participant "Vue 日历管理" as V
+participant "CalendarSourceVerificationService" as S
+participant "固定白名单官方HTTPS来源" as G
+database "MySQL审计" as DB
+U -> V : 点击核验年度来源
+V -> S : POST /api/admin/calendars/{year}/verify-source
+S -> S : ADMIN权限、已审核年度、固定URL
+S -> G : HTTPS GET（无个人资料）
+note right of G : 连接3s / 请求5s / 总体8s\n禁止重定向 / 响应最多1MiB
+G --> S : 状态、页面字节或可解释失败
+S -> S : SHA256比较已审核页面摘要
+S -> DB : 独立短事务写核验结果
+S --> V : HTTP状态 / MATCH或差异、失败
+note over S,DB : 不自动更新已审核日历或业务期限
+@enduml
