@@ -4,6 +4,8 @@
 
 S26051405 孙鹏 · 个人项目。当前开发版为 V10。
 
+本项目于 2026-12-13 首次纳入 Git。克隆后从本页的启动命令开始，交付资料另行提供。[版本管理与核验方法](docs/delivery/Git版本核验.md)
+
 已实现：出售/赠送/交换独立选择与筛选、商品图片和审核、普通预约、完整一件换一件、不可变快照、版本化约定、协商取消、双方完成与评价、站内通知、案件举证与责任决定、申诉/新证据多轮复审、处罚独立复核、账号关联人工审查及受限账号救济。已完成物品可复制文字资料为新ID草稿，重新审核上架，原历史保留。
 
 V10 追加商品候补、线下交接日程防冲突、签到和未到场复核、同卖家组合预约，以及案件领取与转交。见 [V10 架构补充](docs/architecture/trade-coordination-v10.md)。
@@ -23,7 +25,7 @@ V1–V9 保持留存基准哈希。经批准的 V10 已用于隔离 3308 测试�
 
 实际结构为 47 张业务表、111 个外键约束、197 个 CHECK 及 12 个生成列。运行账号只获业务表 DML，项目本机入口继续由 Docker Compose 提供。
 
-部署：[说明](docs/deployment/README.md)；用户：[使用说明](docs/user/使用说明.md)；管理员：[操作说明](docs/admin/管理员操作说明.md)；API：[完整契约](docs/api/openapi.yaml)；架构与16份ADR：docs/architecture；本次验证及缺陷闭环：docs/quality/release-verification.md、acceptance-closure.md。
+部署：[说明](docs/deployment/README.md)；用户：[使用说明](docs/user/使用说明.md)；管理员：[操作说明](docs/admin/管理员操作说明.md)；API：[完整契约](docs/api/openapi.yaml)；架构与19份ADR：docs/architecture；本次验证及缺陷闭环：docs/quality/release-verification.md、acceptance-closure.md。
 
 录制与提交按[本人操作与提交指南](docs/delivery/本人操作与提交指南.md)执行。已有构建产物的本机启动与读负载结果见[运行实测](docs/quality/local-runtime-probe.md)。
 
