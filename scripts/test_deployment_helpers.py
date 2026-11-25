@@ -30,4 +30,15 @@ class LocalSecretTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=TEMP_ROOT) as directory:
             assert Path(directory).resolve().parent==TEMP_ROOT
             with self.assertRaises(ValueError):prepare(Path(directory))
+    def test_project_owner_must_match_even_for_stopped_containers(self):
+        from run_stack import check_owner
+        root = self.fixture()
+        def metadata(path):
+            return {"Config": {"Labels": {"com.docker.compose.project.working_dir": str(path)}}}
+        check_owner(root, [])
+        check_owner(root, [metadata(root)])
+        for other in [metadata(root.parent), {}]:
+            with self.assertRaises(SystemExit):
+                check_owner(root, [metadata(root), other])
+
 if __name__=='__main__':unittest.main()

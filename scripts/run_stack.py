@@ -4,12 +4,34 @@ from pathlib import Path
 from prepare_secrets import prepare
 from smoke_stack import smoke
 
+def check_owner(root: Path, containers: list[dict]) -> None:
+    for container in containers:
+        labels = container.get("Config", {}).get("Labels", {})
+        owner = labels.get("com.docker.compose.project.working_dir")
+        if not owner or Path(owner).resolve() != root.resolve():
+            raise SystemExit("Another checkout owns this Compose project. Use a separate "
+                             "COMPOSE_PROJECT_NAME and FRONTEND_PORT. No services changed.")
+
+
+def verify_checkout(docker: str, root: Path) -> None:
+    ids = subprocess.check_output(
+        [docker, "compose", "ps", "--all", "--quiet"], cwd=root, text=True
+    ).split()
+    if ids:
+        metadata = subprocess.check_output(
+            [docker, "inspect", *ids], cwd=root, text=True, encoding="utf-8"
+        )
+        check_owner(root, json.loads(metadata))
+
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('action',choices=['up','stop','status']);args=parser.parse_args();root=Path(__file__).resolve().parents[1]
     docker=shutil.which('docker')
     if not docker:raise SystemExit('Docker is not installed or not on PATH. Install/start Docker Desktop (Linux containers), then rerun. No database was modified.')
     probe=subprocess.run([docker,'info','--format','{{.ServerVersion}}'],cwd=root,capture_output=True,text=True)
     if probe.returncode:raise SystemExit('Docker engine is unavailable. Start Docker Desktop in Linux-container mode, then rerun. No data was removed.')
+    if args.action in ('up', 'stop'):
+        verify_checkout(docker, root)
     if args.action=='up':
         prepare(root)
         resolved=json.loads(subprocess.run([docker,'compose','config','--format','json'],cwd=root,check=True,capture_output=True,text=True).stdout)
