@@ -1,10 +1,12 @@
 """Create explicitly labeled local demo accounts through real APIs; roles only in this Compose DB."""
 from pathlib import Path
+from demo_endpoint import demo_url
 import argparse,json,os,secrets,shutil,subprocess,urllib.request,urllib.parse
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--url',default='http://127.0.0.1:18000');a=p.parse_args();base=a.url.rstrip('/');u=urllib.parse.urlparse(base)
-    if u.scheme!='http' or u.hostname!='127.0.0.1' or u.path or u.query or u.fragment or u.username:raise SystemExit('Only a loopback HTTP Compose URL is permitted.')
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--url')
+    args = parser.parse_args()
     root=Path(__file__).resolve().parent.parent;docker=shutil.which('docker')
     if not docker:raise SystemExit('Docker is unavailable; no accounts created.')
     def command(args,**kw):return subprocess.run([docker,'compose',*args],cwd=root,check=True,**kw)
@@ -13,9 +15,7 @@ def main():
     info=json.loads(subprocess.run([docker,'inspect',ids[0]],check=True,capture_output=True,text=True).stdout)[0]
     labels=info.get('Config',{}).get('Labels',{});working=labels.get('com.docker.compose.project.working_dir','')
     if os.path.normcase(str(Path(working).resolve()))!=os.path.normcase(str(root.resolve())):raise SystemExit('Compose database belongs to another checkout; left unchanged.')
-    conf=json.loads(command(['config','--format','json'],capture_output=True,text=True).stdout)
-    expected=int(conf['services']['frontend']['ports'][0]['published'])
-    if u.port!=expected:raise SystemExit('URL port must match this checkout Compose frontend port.')
+    base = demo_url(root, args.url)
     directory=root/'.secrets'
     if not directory.is_dir() or directory.is_symlink():raise SystemExit('Run the normal stack setup first; secrets directory must be real.')
     file=directory/'demo-accounts.json'

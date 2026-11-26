@@ -54,4 +54,15 @@ class LocalSecretTests(unittest.TestCase):
             prepare_for_start("docker", root)
         self.assertEqual(prepare(root, check=True), [])
 
+    def test_demo_scripts_respect_configured_loopback_port(self):
+        from demo_endpoint import frontend_url
+        port = {"published": "18321", "host_ip": "127.0.0.1"}
+        config = {"services": {"frontend": {"ports": [port]}}}
+        self.assertEqual(frontend_url(config), "http://127.0.0.1:18321")
+        with self.assertRaises(SystemExit):
+            frontend_url(config, "http://127.0.0.1:18000")
+        port["host_ip"] = "0.0.0.0"
+        with self.assertRaises(SystemExit):
+            frontend_url(config)
+
 if __name__=='__main__':unittest.main()

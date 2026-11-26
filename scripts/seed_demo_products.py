@@ -1,11 +1,13 @@
 """Seed labeled sample products through the running local Compose API, without database writes."""
 from pathlib import Path
+from demo_endpoint import demo_url
 import json, uuid, urllib.request, urllib.parse
 
 ROOT = Path(__file__).resolve().parent.parent
-BASE = 'http://127.0.0.1:18000'
+
 
 def main():
+    base = demo_url(ROOT)
     credentials = json.loads((ROOT / '.secrets/demo-accounts.json').read_text(encoding='utf-8'))
     saved = ROOT / '.secrets/demo-products.json'
     state = json.loads(saved.read_text(encoding='utf-8')) if saved.exists() else {}
@@ -14,7 +16,7 @@ def main():
         if token: h['Authorization'] = 'Bearer ' + token
         if body is not None and not isinstance(body, bytes):
             body = json.dumps(body, ensure_ascii=False).encode(); h['Content-Type'] = 'application/json'
-        with urllib.request.urlopen(urllib.request.Request(BASE + path, data=body, headers=h, method=method), timeout=30) as response:
+        with urllib.request.urlopen(urllib.request.Request(base + path, data=body, headers=h, method=method), timeout=30) as response:
             return json.load(response)['data']
     tokens = {role: call('/api/auth/login', 'POST', {'identifier': data['username'], 'password': data['password']})['accessToken'] for role, data in credentials.items()}
     samples = [('seller', '阅读笔记', '1105'), ('buyer', '桌面阅读灯', '1002'), ('seller', '折叠椅', '1103'), ('buyer', '无线键盘', '1102'), ('seller', '待审核笔记本', '1106')]
