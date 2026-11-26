@@ -24,6 +24,24 @@ def verify_checkout(docker: str, root: Path) -> None:
         check_owner(root, json.loads(metadata))
 
 
+def prepare_for_start(docker: str, root: Path) -> None:
+    config = json.loads(subprocess.check_output(
+        [docker, "compose", "config", "--format", "json"], cwd=root, encoding="utf-8"
+    ))
+    volume = config["volumes"]["mysql_data"]["name"]
+    volumes = subprocess.check_output(
+        [docker, "volume", "ls", "--format", "{{.Name}}"], cwd=root, encoding="utf-8"
+    ).splitlines()
+    if volume in volumes:
+        try:
+            prepare(root, check=True)
+        except (ValueError, OSError) as exc:
+            raise SystemExit("Existing MySQL volume requires its original .secrets files. "
+                             "Restore them or select an isolated COMPOSE_PROJECT_NAME.") from exc
+    else:
+        prepare(root)
+
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('action',choices=['up','stop','status']);args=parser.parse_args();root=Path(__file__).resolve().parents[1]
     docker=shutil.which('docker')
@@ -33,7 +51,7 @@ def main():
     if args.action in ('up', 'stop'):
         verify_checkout(docker, root)
     if args.action=='up':
-        prepare(root)
+        prepare_for_start(docker, root)
         resolved=json.loads(subprocess.run([docker,'compose','config','--format','json'],cwd=root,check=True,capture_output=True,text=True).stdout)
         port=str(resolved['services']['frontend']['ports'][0]['published'])
         subprocess.run([docker,'compose','up','--build','-d'],cwd=root,check=True)

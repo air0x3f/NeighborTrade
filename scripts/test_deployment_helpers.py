@@ -41,4 +41,17 @@ class LocalSecretTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 check_owner(root, [metadata(root), other])
 
+    def test_existing_database_volume_does_not_generate_replacement_keys(self):
+        from run_stack import prepare_for_start
+        from unittest.mock import patch
+        root = self.fixture()
+        config = '{"volumes":{"mysql_data":{"name":"existing_mysql"}}}'
+        with patch("run_stack.subprocess.check_output", side_effect=[config, "existing_mysql"]):
+            with self.assertRaises(SystemExit):
+                prepare_for_start("docker", root)
+        self.assertFalse((root / ".secrets").exists())
+        with patch("run_stack.subprocess.check_output", side_effect=[config, "other_mysql"]):
+            prepare_for_start("docker", root)
+        self.assertEqual(prepare(root, check=True), [])
+
 if __name__=='__main__':unittest.main()
