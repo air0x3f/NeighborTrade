@@ -65,4 +65,11 @@ class LocalSecretTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             frontend_url(config)
 
+    def test_seed_covers_all_intents_and_preserves_two_bundle_candidates(self):
+        from seed_demo_products import sample_intent
+        rows = [sample_intent(i) for i in range(1, 6)]
+        self.assertEqual([r["intentType"] for r in rows[:4]], ["SALE", "EXCHANGE", "GIFT", "SALE"])
+        self.assertTrue(rows[1]["exchangeTerms"])
+        self.assertEqual(rows[2]["price"], 0)
+
 if __name__=='__main__':unittest.main()

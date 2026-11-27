@@ -6,6 +6,15 @@ import json, uuid, urllib.request, urllib.parse
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def sample_intent(index: int) -> dict:
+    # Seller's first and third items can still be reserved together.
+    if index == 2:
+        return {"intentType": "EXCHANGE", "price": 24, "exchangeTerms": "希望换一本阅读笔记或同等实用的文具。"}
+    if index == 3:
+        return {"intentType": "GIFT", "price": 0}
+    return {"intentType": "SALE", "price": index * 12}
+
+
 def main():
     base = demo_url(ROOT)
     credentials = json.loads((ROOT / '.secrets/demo-accounts.json').read_text(encoding='utf-8'))
@@ -23,7 +32,7 @@ def main():
     for index, (owner, title, category) in enumerate(samples, 1):
         key = str(index)
         if key not in state:
-            product = call('/api/products', 'POST', {'categoryId': category, 'title': '本地演示样例 · ' + title, 'description': '用于本项目功能验证的示意样例，不是真实在售物品。可用于演示预约、换物及平台处理流程。', 'price': index * 12, 'conditionCode': 'GOOD', 'defects': '示意样例，无真实物品', 'usageDescription': '仅供本地演示', 'provinceCode': '310000', 'cityCode': '310100', 'districtCode': '310101', 'locationText': '上海市 黄浦区'}, tokens[owner])
+            product = call('/api/products', 'POST', {'categoryId': category, 'title': '本地演示样例 · ' + title, 'description': '用于本项目功能验证的示意样例，不是真实在售物品。可用于演示预约、换物及平台处理流程。', **sample_intent(index), 'conditionCode': 'GOOD', 'defects': '示意样例，无真实物品', 'usageDescription': '仅供本地演示', 'provinceCode': '310000', 'cityCode': '310100', 'districtCode': '310101', 'locationText': '上海市 黄浦区'}, tokens[owner])
             state[key] = {'id': str(product['id']), 'owner': owner, 'imageUploaded': False, 'submitted': False, 'approved': False, 'listed': False}
             saved.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding='utf-8')
         item = state[key]; pid = item['id']; token = tokens[owner]
