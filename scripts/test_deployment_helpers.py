@@ -72,4 +72,18 @@ class LocalSecretTests(unittest.TestCase):
         self.assertTrue(rows[1]["exchangeTerms"])
         self.assertEqual(rows[2]["price"], 0)
 
+    def test_demo_file_failure_keeps_previous_state_and_removes_temporary_copy(self):
+        from demo_state import write_state
+        import json
+        root = self.fixture()
+        path = root / "demo.json"
+        write_state(path, {"id": "123"})
+        before = set(root.iterdir())
+        with self.assertRaises(TypeError):
+            write_state(path, {"id": object()})
+        self.assertEqual(json.loads(path.read_text()), {"id": "123"})
+        self.assertEqual(set(root.iterdir()), before)
+        write_state(path, {"id": "456"})
+        self.assertEqual(json.loads(path.read_text()), {"id": "456"})
+
 if __name__=='__main__':unittest.main()

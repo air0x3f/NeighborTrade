@@ -1,6 +1,7 @@
 """Create explicitly labeled local demo accounts through real APIs; roles only in this Compose DB."""
 from pathlib import Path
 from demo_endpoint import demo_url
+from demo_state import write_state
 import argparse,json,os,secrets,shutil,subprocess,urllib.request,urllib.parse
 
 def main():
@@ -22,7 +23,7 @@ def main():
     if file.is_symlink():raise SystemExit('Refusing a symlink credential file')
     data=json.loads(file.read_text(encoding='utf-8')) if file.exists() else {}
     def save():
-        file.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8');file.chmod(0o600)
+        write_state(file, data)
     def api(path,body,token=None):
         req=urllib.request.Request(base+path,data=json.dumps(body).encode(),headers={'Content-Type':'application/json',**({'Authorization':'Bearer '+token} if token else {})})
         with urllib.request.urlopen(req,timeout=20) as res:return json.load(res)['data']

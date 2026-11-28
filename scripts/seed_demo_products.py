@@ -1,6 +1,7 @@
 """Seed labeled sample products through the running local Compose API, without database writes."""
 from pathlib import Path
 from demo_endpoint import demo_url
+from demo_state import write_state
 import json, uuid, urllib.request, urllib.parse
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,9 +35,9 @@ def main():
         if key not in state:
             product = call('/api/products', 'POST', {'categoryId': category, 'title': '本地演示样例 · ' + title, 'description': '用于本项目功能验证的示意样例，不是真实在售物品。可用于演示预约、换物及平台处理流程。', **sample_intent(index), 'conditionCode': 'GOOD', 'defects': '示意样例，无真实物品', 'usageDescription': '仅供本地演示', 'provinceCode': '310000', 'cityCode': '310100', 'districtCode': '310101', 'locationText': '上海市 黄浦区'}, tokens[owner])
             state[key] = {'id': str(product['id']), 'owner': owner, 'imageUploaded': False, 'submitted': False, 'approved': False, 'listed': False}
-            saved.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding='utf-8')
+            write_state(saved, state)
         item = state[key]; pid = item['id']; token = tokens[owner]
-        def save(): saved.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding='utf-8')
+        def save(): write_state(saved, state)
         if not item['imageUploaded']:
             boundary = 'demo-' + uuid.uuid4().hex
             body = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="sample.png"\r\nContent-Type: image/png\r\n\r\n').encode() + (ROOT / f'demo/assets/illustration-{index}.png').read_bytes() + f'\r\n--{boundary}--\r\n'.encode()
