@@ -86,4 +86,20 @@ class LocalSecretTests(unittest.TestCase):
         write_state(path, {"id": "456"})
         self.assertEqual(json.loads(path.read_text()), {"id": "456"})
 
+    def test_smoke_rejects_invalid_origin_and_missing_authentication(self):
+        from smoke_stack import smoke
+        from unittest.mock import patch
+        from io import BytesIO
+        for invalid in ["http://localhost:123@other", "http://127.0.0.1:0", "http://localhost:80/path"]:
+            with self.assertRaises(ValueError):
+                smoke(invalid, 0)
+        def page(url, timeout):
+            data = b'{"code":"OK","data":[{}]}' if url.endswith("tree") else b'<div id="app">'
+            result = BytesIO(data)
+            result.status = 200
+            return result
+        with patch("smoke_stack.urllib.request.urlopen", side_effect=page):
+            with self.assertRaisesRegex(RuntimeError, "unexpectedly public"):
+                smoke("http://127.0.0.1:18000", 0)
+
 if __name__=='__main__':unittest.main()
