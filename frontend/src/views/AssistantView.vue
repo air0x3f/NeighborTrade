@@ -8,6 +8,8 @@ type Turn = { question: string; answer: string; truncated: boolean };
 const examples = [
   "怎么发布物品并让别人看到？",
   "怎么用我的物品交换？",
+  "轮到我候补后多久要确认？",
+  "线下交接怎么签到，没见到对方怎么办？",
   "对方一直不处理取消申请怎么办？",
   "我想提交争议证据，应该去哪？",
 ];

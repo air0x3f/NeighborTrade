@@ -75,7 +75,8 @@ class AssistantServiceTest {
         assertThat(request.get("max_tokens").asInt()).isEqualTo(500);
         assertThat(messages.size()).isEqualTo(4);
         assertThat(messages.get(0).get("role").asText()).isEqualTo("system");
-        assertThat(messages.get(0).get("content").asText()).contains("取消", "换物");
+        assertThat(messages.get(0).get("content").asText()).contains("取消", "换物", "我的候补", "30 分钟确认", "2–5 件",
+                "开始前 15 分钟", "不能自动认定责任", "领取或转交");
         assertThat(messages.get(1).get("content").asText()).isEqualTo("怎么发布？");
         assertThat(messages.get(2).get("role").asText()).isEqualTo("assistant");
         assertThat(messages.get(3).get("content").asText()).isEqualTo("怎么查看进度？");
