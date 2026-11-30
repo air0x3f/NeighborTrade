@@ -11,7 +11,10 @@ const router = useRouter(),
   loading = ref(false),
   error = ref(""),
   busy = ref("");
+import { latestRequest } from "../core/latest";
+const beginLoad = latestRequest();
 async function load() {
+  const current = beginLoad();
   loading.value = true;
   error.value = "";
   try {
@@ -19,12 +22,13 @@ async function load() {
       "/api/my/notifications" +
         query({ page: page.value - 1, size: 15, status: "SENT" }),
     );
+    if (!current()) return;
     items.value = r.content;
     total.value = r.totalElements;
   } catch (e) {
-    error.value = errorText(e);
+    if (current()) error.value = errorText(e);
   } finally {
-    loading.value = false;
+    if (current()) loading.value = false;
   }
 }
 async function read(n: Notice) {

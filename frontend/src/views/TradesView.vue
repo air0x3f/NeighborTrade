@@ -10,20 +10,24 @@ const rows = ref<Reservation[]>([]),
   busy = ref(false),
   error = ref(""),
   filter = reactive({ role: "ALL", status: "" });
+import { latestRequest } from "../core/latest";
+const beginLoad = latestRequest();
 async function load() {
+  const current = beginLoad();
   busy.value = true;
   try {
     const result = await api<Page<Reservation>>(
       "/api/my/reservations" +
         query({ ...filter, page: page.value - 1, size: 12 }),
     );
+    if (!current()) return;
     rows.value = result.content;
     total.value = result.totalElements;
     error.value = "";
   } catch (e) {
-    error.value = errorText(e);
+    if (current()) error.value = errorText(e);
   } finally {
-    busy.value = false;
+    if (current()) busy.value = false;
   }
 }
 function search() {

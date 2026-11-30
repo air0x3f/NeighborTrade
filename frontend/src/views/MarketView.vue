@@ -25,19 +25,23 @@ function flatten(items: Category[], prefix = ""): Category[] {
     ...flatten(c.children || [], prefix + "　"),
   ]);
 }
+import { latestRequest } from "../core/latest";
+const beginLoad = latestRequest();
 async function load() {
+  const current = beginLoad();
   loading.value = true;
   error.value = "";
   try {
     const result = await api<Page<Product>>(
       "/api/products" + query({ ...filters, page: page.value - 1, size: 12 }),
     );
+    if (!current()) return;
     products.value = result.content;
     total.value = result.totalElements;
   } catch (e) {
-    error.value = errorText(e);
+    if (current()) error.value = errorText(e);
   } finally {
-    loading.value = false;
+    if (current()) loading.value = false;
   }
 }
 function search() {
