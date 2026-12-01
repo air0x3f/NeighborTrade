@@ -5,6 +5,8 @@ import { errorText, money, conditions } from "../core/display";
 import type { Product, Page, Category } from "../core/models";
 import SecureImage from "../components/SecureImage.vue";
 import StateTag from "../components/StateTag.vue";
+import { marketRegion, marketRegions } from "../core/regions";
+const area = ref<string[]>([]);
 const products = ref<Product[]>([]),
   categories = ref<Category[]>([]),
   total = ref(0),
@@ -33,7 +35,7 @@ async function load() {
   error.value = "";
   try {
     const result = await api<Page<Product>>(
-      "/api/products" + query({ ...filters, page: page.value - 1, size: 12 }),
+      "/api/products" + query({ ...filters, ...marketRegion(area.value), page: page.value - 1, size: 12 }),
     );
     if (!current()) return;
     products.value = result.content;
@@ -92,10 +94,11 @@ onMounted(async () => {
     </div>
     <p>正在寻找，也许刚好有人闲置。</p>
   </section>
-  <form class="filter-panel" @submit.prevent="search">
+  <form class="filter-panel market-filters" @submit.prevent="search">
     <el-input
       v-model="filters.keyword"
       placeholder="搜索物品名称或描述"
+      maxlength="100"
       clearable
       aria-label="搜索物品"
     /><el-select
@@ -127,7 +130,17 @@ onMounted(async () => {
         value="SALE" /><el-option label="赠送" value="GIFT" /><el-option
         label="交换"
         value="EXCHANGE" /></el-select
-    ><el-button type="primary" native-type="submit" :loading="loading"
+    >
+    <el-cascader
+      v-model="area"
+      :options="marketRegions"
+      :props="{ checkStrictly: true }"
+      filterable clearable placeholder="全国 · 选择省市" aria-label="物品所在省市"
+    />
+    <el-select v-model="filters.conditionCode" clearable placeholder="全部成色" aria-label="物品成色">
+      <el-option v-for="(label, code) in conditions" :key="code" :label="label" :value="code" />
+    </el-select>
+    <el-button type="primary" native-type="submit" :loading="loading"
       >搜索物品</el-button
     >
   </form>
@@ -183,3 +196,10 @@ onMounted(async () => {
     @current-change="load"
   />
 </template>
+
+<style scoped>
+.market-filters > * { min-width: 0; }
+@media (min-width: 901px) {
+  .market-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+</style>

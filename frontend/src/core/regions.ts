@@ -29,3 +29,15 @@ export function regionName(codes: string[]): string {
     .filter((value, index, array) => index === 0 || value !== array[index - 1])
     .join(" ");
 }
+
+// Province-only selection is valid. Never carry a stale city into a new province.
+export function marketRegion(codes?: string[] | null) {
+  const province = regions.find((p) => p.value === codes?.[0]);
+  const city = province?.children?.find((c) => c.value === codes?.[1]);
+  return { provinceCode: province?.value, cityCode: city?.value };
+}
+
+export const marketRegions = regions.map(({ value, label, children }) => ({
+  value, label,
+  children: children?.map((city) => ({ value: city.value, label: city.label })),
+}));
