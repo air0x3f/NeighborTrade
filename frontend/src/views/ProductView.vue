@@ -134,7 +134,7 @@ async function delist() {
 onMounted(load);
 </script>
 <template>
-  <RouterLink to="/" class="back-link">返回商品大厅</RouterLink
+  <RouterLink :to="{ path: '/', query: route.query }" class="back-link">返回商品大厅</RouterLink
   ><el-alert v-if="error" :title="error" type="error" :closable="false" />
   <div v-if="p" class="detail-layout">
     <section>

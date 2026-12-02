@@ -6,21 +6,19 @@ import type { Product, Page, Category } from "../core/models";
 import SecureImage from "../components/SecureImage.vue";
 import StateTag from "../components/StateTag.vue";
 import { marketRegion, marketRegions } from "../core/regions";
-const area = ref<string[]>([]);
+import { useRoute, useRouter } from "vue-router";
+import { marketSearch } from "../core/market";
+const route = useRoute();
+const router = useRouter();
+const applied = marketSearch(route.query);
+const area = ref([...applied.area]);
 const products = ref<Product[]>([]),
   categories = ref<Category[]>([]),
   total = ref(0),
-  page = ref(1),
+  page = ref(applied.page),
   loading = ref(false),
   error = ref("");
-const filters = reactive({
-  keyword: "",
-  intentType: "",
-  categoryId: "",
-  availability: "FREE",
-  sort: "newest",
-  conditionCode: "",
-});
+const filters = reactive({ ...applied.filters });
 function flatten(items: Category[], prefix = ""): Category[] {
   return items.flatMap((c) => [
     { ...c, name: prefix + c.name },
@@ -35,7 +33,7 @@ async function load() {
   error.value = "";
   try {
     const result = await api<Page<Product>>(
-      "/api/products" + query({ ...filters, ...marketRegion(area.value), page: page.value - 1, size: 12 }),
+      "/api/products" + query({ ...applied.filters, ...marketRegion(applied.area), page: applied.page - 1, size: 12 }),
     );
     if (!current()) return;
     products.value = result.content;
@@ -46,9 +44,16 @@ async function load() {
     if (current()) loading.value = false;
   }
 }
+function navigate(next: string) {
+  // App.vue keys the page by fullPath, so navigating reloads the applied filters.
+  if (route.fullPath === next) void load();
+  else void router.push(next);
+}
 function search() {
-  page.value = 1;
-  void load();
+  navigate("/" + query({ ...filters, keyword: filters.keyword.trim(), ...marketRegion(area.value) }));
+}
+function changePage(next: number) {
+  navigate("/" + query({ ...applied.filters, ...marketRegion(applied.area), page: next }));
 }
 onMounted(async () => {
   void load();
@@ -143,6 +148,7 @@ onMounted(async () => {
     <el-button type="primary" native-type="submit" :loading="loading"
       >搜索物品</el-button
     >
+    <el-button text @click="navigate('/')">清空筛选</el-button>
   </form>
   <el-alert
     v-if="error"
@@ -157,7 +163,7 @@ onMounted(async () => {
       <RouterLink
         v-for="p in products"
         :key="p.id"
-        :to="'/products/' + p.id"
+        :to="{ path: '/products/' + p.id, query: route.query }"
         class="product-card"
         ><div class="card-image">
           <SecureImage :src="p.coverImageUrl" :alt="p.title" /><StateTag
@@ -193,7 +199,7 @@ onMounted(async () => {
     :total="total"
     :page-size="12"
     layout="prev,pager,next,total"
-    @current-change="load"
+    @current-change="changePage"
   />
 </template>
 
