@@ -4,7 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { api } from "../core/api";
 import { auth, hasRole } from "../core/auth";
-import { money, conditions, errorText, intentLabel } from "../core/display";
+import { tradePrice, conditions, errorText, intentLabel } from "../core/display";
 import type { Product, RatingSummary, ReservationDetail } from "../core/models";
 import SecureImage from "../components/SecureImage.vue";
 import StateTag from "../components/StateTag.vue";
@@ -17,7 +17,7 @@ const route = useRoute(),
   photo = ref(0),
   message = ref("");
 const mine = computed(() => auth.user?.id === p.value?.seller?.id);
-type BundleOption = { id: string; title: string; price: number };
+type BundleOption = { id: string; title: string; price: number; intentType: string };
 const bundleOpen = ref(false);
 const options = ref<BundleOption[]>([]);
 const selected = ref<string[]>([]);
@@ -168,7 +168,7 @@ onMounted(load);
     <aside class="panel purchase-panel">
       <span class="eyebrow">{{ p.category?.name }}</span>
       <h1>{{ p.title }}</h1>
-      <div class="price"><small>¥</small>{{ money(p.price) }}</div>
+      <div class="price">{{ tradePrice(p.price, p.intentType) }}</div>
       <div class="tag-row">
         <span class="plain-tag">{{
           conditions[p.conditionCode]
@@ -280,7 +280,7 @@ onMounted(load);
         v-for="item in options"
         :key="item.id"
         :value="item.id"
-        :label="item.title + ' · ¥' + money(item.price)"
+        :label="item.title + ' · ' + tradePrice(item.price, item.intentType)"
       />
     </el-select>
     <el-empty v-else description="该卖家暂无其他可组合预约的物品" />

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, reactive } from "vue";
 import { api, query } from "../core/api";
-import { errorText, money, conditions } from "../core/display";
+import { errorText, tradePrice, conditions } from "../core/display";
 import type { Product, Page, Category } from "../core/models";
 import SecureImage from "../components/SecureImage.vue";
 import StateTag from "../components/StateTag.vue";
@@ -180,7 +180,7 @@ onMounted(async () => {
             }}</span>
           </div>
           <div class="product-card-bottom">
-            <strong><small>¥</small>{{ money(p.price) }}</strong
+            <strong>{{ tradePrice(p.price, p.intentType) }}</strong
             ><span>查看详情</span>
           </div>
         </div></RouterLink

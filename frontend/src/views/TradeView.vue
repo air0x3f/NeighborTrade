@@ -4,7 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { api } from "../core/api";
 import { auth } from "../core/auth";
-import { date, money, errorText, intentLabel } from "../core/display";
+import { date, tradePrice, errorText, intentLabel } from "../core/display";
 import type {
   ReservationDetail,
   Arrangement,
@@ -367,7 +367,7 @@ onMounted(load);
         class="section-gap"
       >
         <summary>
-          {{ item.snapshot.title }} · ¥{{ money(item.snapshot.price) }}
+          {{ item.snapshot.title }} · {{ tradePrice(item.snapshot.price, item.snapshot.intentType) }}
         </summary>
         <p class="muted">预约快照 · {{ date(item.snapshot.capturedAt) }}</p>
         <p class="prose">{{ item.snapshot.description }}</p>
@@ -450,8 +450,8 @@ onMounted(load);
         <h1>{{ detail.summary.productTitle }}</h1>
         <p>
           {{ detail.summary.buyerDisplayName }} 与
-          {{ detail.summary.sellerDisplayName }} · ¥{{
-            money(detail.summary.productPrice)
+          {{ detail.summary.sellerDisplayName }} · {{
+            tradePrice(detail.summary.productPrice, detail.snapshot.intentType)
           }}
         </p>
       </div>

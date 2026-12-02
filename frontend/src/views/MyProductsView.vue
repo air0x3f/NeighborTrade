@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { api } from "../core/api";
-import { errorText, money } from "../core/display";
+import { errorText, tradePrice } from "../core/display";
 import type { Page, Product } from "../core/models";
 import SecureImage from "../components/SecureImage.vue";
 import StateTag from "../components/StateTag.vue";
@@ -61,7 +61,7 @@ onMounted(load);
             />
           </div>
           <div class="product-card-bottom">
-            <strong><small>¥</small>{{ money(p.price) }}</strong
+            <strong>{{ tradePrice(p.price, p.intentType) }}</strong
             ><span>管理物品</span>
           </div>
         </div></RouterLink

@@ -83,3 +83,9 @@ export const intentLabel = (type: string) =>
   (
     ({ SALE: "出售", GIFT: "赠送", EXCHANGE: "交换" }) as Record<string, string>
   )[type] || type;
+
+export function tradePrice(price: number, intent?: string) {
+  if (intent === "GIFT") return "免费赠送";
+  if (intent === "EXCHANGE") return price > 0 ? "换物 · 参考 ¥" + money(price) : "以物换物";
+  return "¥" + money(price);
+}
