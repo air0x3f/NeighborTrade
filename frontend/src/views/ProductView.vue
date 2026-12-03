@@ -3,8 +3,9 @@ import { ref, onMounted, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { api } from "../core/api";
+import { bundleSummary } from "../core/bundle";
 import { auth, hasRole } from "../core/auth";
-import { tradePrice, conditions, errorText, intentLabel } from "../core/display";
+import { money, tradePrice, conditions, errorText, intentLabel } from "../core/display";
 import type { Product, RatingSummary, ReservationDetail } from "../core/models";
 import SecureImage from "../components/SecureImage.vue";
 import StateTag from "../components/StateTag.vue";
@@ -21,6 +22,7 @@ type BundleOption = { id: string; title: string; price: number; intentType: stri
 const bundleOpen = ref(false);
 const options = ref<BundleOption[]>([]);
 const selected = ref<string[]>([]);
+const bundle = computed(() => bundleSummary(p.value, options.value, selected.value));
 let bundleRequest: { signature: string; key: string } | undefined;
 
 async function joinWaitlist() {
@@ -54,9 +56,9 @@ async function openBundle() {
 }
 
 async function reserveBundle() {
-  if (busy.value || !p.value || !selected.value.length) return;
+  if (busy.value || !bundle.value) return;
   busy.value = true;
-  const productIds = [p.value.id, ...selected.value].sort();
+  const productIds = bundle.value.ids;
   const signature = JSON.stringify([productIds, message.value]);
   if (bundleRequest?.signature !== signature)
     bundleRequest = { signature, key: crypto.randomUUID() };
@@ -284,11 +286,14 @@ onMounted(load);
       />
     </el-select>
     <el-empty v-else description="该卖家暂无其他可组合预约的物品" />
+    <p v-if="bundle" role="status">
+      共 {{ bundle.ids.length }} 件，标价合计 ¥{{ money(bundle.price) }}。提交后整组一起预约、取消和完成。
+    </p>
     <template #footer>
       <el-button @click="bundleOpen = false">取消</el-button>
       <el-button
         type="primary"
-        :disabled="!selected.length"
+        :disabled="!bundle"
         :loading="busy"
         @click="reserveBundle"
         >提交组合预约</el-button
