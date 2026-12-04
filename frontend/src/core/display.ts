@@ -58,13 +58,15 @@ export function money(value: unknown) {
     maximumFractionDigits: 2,
   }).format(Number(value || 0));
 }
-export function date(value: string | null | undefined) {
-  if (!value) return "—";
+export function utcDate(value: string | null | undefined): Date | null {
+  if (!value) return null;
   const text = /Z$|[+-]\d\d:\d\d$/.test(value) ? value : value + "Z";
   const d = new Date(text);
-  return Number.isNaN(d.getTime())
-    ? "—"
-    : d.toLocaleString("zh-CN", { hour12: false });
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+export function date(value: string | null | undefined) {
+  return utcDate(value)?.toLocaleString("zh-CN", { hour12: false }) ?? "—";
 }
 export const errorText = (error: unknown) =>
   error instanceof Error ? error.message : "操作未完成，请稍后重试";

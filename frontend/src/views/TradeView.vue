@@ -4,7 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { api } from "../core/api";
 import { auth } from "../core/auth";
-import { date, tradePrice, errorText, intentLabel } from "../core/display";
+import { date, utcDate, tradePrice, errorText, intentLabel } from "../core/display";
 import type {
   ReservationDetail,
   Arrangement,
@@ -195,10 +195,8 @@ function openProposal() {
   const current = arrangements.value.find((a) => a.status === "CONFIRMED");
   Object.assign(form, {
     tradeMethod: current?.tradeMethod || "IN_PERSON",
-    handoverAt: current?.handoverAt ? new Date(current.handoverAt) : null,
-    handoverEndAt: current?.handoverEndAt
-      ? new Date(current.handoverEndAt)
-      : null,
+    handoverAt: utcDate(current?.handoverAt),
+    handoverEndAt: utcDate(current?.handoverEndAt),
     handoverLocation: current?.handoverLocation || "",
     shippingAddress: current?.shippingAddress || "",
     contactNote: current?.contactNote || "",
