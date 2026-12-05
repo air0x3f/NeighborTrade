@@ -3,6 +3,8 @@ import { ref, reactive, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { api } from "../core/api";
+import { useClock } from "../core/clock";
+import { eventWindow } from "../core/handover";
 import { auth } from "../core/auth";
 import { date, utcDate, tradePrice, errorText, intentLabel } from "../core/display";
 import type {
@@ -84,6 +86,11 @@ const effectiveSlot = computed(() =>
     (a) =>
       a.status === "CONFIRMED" && a.tradeMethod === "IN_PERSON" && a.handoverAt,
   ),
+);
+
+const now = useClock();
+const windowState = computed(() =>
+  effectiveSlot.value && eventWindow(effectiveSlot.value, now.value),
 );
 
 async function handoverAction(type: "CHECK_IN" | "NO_SHOW") {
@@ -409,10 +416,11 @@ onMounted(load);
         "
         class="button-row"
       >
-        <el-button :disabled="busy" @click="handoverAction('CHECK_IN')"
+        <span class="muted">{{ windowState?.text }}（按本机时间提示，以服务器为准）</span>
+          <el-button :disabled="busy || windowState?.action !== 'CHECK_IN'" @click="handoverAction('CHECK_IN')"
           >记录我的签到</el-button
         >
-        <el-button :disabled="busy" @click="handoverAction('NO_SHOW')"
+        <el-button :disabled="busy || windowState?.action !== 'NO_SHOW'" @click="handoverAction('NO_SHOW')"
           >提交未到场说明</el-button
         >
       </div>
