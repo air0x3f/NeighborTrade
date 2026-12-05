@@ -2,6 +2,8 @@
 import { ref, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
+import { useClock } from "../core/clock";
+import { offerTimer } from "../core/waitlist";
 import { api } from "../core/api";
 import { date, errorText } from "../core/display";
 import type { ReservationDetail } from "../core/models";
@@ -23,6 +25,7 @@ type Slot = {
   handoverEndAt: string;
   handoverLocation: string;
 };
+const now = useClock();
 const route = useRoute();
 const router = useRouter();
 const tab = ref(route.query.tab === "schedule" ? "schedule" : "waitlist");
@@ -59,10 +62,18 @@ async function load(nextPage = page.value) {
 }
 
 async function action(entry: Entry, claim: boolean) {
-  if (busy.value) return;
+  if (busy.value || loading.value) return;
   busy.value = true;
   try {
     if (claim) {
+      await ElMessageBox.confirm("确认后会创建正式预约并等待卖家响应。", "确认预约", {
+        confirmButtonText: "创建预约", cancelButtonText: "暂不确认",
+      });
+      if (!offerTimer(entry.offeredUntil, Date.now()).open) {
+        ElMessage.warning("请刷新核对候补期限");
+        await load();
+        return;
+      }
       const result = await api<ReservationDetail>(
         "/api/my/waitlist/" + entry.id + "/claim",
         "POST",
@@ -96,7 +107,7 @@ onMounted(() => load());
   </div>
   <section class="panel" v-loading="loading">
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
-    <el-button :disabled="loading" @click="load()">刷新</el-button>
+    <el-button :disabled="loading || busy" @click="load()">刷新</el-button>
     <el-tabs v-model="tab">
       <el-tab-pane label="我的候补" name="waitlist">
         <article v-for="entry in entries" :key="entry.id" class="notice-row">
@@ -109,13 +120,13 @@ onMounted(() => load());
               {{ date(entry.joinedAt) }}
             </p>
             <p v-if="entry.status === 'OFFERED' && entry.offeredUntil">
-              确认截止 {{ date(entry.offeredUntil) }}
+              确认截止 {{ date(entry.offeredUntil) }} · {{ offerTimer(entry.offeredUntil, now).text }}
             </p>
           </div>
           <el-button
             v-if="entry.status === 'OFFERED'"
             type="primary"
-            :disabled="busy"
+            :disabled="busy || !offerTimer(entry.offeredUntil, now).open"
             @click="action(entry, true)"
             >确认预约</el-button
           >
