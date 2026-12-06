@@ -4,6 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { useClock } from "../core/clock";
 import { offerTimer } from "../core/waitlist";
+import { handoverCalendar } from "../core/calendar";
 import { api } from "../core/api";
 import { date, errorText } from "../core/display";
 import type { ReservationDetail } from "../core/models";
@@ -97,6 +98,19 @@ async function action(entry: Entry, claim: boolean) {
     busy.value = false;
   }
 }
+function exportCalendar(slot: Slot) {
+  try {
+    const file = new Blob([handoverCalendar(slot)], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.download = "NeighborTrade.ics";
+    link.href = url;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (e) {
+    ElMessage.error(errorText(e));
+  }
+}
 onMounted(() => load());
 </script>
 
@@ -157,6 +171,9 @@ onMounted(() => load());
         >
       </el-tab-pane>
       <el-tab-pane label="我的交接日程" name="schedule">
+        <p v-if="slots.length" class="muted">
+          日历文件包含时段及提前 15 分钟提醒，省略商品名和地址。改期后请自行更新日历。
+        </p>
         <article v-for="slot in slots" :key="slot.id" class="notice-row">
           <div class="grow">
             <RouterLink :to="'/trades/' + slot.reservationId">{{
@@ -165,6 +182,7 @@ onMounted(() => load());
             <p>{{ date(slot.handoverAt) }} 至 {{ date(slot.handoverEndAt) }}</p>
             <p>{{ slot.handoverLocation }}</p>
           </div>
+          <el-button @click="exportCalendar(slot)">下载日历</el-button>
         </article>
         <el-empty
           v-if="!loading && !slots.length"
