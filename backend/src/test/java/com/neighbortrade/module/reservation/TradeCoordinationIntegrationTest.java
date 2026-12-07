@@ -198,6 +198,22 @@ class TradeCoordinationIntegrationTest extends CompletedTradeFixture {
         assertThat(count("SELECT COUNT(*) FROM trade_handover_events WHERE arrangement_id=?",slot)).isZero();
     }
 
+    @Test
+    void withdrawalAfterDeadlinePreservesExpiryAndAdvancesOnce() {
+        long first = waitlist.join(actor(outsider), product);
+        long second = waitlist.join(actor(user()), product);
+        releaseBase();
+        waitlist.advanceDueOffers();
+        assertThat(waitStatus(first)).isEqualTo("OFFERED");
+        jdbc.update("UPDATE reservation_waitlist SET offered_until=UTC_TIMESTAMP(3) WHERE id=?", first);
+        waitlist.withdraw(outsider, first);
+        waitlist.withdraw(outsider, first);
+        assertThat(waitStatus(first)).isEqualTo("EXPIRED");
+        assertThat(waitStatus(second)).isEqualTo("OFFERED");
+        assertThat(count("SELECT COUNT(*) FROM reservations WHERE active_product_id=?", product)).isZero();
+        assertThat(count("SELECT COUNT(*) FROM notifications WHERE business_type='PRODUCT' AND business_id=? AND notification_type='WAITLIST_OFFERED'", product)).isEqualTo(2);
+    }
+
     private long item(long owner) {
         long item = ids.nextId();
         jdbc.update("""

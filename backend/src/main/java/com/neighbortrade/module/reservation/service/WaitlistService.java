@@ -74,7 +74,13 @@ public class WaitlistService {
             var head = owned(buyer, entry);
             long product = id(head, "product_id");
             lockProduct(product);
-            db.change("UPDATE reservation_waitlist SET status='WITHDRAWN' WHERE id=? AND status IN ('WAITING','OFFERED')", entry);
+            // Decide expiry under the product lock, even when the scheduler has not polled yet.
+            db.change("""
+                    UPDATE reservation_waitlist SET status=CASE
+                      WHEN status='OFFERED' AND offered_until<=UTC_TIMESTAMP(3) THEN 'EXPIRED'
+                      ELSE 'WITHDRAWN' END
+                    WHERE id=? AND status IN ('WAITING','OFFERED')
+                    """, entry);
             advanceLocked(product);
         });
     }
