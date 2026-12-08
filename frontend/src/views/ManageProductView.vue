@@ -2,7 +2,8 @@
 import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { api } from "../core/api";
+import { imageUpload } from "../core/upload";
+import { api, ApiError } from "../core/api";
 import {
   money,
   conditions,
@@ -66,31 +67,32 @@ async function action(kind: string) {
     busy.value = false;
   }
 }
+const retryUpload = ref<ReturnType<typeof imageUpload>>();
 async function upload(event: Event) {
-  const input = event.target as HTMLInputElement,
-    file = input.files?.[0];
-  if (!file) return;
-  if (
-    !["image/jpeg", "image/png"].includes(file.type) ||
-    file.size > 10 * 1024 * 1024
-  ) {
-    ElMessage.error("请选择10MB以内的JPEG或PNG图片");
-    input.value = "";
-    return;
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file || busy.value) return;
+  try {
+    retryUpload.value = imageUpload(base, file);
+    await sendImage();
+  } catch (e) {
+    ElMessage.error(errorText(e));
   }
+}
+async function sendImage() {
+  if (!retryUpload.value || busy.value) return;
   busy.value = true;
   try {
-    const body = new FormData();
-    body.append("file", file);
-    await api(base + "/images", "POST", body, {
-      "Idempotency-Key": crypto.randomUUID(),
-    });
+    await retryUpload.value();
+    retryUpload.value = undefined;
     ElMessage.success("图片已上传");
     await load();
   } catch (e) {
+    if (!(e instanceof ApiError && ["TIMEOUT", "NETWORK"].includes(e.code)))
+      retryUpload.value = undefined;
     ElMessage.error(errorText(e));
   } finally {
-    input.value = "";
     busy.value = false;
   }
 }
@@ -201,6 +203,11 @@ onMounted(load);
             :disabled="busy"
             @change="upload"
         /></label>
+      </div>
+      <div v-if="retryUpload && !busy && editable" class="button-row" role="status">
+        上次上传结果未确认。重试原图会沿用同一次上传编号。
+        <el-button @click="sendImage">重试原图</el-button>
+        <el-button text @click="retryUpload = undefined">放弃重试</el-button>
       </div>
       <div class="image-management">
         <div
