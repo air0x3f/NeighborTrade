@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readPage } from "../core/notices";
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { api, query } from "../core/api";
@@ -37,7 +38,21 @@ async function read(n: Notice) {
   n.readAt = new Date().toISOString();
   window.dispatchEvent(new Event("nt-notice-read"));
 }
+async function markPage() {
+  if (busy.value || loading.value) return;
+  busy.value = "page";
+  error.value = "";
+  try {
+    await readPage(items.value);
+  } catch (e) {
+    error.value = "批量已读已暂停，已成功的操作会保留。" + errorText(e);
+  } finally {
+    busy.value = "";
+    window.dispatchEvent(new Event("nt-notice-read"));
+  }
+}
 async function open(n: Notice) {
+  if (busy.value || loading.value) return;
   busy.value = n.id;
   try {
     await read(n);
@@ -101,6 +116,13 @@ onMounted(load);
   </div>
   <el-alert v-if="error" :title="error" type="error" :closable="false" />
   <section v-loading="loading" class="panel">
+    <div class="button-row">
+      <el-button :disabled="!!busy || loading" @click="load">刷新消息</el-button>
+      <el-button :loading="busy === 'page'"
+        :disabled="!!busy || loading || !items.some((n) => !n.readAt)" @click="markPage">
+        本页全部标为已读
+      </el-button>
+    </div>
     <div
       v-for="n in items"
       :key="n.id"
@@ -115,7 +137,7 @@ onMounted(load);
           >{{ date(n.sentAt) }} · {{ n.readAt ? "已读" : "未读" }}</small
         >
       </div>
-      <el-button :loading="busy === n.id" @click="open(n)">{{
+      <el-button :disabled="!!busy || loading" :loading="busy === n.id" @click="open(n)">{{
         n.readAt ? "查看" : "阅读消息"
       }}</el-button>
     </div>
@@ -128,6 +150,7 @@ onMounted(load);
     v-model:current-page="page"
     :total="total"
     :page-size="15"
+    :disabled="!!busy"
     layout="prev,pager,next,total"
     @current-change="load"
   />
