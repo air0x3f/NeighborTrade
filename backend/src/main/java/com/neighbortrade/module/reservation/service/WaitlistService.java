@@ -65,7 +65,11 @@ public class WaitlistService {
         return db.rows("""
                 SELECT w.id,w.product_id,w.status,w.joined_at,w.offered_until,w.reservation_id,p.title
                 FROM reservation_waitlist w JOIN products p ON p.id=w.product_id
-                WHERE w.buyer_id=? ORDER BY w.joined_at DESC,w.id DESC LIMIT 20 OFFSET ?
+                WHERE w.buyer_id=?
+                ORDER BY CASE WHEN w.status='OFFERED' THEN 0 WHEN w.status='WAITING' THEN 1 ELSE 2 END,
+                         CASE WHEN w.status='OFFERED' THEN w.offered_until END,
+                         w.joined_at DESC,w.id DESC
+                LIMIT 20 OFFSET ?
                 """, buyer, page * 20);
     }
 

@@ -214,6 +214,24 @@ class TradeCoordinationIntegrationTest extends CompletedTradeFixture {
         assertThat(count("SELECT COUNT(*) FROM notifications WHERE business_type='PRODUCT' AND business_id=? AND notification_type='WAITLIST_OFFERED'", product)).isEqualTo(2);
     }
 
+    @Test
+    void oldestLiveOfferStaysVisibleAheadOfMoreThanOnePageOfHistory() {
+        long offer = waitlist.join(actor(outsider), item(seller));
+        for (int i = 0; i < 21; i++) {
+            long waiting = waitlist.join(actor(outsider), product);
+            waitlist.withdraw(outsider, waiting);
+        }
+        long active = waitlist.join(actor(outsider), product);
+        var firstPage = waitlist.mine(outsider, 0);
+        assertThat(firstPage).hasSize(20);
+        assertThat(firstPage.get(0).get("id").toString()).isEqualTo(Long.toString(offer));
+        assertThat(firstPage.get(0).get("status")).isEqualTo("OFFERED");
+        assertThat(firstPage.get(1).get("id").toString()).isEqualTo(Long.toString(active));
+        assertThat(firstPage.get(1).get("status")).isEqualTo("WAITING");
+        assertThat(waitlist.mine(outsider, 1)).hasSize(3);
+        assertThat(waitlist.mine(buyer, 0)).isEmpty();
+    }
+
     private long item(long owner) {
         long item = ids.nextId();
         jdbc.update("""
