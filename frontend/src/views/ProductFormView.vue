@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { activeIntent } from "../core/intent";
 import { ref, reactive, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
@@ -74,15 +75,11 @@ async function save() {
     error.value = "请填写标题、物品描述、分类和所在地区";
     return;
   }
-  if (form.intentType === "GIFT") form.price = 0;
-  if (form.intentType === "EXCHANGE" && !form.exchangeTerms.trim()) {
-    error.value = "请填写交换条件";
-    return;
-  }
   busy.value = true;
   try {
     const body = {
       ...form,
+      ...activeIntent(form.intentType, form.price, form.exchangeTerms),
       provinceCode: area.value[0],
       cityCode: area.value[1],
       districtCode: area.value[2],
