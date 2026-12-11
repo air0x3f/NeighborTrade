@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { unreadCounter } from "./core/unread";
 import { ref, onMounted, onBeforeUnmount } from "vue";
 import { useRoute } from "vue-router";
 import { ElMessage } from "element-plus";
@@ -8,16 +9,16 @@ import { router } from "./core/router";
 const route = useRoute(),
   menu = ref(false),
   unread = ref(0);
-async function refreshUnread() {
-  if (!hasRole("USER")) {
-    unread.value = 0;
-    return;
-  }
-  try {
-    unread.value = await api<number>("/api/my/notifications/unread-count");
-  } catch {
-    unread.value = 0;
-  }
+const syncUnread = unreadCounter(
+  () => api<number>("/api/my/notifications/unread-count"),
+  (total) => { unread.value = total; },
+);
+function refreshUnread() {
+  void syncUnread(hasRole("USER"));
+}
+let unreadTimer: number | undefined;
+function refreshVisible() {
+  if (!document.hidden) refreshUnread();
 }
 const after = router.afterEach(() => {
   menu.value = false;
@@ -25,24 +26,29 @@ const after = router.afterEach(() => {
 });
 function signOut() {
   logout();
-  unread.value = 0;
+  void syncUnread(false);
   void router.push("/");
   ElMessage.success("已退出登录");
 }
 function expired() {
   const next = route.fullPath;
   logout();
+  void syncUnread(false);
   ElMessage.warning("登录已过期，请重新登录");
   if (route.meta.roles || route.meta.auth)
     void router.replace({ path: "/login", query: { next } });
 }
 onMounted(() => {
+  document.addEventListener("visibilitychange", refreshVisible);
+  unreadTimer = window.setInterval(refreshVisible, 60_000);
   window.addEventListener("nt-session-expired", expired);
   window.addEventListener("nt-notice-read", refreshUnread);
   void refreshUnread();
 });
 onBeforeUnmount(() => {
   after();
+  document.removeEventListener("visibilitychange", refreshVisible);
+  window.clearInterval(unreadTimer);
   window.removeEventListener("nt-session-expired", expired);
   window.removeEventListener("nt-notice-read", refreshUnread);
 });
