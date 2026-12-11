@@ -9,6 +9,8 @@ import { regions, regionName } from "../core/regions";
 import type { Category, Product } from "../core/models";
 const route = useRoute(),
   router = useRouter(),
+  initializing = ref(true),
+  ready = ref(false),
   busy = ref(false),
   error = ref(""),
   categories = ref<Category[]>([]),
@@ -33,7 +35,9 @@ function flatten(items: Category[], prefix = ""): Category[] {
     ...flatten(c.children || [], prefix + "　"),
   ]);
 }
-onMounted(async () => {
+async function initialize() {
+  initializing.value = true;
+  error.value = "";
   try {
     categories.value = flatten(await api<Category[]>("/api/categories/tree"));
     if (route.params.id || route.query.copy) {
@@ -60,11 +64,16 @@ onMounted(async () => {
           "已复制文字资料。保存后将创建新物品，请核对并重新上传图片；原交易历史保留。",
         );
     }
+    ready.value = true;
   } catch (e) {
     error.value = errorText(e);
+  } finally {
+    initializing.value = false;
   }
-});
+}
+onMounted(initialize);
 async function save() {
+  if (busy.value || !ready.value) return;
   error.value = "";
   if (
     !form.title.trim() ||
@@ -109,8 +118,10 @@ async function save() {
     </div>
   </div>
   <el-alert v-if="error" :title="error" type="error" :closable="false" />
-  <div class="panel form-panel">
-    <el-form label-position="top" @submit.prevent="save"
+  <el-skeleton v-if="initializing" :rows="6" animated />
+  <el-button v-else-if="!ready" @click="initialize">重新加载资料</el-button>
+  <div v-else class="panel form-panel">
+    <el-form :disabled="busy" label-position="top" @submit.prevent="save"
       ><div class="form-grid">
         <el-form-item label="物品名称" required class="span-2"
           ><el-input
