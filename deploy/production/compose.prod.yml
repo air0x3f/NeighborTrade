@@ -37,6 +37,8 @@ services:
       - ./deploy/production/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+    # 必须与 frontend 同处 web 网络，否则 Caddy 解析不到 frontend，所有请求 502。
+    networks: [web]
     depends_on:
       frontend: {condition: service_healthy}
     restart: unless-stopped

@@ -56,6 +56,16 @@ def published_ports(service: dict) -> list[tuple[str, str, str]]:
     return result
 
 
+def service_networks(service: dict) -> set[str]:
+    """解析后的 networks 可能是 {名称: None}；缺省表示落在默认网络。"""
+    networks = service.get("networks")
+    if not networks:
+        return {"default"}
+    if isinstance(networks, dict):
+        return set(networks)
+    return set(networks)
+
+
 def inspect_config(config: dict) -> list[tuple[str, str]]:
     findings: list[tuple[str, str]] = []
     services = config.get("services") or {}
@@ -100,6 +110,15 @@ def inspect_config(config: dict) -> list[tuple[str, str]]:
         depends = (edge.get("depends_on") or {}).get("frontend") or {}
         if depends.get("condition") != "service_healthy":
             findings.append(("WARN", "edge 未声明等待 frontend 健康，可能出现瞬时 502"))
+        # 本机预演时真实踩到过：edge 落在默认网络，解析不到只挂在 web 网络上的 frontend，
+        # 所有请求 502，且日志只说 dial tcp: lookup frontend: i/o timeout。
+        shared = service_networks(edge) & service_networks(frontend)
+        if not shared:
+            findings.append(("FAIL", "edge 与 frontend 不在同一网络（edge="
+                                    f"{sorted(service_networks(edge))}, frontend="
+                                    f"{sorted(service_networks(frontend))}），Caddy 解析不到 frontend"))
+        else:
+            findings.append(("OK", f"edge 与 frontend 同在 {sorted(shared)} 网络"))
 
     for name in services:
         if name not in ("frontend", "edge"):

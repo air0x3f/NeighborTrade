@@ -20,8 +20,10 @@ def safe_config():
             "migrate": {},
             "backend": {"ports": None},
             "frontend": {"ports": [{"mode": "ingress", "host_ip": "127.0.0.1",
-                                    "target": 8080, "published": "18000", "protocol": "tcp"}]},
+                                    "target": 8080, "published": "18000", "protocol": "tcp"}],
+                         "networks": {"web": None}},
             "edge": {
+                "networks": {"web": None},
                 "ports": [{"mode": "ingress", "target": 80, "published": "80", "protocol": "tcp"},
                           {"mode": "ingress", "target": 443, "published": "443", "protocol": "tcp"}],
                 "depends_on": {"frontend": {"condition": "service_healthy", "required": True}},
@@ -78,6 +80,18 @@ class ConfigurationTests(unittest.TestCase):
         findings = inspect_config(config)
         self.assertNotIn("FAIL", levels(findings))
         self.assertIn("瞬时 502", messages(findings, "WARN"))
+
+    def test_edge_on_another_network_is_rejected(self):
+        # 本机预演真实踩到：edge 在默认网络、frontend 在 web 网络，所有请求 502。
+        config = safe_config()
+        del config["services"]["edge"]["networks"]
+        self.assertIn("不在同一网络", messages(inspect_config(config), "FAIL"))
+
+    def test_missing_networks_means_both_on_default_network(self):
+        config = safe_config()
+        for name in ("frontend", "edge"):
+            del config["services"][name]["networks"]
+        self.assertNotIn("不在同一网络", messages(inspect_config(config), "FAIL"))
 
 
 class EnvironmentTests(unittest.TestCase):
