@@ -52,6 +52,19 @@ COMPOSE_PROJECT_NAME=neighbortrade_rehearsal SITE_ADDRESS=localhost FRONTEND_POR
 2. **证书落盘位置依赖基础镜像环境变量**：未设置 `XDG_DATA_HOME`/`XDG_CONFIG_HOME` 时，证书可能写进容器临时层，容器重建即重新签发，长期会撞上 Let's Encrypt 的频次限制。已在 Compose 中显式固定到挂载卷，并在重建容器后验证证书仍可用。
 3. **脚本可移植性**：`install -d -m 0700` 在非 POSIX 环境会因 chmod 失败中断，改为 `mkdir -p` 加容错 `chmod`；`lib.sh` 支持 `COMPOSE_PROJECT_NAME`，便于同机隔离演练。
 
+## 上传包完整性演练
+
+服务器拿到的是 `git archive` 导出的源码包，不含 `.secrets`、`work` 与本机配置。为确认它不是“少文件”的半成品：
+
+1. 从当前 HEAD 导出 `tar.gz`，用 GNU tar `--strip-components=1` 解包到空目录：564 个文件，中文文件名完好。
+2. 在该目录执行 `prepare_secrets.py`：4 个密钥正常生成。
+3. 在同一目录执行 `production_preflight.py`：端口、网络、域名、密钥、磁盘全部 OK，只有 2 条预期警告（无 `.git` 仓库、`.secrets/assistant` 尚未创建）。
+4. `docker compose config --quiet`：解析通过。
+
+结论：上传包自足，不依赖本机任何残留文件。
+
+注意：Windows 自带 `bsdtar` 解带中文文件名的归档时会报 `Invalid empty pathname`，这是本机工具的编码问题；服务器上的 GNU tar 解包正常，因此上传格式用 `tar.gz` 而不是 zip。
+
 ## 未验证
 
 - 真实域名解析与 Let's Encrypt 签发、续期（需要公网 80/443 与域名）。
