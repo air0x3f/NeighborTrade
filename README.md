@@ -25,7 +25,7 @@ V1–V9 保持留存基准哈希。经批准的 V10 已用于隔离 3308 测试�
 
 实际结构为 47 张业务表、111 个外键约束、197 个 CHECK 及 12 个生成列。运行账号只获业务表 DML，项目本机入口继续由 Docker Compose 提供。
 
-部署：[说明](docs/deployment/README.md)；用户：[使用说明](docs/user/使用说明.md)；管理员：[操作说明](docs/admin/管理员操作说明.md)；API：[完整契约](docs/api/openapi.yaml)；架构与19份ADR：docs/architecture；本次验证及缺陷闭环：docs/quality/release-verification.md、acceptance-closure.md。
+部署：[本地说明](docs/deployment/README.md) · [服务器部署手册](docs/deployment/服务器部署手册.md)；用户：[使用说明](docs/user/使用说明.md)；管理员：[操作说明](docs/admin/管理员操作说明.md)；API：[完整契约](docs/api/openapi.yaml)；架构与19份ADR：docs/architecture；本次验证及缺陷闭环：docs/quality/release-verification.md、acceptance-closure.md。
 
 录制与提交按[本人操作与提交指南](docs/delivery/本人操作与提交指南.md)执行。已有构建产物的本机启动与读负载结果见[运行实测](docs/quality/local-runtime-probe.md)。
 

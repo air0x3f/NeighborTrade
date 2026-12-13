@@ -1,0 +1,106 @@
+"""生产预检的纯数据单元测试，不需要 Docker 守护进程或真实服务器。"""
+import unittest
+from pathlib import Path
+
+from production_preflight import inspect_config, inspect_env, published_ports
+
+
+def levels(findings):
+    return {level for level, _ in findings}
+
+
+def messages(findings, level="FAIL"):
+    return " | ".join(message for current, message in findings if current == level)
+
+
+def safe_config():
+    return {
+        "services": {
+            "db": {"ports": None},
+            "migrate": {},
+            "backend": {"ports": None},
+            "frontend": {"ports": [{"mode": "ingress", "host_ip": "127.0.0.1",
+                                    "target": 8080, "published": "18000", "protocol": "tcp"}]},
+            "edge": {
+                "ports": [{"mode": "ingress", "target": 80, "published": "80", "protocol": "tcp"},
+                          {"mode": "ingress", "target": 443, "published": "443", "protocol": "tcp"}],
+                "depends_on": {"frontend": {"condition": "service_healthy", "required": True}},
+            },
+        }
+    }
+
+
+class PortParsingTests(unittest.TestCase):
+    def test_integer_and_string_ports_are_both_compared_as_text(self):
+        self.assertEqual(published_ports({"ports": [{"published": 18000, "host_ip": "127.0.0.1"}]}),
+                         [("18000", "127.0.0.1", "tcp")])
+        self.assertEqual(published_ports({}), [])
+
+
+class ConfigurationTests(unittest.TestCase):
+    def test_production_shaped_configuration_has_no_failures(self):
+        findings = inspect_config(safe_config())
+        self.assertNotIn("FAIL", levels(findings))
+        self.assertIn("edge 只发布 80/443", messages(findings, "OK"))
+
+    def test_database_port_published_to_host_is_rejected(self):
+        config = safe_config()
+        config["services"]["db"]["ports"] = [{"host_ip": "0.0.0.0", "published": "3306", "target": 3306}]
+        self.assertIn("db 端口不应发布到主机", messages(inspect_config(config), "FAIL"))
+
+    def test_public_frontend_binding_is_rejected(self):
+        config = safe_config()
+        config["services"]["frontend"]["ports"][0]["host_ip"] = "0.0.0.0"
+        self.assertIn("必须绑定 127.0.0.1", messages(inspect_config(config), "FAIL"))
+
+    def test_host_network_and_privileged_containers_are_rejected(self):
+        config = safe_config()
+        config["services"]["backend"]["network_mode"] = "host"
+        config["services"]["migrate"]["privileged"] = True
+        text = messages(inspect_config(config), "FAIL")
+        self.assertIn("host 网络", text)
+        self.assertIn("privileged", text)
+
+    def test_missing_or_usurping_edge_is_rejected(self):
+        config = safe_config()
+        del config["services"]["edge"]
+        self.assertIn("缺少 edge", messages(inspect_config(config), "FAIL"))
+        config = safe_config()
+        config["services"]["edge"]["ports"][1]["published"] = "8443"
+        self.assertIn("缺少公网端口", messages(inspect_config(config), "FAIL"))
+        config = safe_config()
+        config["services"]["edge"]["ports"].append({"published": "8080", "protocol": "tcp"})
+        self.assertIn("不应发布非 80/443", messages(inspect_config(config), "FAIL"))
+
+    def test_edge_without_health_dependency_only_warns(self):
+        config = safe_config()
+        config["services"]["edge"]["depends_on"] = {}
+        findings = inspect_config(config)
+        self.assertNotIn("FAIL", levels(findings))
+        self.assertIn("瞬时 502", messages(findings, "WARN"))
+
+
+class EnvironmentTests(unittest.TestCase):
+    def test_domain_and_email_are_accepted(self):
+        findings = inspect_env({"SITE_ADDRESS": "trade.example.com", "ACME_EMAIL": "owner@example.com"})
+        self.assertNotIn("FAIL", levels(findings))
+
+    def test_url_scheme_and_path_are_rejected(self):
+        for value in ["https://trade.example.com", "trade.example.com/app"]:
+            self.assertIn("只写域名", messages(inspect_env(
+                {"SITE_ADDRESS": value, "ACME_EMAIL": "owner@example.com"}), "FAIL"))
+
+    def test_ip_only_deployment_warns_about_certificate(self):
+        findings = inspect_env({"SITE_ADDRESS": "203.0.113.7", "ACME_EMAIL": "owner@example.com"})
+        self.assertIn("自签证书", messages(findings, "WARN"))
+        self.assertNotIn("FAIL", levels(findings))
+
+    def test_missing_or_invalid_email_is_rejected(self):
+        for value in ["", "owner.example.com"]:
+            self.assertIn("ACME_EMAIL", messages(inspect_env(
+                {"SITE_ADDRESS": "trade.example.com", "ACME_EMAIL": value}), "FAIL"))
+        self.assertIn("SITE_ADDRESS", messages(inspect_env({"ACME_EMAIL": "owner@example.com"}), "FAIL"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,32 @@
+# NeighborTrade 公网入口。SITE_ADDRESS 与 ACME_EMAIL 来自项目根目录的 .env（不要提交）。
+# 域名已解析到本机且 80/443 可从公网访问时，Caddy 自动申请 Let's Encrypt 证书并续期。
+# 若 SITE_ADDRESS 填 IP，Caddy 只能签发内部自签证书，浏览器会告警，不适合作为课程提交地址。
+{
+	email {$ACME_EMAIL}
+	admin off
+	# 首次签发的失败原因写入容器日志：docker compose logs edge
+}
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# 与前端 Nginx 的 client_max_body_size 12m 保持一致
+	request_body {
+		max_size 12MB
+	}
+
+	# 不在这里暴露 /actuator：健康检查仍留在容器网络内部。
+	reverse_proxy frontend:8080
+
+	log {
+		output stdout
+		format json
+	}
+}

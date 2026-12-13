@@ -1,0 +1,48 @@
+# 生产覆盖文件，叠加在根目录 docker-compose.yml 之上使用：
+#   docker compose -f docker-compose.yml -f deploy/production/compose.prod.yml up -d --build
+# 只增加公网入口（Caddy 自动 HTTPS）、日志轮转和真实客户端 IP，不改变数据库、迁移和业务镜像定义。
+# 根目录的 docker-compose.yml 仍可使用，本机开发与 CI 行为不变。
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    logging: *default-logging
+  migrate:
+    logging: *default-logging
+  backend:
+    logging: *default-logging
+  frontend:
+    logging: *default-logging
+    volumes:
+      # Caddy 终止 TLS 后，Nginx 仍需知道真实来源 IP，否则每 IP 限流会退化成全站共用一个桶。
+      - ./deploy/production/nginx-realip.conf:/etc/nginx/conf.d/00-realip.conf:ro
+  edge:
+    # 唯一对公网开放的服务。80/443 由 Caddy 自动申请并续期 Let's Encrypt 证书。
+    # 首次 pull 后可固定摘要，保持与其他镜像一致的复现性：
+    #   docker inspect --format '{{index .RepoDigests 0}}' caddy:2-alpine
+    image: caddy:2-alpine
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in .env before starting production}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env before starting production}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/production/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      frontend: {condition: service_healthy}
+    restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 192m
+
+volumes:
+  caddy_data: {}
+  caddy_config: {}

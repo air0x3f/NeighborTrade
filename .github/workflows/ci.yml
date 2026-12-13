@@ -32,6 +32,8 @@ jobs:
           python3 skills/project-scaffold/scripts/scaffold.py --root . --check
           python3 skills/arch-doc-sync/scripts/inventory.py --root .
           python3 scripts/test_deployment_helpers.py
+      - name: Production deployment preflight unit tests
+        run: python3 scripts/test_production_preflight.py
       - name: Frontend tests and strict production build
         working-directory: frontend
         run: |

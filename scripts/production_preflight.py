@@ -1,0 +1,198 @@
+"""NeighborTrade 公网部署预检。只读检查，不打印任何凭据内容。
+
+在项目根目录运行（需要 Docker CLI，但不需要 Docker 守护进程正在运行）：
+
+    python3 scripts/production_preflight.py
+
+退出码 0 表示可以启动；1 表示存在必须先修正的问题。警告项不阻塞启动。
+"""
+import argparse
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+from prepare_secrets import prepare
+
+ROOT = Path(__file__).resolve().parents[1]
+COMPOSE_FILES = ("docker-compose.yml", "deploy/production/compose.prod.yml")
+EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+IPV4 = re.compile(r"^\d{1,3}(?:\.\d{1,3}){3}$")
+LOCAL_NAMES = {"localhost", "127.0.0.1", "::1"}
+PUBLIC_PORTS = {"edge": {"80", "443"}}
+MIN_FREE_BYTES = 8 * 1024 ** 3
+
+
+def compose_command(docker: str = "docker") -> list[str]:
+    command = [docker, "compose"]
+    for name in COMPOSE_FILES:
+        command += ["-f", name]
+    return command + ["config", "--format", "json"]
+
+
+def resolved_config(root: Path = ROOT, docker: str = "docker") -> dict:
+    try:
+        output = subprocess.check_output(
+            compose_command(docker), cwd=root, text=True, encoding="utf-8", stderr=subprocess.PIPE
+        )
+    except FileNotFoundError as error:
+        raise SystemExit("找不到 docker 命令；预检需要 Docker CLI（无需守护进程运行）。") from error
+    except subprocess.CalledProcessError as error:
+        detail = (error.stderr or "").strip().splitlines()
+        raise SystemExit("compose 配置无法解析，请先检查 .env 和生产覆盖文件：\n"
+                         + ("\n".join(detail[-6:]) or str(error))) from error
+    except OSError as error:
+        raise SystemExit("无法执行 docker compose：" + str(error)) from error
+    return json.loads(output)
+
+
+def published_ports(service: dict) -> list[tuple[str, str, str]]:
+    """返回 (published, host_ip, protocol)，兼容 YAML 里写成整数或字符串的端口。"""
+    result = []
+    for entry in service.get("ports") or []:
+        result.append((str(entry.get("published", "")), str(entry.get("host_ip", "")),
+                       str(entry.get("protocol", "tcp"))))
+    return result
+
+
+def inspect_config(config: dict) -> list[tuple[str, str]]:
+    findings: list[tuple[str, str]] = []
+    services = config.get("services") or {}
+
+    for name, service in services.items():
+        if service.get("network_mode") == "host":
+            findings.append(("FAIL", f"{name} 使用了 host 网络，会绕过端口隔离"))
+        if service.get("privileged"):
+            findings.append(("FAIL", f"{name} 以 privileged 运行，公网服务器不应如此"))
+        if service.get("volumes_from"):
+            findings.append(("FAIL", f"{name} 继承了其他容器的全部卷"))
+
+    for name in ("db", "backend", "migrate"):
+        ports = published_ports(services.get(name) or {})
+        if ports:
+            findings.append(("FAIL", f"{name} 端口不应发布到主机，当前为 {ports}"))
+        else:
+            findings.append(("OK", f"{name} 未发布主机端口，只在容器网络内可达"))
+
+    frontend = services.get("frontend") or {}
+    frontend_ports = published_ports(frontend)
+    if len(frontend_ports) != 1:
+        findings.append(("FAIL", f"frontend 应只发布一个调试端口，当前为 {frontend_ports}"))
+    elif frontend_ports[0][1] != "127.0.0.1":
+        findings.append(("FAIL", f"frontend 调试端口必须绑定 127.0.0.1，当前为 {frontend_ports[0][1] or '0.0.0.0'}"))
+    else:
+        findings.append(("OK", f"frontend 仅绑定回环端口 {frontend_ports[0][0]}，公网不绕过 Caddy"))
+
+    edge = services.get("edge")
+    if edge is None:
+        findings.append(("FAIL", "缺少 edge（Caddy）服务，说明没有叠加 deploy/production/compose.prod.yml"))
+    else:
+        edge_ports = {port for port, _, protocol in published_ports(edge) if protocol == "tcp"}
+        missing = PUBLIC_PORTS["edge"] - edge_ports
+        extra = edge_ports - PUBLIC_PORTS["edge"]
+        if missing:
+            findings.append(("FAIL", f"edge 缺少公网端口 {sorted(missing)}"))
+        if extra:
+            findings.append(("FAIL", f"edge 不应发布非 80/443 端口：{sorted(extra)}"))
+        if not missing and not extra:
+            findings.append(("OK", "edge 只发布 80/443，作为唯一公网入口"))
+        depends = (edge.get("depends_on") or {}).get("frontend") or {}
+        if depends.get("condition") != "service_healthy":
+            findings.append(("WARN", "edge 未声明等待 frontend 健康，可能出现瞬时 502"))
+
+    for name in services:
+        if name not in ("frontend", "edge"):
+            unauthorized = [port for port, _, _ in published_ports(services[name])]
+            if unauthorized:
+                findings.append(("FAIL", f"{name} 不应发布主机端口：{unauthorized}"))
+    return findings
+
+
+def inspect_env(env: dict) -> list[tuple[str, str]]:
+    findings: list[tuple[str, str]] = []
+    site = (env.get("SITE_ADDRESS") or "").strip()
+    email = (env.get("ACME_EMAIL") or "").strip()
+    if not site:
+        findings.append(("FAIL", ".env 中缺少 SITE_ADDRESS（对外访问的域名）"))
+    elif "://" in site or "/" in site or " " in site:
+        findings.append(("FAIL", "SITE_ADDRESS 只写域名，不带 http:// 或路径"))
+    elif site.lower() in LOCAL_NAMES:
+        findings.append(("FAIL", "SITE_ADDRESS 不能是本机地址"))
+    elif IPV4.fullmatch(site):
+        findings.append(("WARN", "SITE_ADDRESS 是 IP：Caddy 只能签内部自签证书，浏览器会告警，"
+                                 "不适合作为课程提交的公网地址"))
+    else:
+        findings.append(("OK", f"SITE_ADDRESS 使用域名 {site}"))
+    if not email:
+        findings.append(("FAIL", ".env 中缺少 ACME_EMAIL（证书到期通知邮箱）"))
+    elif not EMAIL.match(email):
+        findings.append(("FAIL", f"ACME_EMAIL 不是有效邮箱：{email}"))
+    else:
+        findings.append(("OK", "ACME_EMAIL 格式正确"))
+    return findings
+
+
+def inspect_secrets(root: Path = ROOT) -> list[tuple[str, str]]:
+    try:
+        prepare(root, check=True)
+    except (ValueError, OSError) as error:
+        return [("FAIL", "本地密钥不可用：" + str(error) + "（先运行 python3 scripts/prepare_secrets.py）")]
+    findings = [("OK", "四个 Compose 密钥存在且格式正确（内容不显示）")]
+    if not (root / ".secrets/assistant").is_dir():
+        findings.append(("WARN", ".secrets/assistant 不存在；Docker 会以 root 身份自动建目录。"
+                                 "建议先执行 mkdir -p .secrets/assistant"))
+    return findings
+
+
+def inspect_git(root: Path = ROOT) -> list[tuple[str, str]]:
+    if not (root / ".git").exists() or shutil.which("git") is None:
+        return [("WARN", "未检测到 Git 仓库，跳过“密钥是否被跟踪”的检查")]
+    try:
+        tracked = subprocess.check_output(["git", "ls-files", "--", ".secrets", ".env"],
+                                          cwd=root, text=True, encoding="utf-8").split()
+    except (OSError, subprocess.CalledProcessError) as error:
+        return [("WARN", "无法查询 Git 索引，跳过密钥跟踪检查：" + str(error))]
+    if tracked:
+        return [("FAIL", "以下私有文件已被 Git 跟踪，启动前必须移出：" + ", ".join(tracked))]
+    return [("OK", ".secrets 与 .env 均未被 Git 跟踪")]
+
+
+def inspect_disk(root: Path = ROOT) -> list[tuple[str, str]]:
+    try:
+        free = shutil.disk_usage(root).free
+    except OSError as error:
+        return [("WARN", "无法读取磁盘余量：" + str(error))]
+    gigabytes = free / 1024 ** 3
+    if free < MIN_FREE_BYTES:
+        return [("WARN", f"项目所在分区仅剩 {gigabytes:.1f} GB；镜像、卷和备份建议留 8 GB 以上")]
+    return [("OK", f"项目所在分区剩余 {gigabytes:.1f} GB")]
+
+
+def report(findings: list[tuple[str, str]]) -> int:
+    order = {"FAIL": 0, "WARN": 1, "OK": 2}
+    for level, message in sorted(findings, key=lambda item: order[item[0]]):
+        print(f"[{level}] {message}")
+    failures = sum(1 for level, _ in findings if level == "FAIL")
+    warnings = sum(1 for level, _ in findings if level == "WARN")
+    if failures:
+        print(f"\n结论：必须先修正 {failures} 项问题（另有 {warnings} 项警告）。")
+    else:
+        print(f"\n结论：可以启动（{warnings} 项警告不阻塞）。")
+    return int(bool(failures))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="NeighborTrade 公网部署预检")
+    parser.add_argument("--root", type=Path, default=ROOT)
+    arguments = parser.parse_args()
+    root = arguments.root.resolve()
+    config = resolved_config(root)
+    findings = (inspect_config(config) + inspect_env(config.get("services", {})
+                                                    .get("edge", {}).get("environment", {}))
+                + inspect_secrets(root) + inspect_git(root) + inspect_disk(root))
+    return report(findings)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
