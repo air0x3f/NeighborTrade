@@ -13,7 +13,10 @@ WARNED=0
 pass() { printf '[PASS] %s\n' "$*"; }
 warn() { printf '[WARN] %s\n' "$*"; WARNED=$((WARNED + 1)); }
 fail() { printf '[FAIL] %s\n' "$*"; FAILED=$((FAILED + 1)); }
+note() { printf '[NOTE] %s\n' "$*"; }
 info() { printf '\n== %s ==\n' "$*"; }
+
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd)"
 
 info "系统与架构"
 if [[ -r /etc/os-release ]]; then
@@ -100,6 +103,38 @@ if command -v date >/dev/null 2>&1 && command -v curl >/dev/null 2>&1; then
             fi
         fi
     fi
+fi
+
+info "部署源码完整性"
+required=(docker-compose.yml backend/pom.xml frontend/package.json frontend/nginx.conf
+          deploy/production/compose.prod.yml deploy/production/Caddyfile
+          scripts/prepare_secrets.py scripts/smoke_stack.py)
+missing=0
+for file in "${required[@]}"; do
+    if [[ -f "${PROJECT_DIR}/${file}" ]]; then
+        continue
+    fi
+    fail "缺少 ${file}（上传不完整，重新解包源码包）"
+    missing=$((missing + 1))
+done
+if (( missing == 0 )); then
+    pass "关键文件齐全（${PROJECT_DIR}）"
+fi
+
+if [[ -f "${PROJECT_DIR}/.env" ]]; then
+    if [[ "$(head -c 3 "${PROJECT_DIR}/.env" | od -An -tx1 | tr -d ' \n')" == "efbbbf" ]]; then
+        fail ".env 带 UTF-8 BOM；执行 sed -i '1s/^\\xEF\\xBB\\xBF//' .env"
+    elif grep -q $'\r' "${PROJECT_DIR}/.env"; then
+        fail ".env 使用 CRLF 换行；执行 sed -i 's/\\r$//' .env"
+    else
+        pass ".env 存在且编码正常"
+    fi
+else
+    note ".env 尚未创建；下一步 cp .env.example .env 并填写 SITE_ADDRESS 与 ACME_EMAIL"
+fi
+
+if [[ -d "${PROJECT_DIR}/.secrets" ]]; then
+    note "检测到 .secrets：如果是本机上传的，请确认它与服务器上的旧数据卷匹配；首次部署应删除，由服务器重新生成"
 fi
 
 info "域名解析"
