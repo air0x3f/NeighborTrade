@@ -27,6 +27,10 @@ services:
     #   docker inspect --format '{{index .RepoDigests 0}}' caddy:2-alpine
     image: caddy:2-alpine
     environment:
+      # 显式固定证书与配置的落盘位置，保证重建容器后仍复用同一张证书。
+      # 否则证书可能写进容器临时层，每次重建都重新签发，撞上 Let's Encrypt 频次限制。
+      XDG_DATA_HOME: /data
+      XDG_CONFIG_HOME: /config
       SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in .env before starting production}
       ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env before starting production}
     ports:

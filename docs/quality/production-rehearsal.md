@@ -1,0 +1,58 @@
+# 生产部署本机演练记录
+
+实际执行日期：2026-12-13。执行环境：Windows 11 + Docker Desktop（Engine 29.10.1，Linux 容器模式），隔离项目名 `neighbortrade_rehearsal`，前端端口 18001，`SITE_ADDRESS=localhost`（使用 Caddy 内部 CA，未申请真实证书）。
+
+这份记录只证明**配置与脚本在本机可跑通**，不证明公网部署已完成。真实域名、Let's Encrypt 签发、ICP 备案与跨网络验收仍未执行。
+
+## 方法
+
+使用与生产完全相同的两个 Compose 文件（根 `docker-compose.yml` + `deploy/production/compose.prod.yml`），并以独立项目名启动，避免影响本机 18000 的演示栈。数据库为全新空库，由 `migrate` 容器执行 V1–V10 迁移。
+
+```bash
+COMPOSE_PROJECT_NAME=neighbortrade_rehearsal SITE_ADDRESS=localhost FRONTEND_PORT=18001 \
+  bash deploy/production/deploy.sh --prebuilt --skip-preflight
+```
+
+`--prebuilt` 是因为本机网络无法拉取官方 `caddy:2-alpine`（镜像站 blob 域名握手超时）。演练时用同版本 Caddy 2.11.9 官方 Linux 二进制构建了等价镜像代替；Caddyfile 本身另用 Caddy 2.11.9 的 `caddy validate` 校验为 Valid configuration。**官方镜像的拉取未在本机验证**，服务器上可直接拉取。
+
+## 结果
+
+| 项目 | 结果 |
+|---|---|
+| 启动顺序 | db 健康 → migrate 退出码 0 → backend 健康 → frontend 健康 → edge 启动 |
+| deploy.sh | 密钥准备、Compose 校验、启动、迁移等待、冒烟测试全部通过，退出码 0 |
+| HTTP→HTTPS | `GET http://localhost/healthz` 返回 308，Location 指向 HTTPS |
+| HTTPS 健康页 | 200 |
+| 分类接口 | `{"code":"OK",...}` |
+| SPA 回退 | `/trades/123` 返回含 `id="app"` 的页面 |
+| 鉴权边界 | `/api/my/products`、`/api/my/waitlist`、`/api/assistant/status` 均 401 |
+| 项目冒烟脚本 | `smoke_stack.py` PASS（分类查询、3 条 SPA 路由、3 项鉴权） |
+| 真实客户端 IP | 前端访问日志记录 172.20.0.1（真实来源），而非 Caddy 容器 172.20.0.4 |
+| 伪造 X-Forwarded-For | 携带 `203.0.113.99` 的请求，前端日志仍为真实来源，未被透传 |
+| healthcheck.sh | 跳转、容器状态、migrate 退出、磁盘解析正确；两条 HTTPS 检查因 Windows curl 使用系统证书库、不认内部 CA 而失败，端点本身 `curl -k` 返回 200 |
+
+## 备份与恢复演练
+
+| 步骤 | 结果 |
+|---|---|
+| 写入标记表 `drill_marker` | 1 行 |
+| 无 `--yes` 执行 restore.sh | 拒绝执行 |
+| backup.sh | 生成 `neighbortrade_dev.sql.gz`（26 KB）与 `product_images.tar.gz`，附 SHA256SUMS |
+| 备份内容 | dump 中含 `drill_marker` |
+| 删除标记表后 restore.sh --yes | 校验和通过，停止前端/后端/edge，导入数据库，重启并通过冒烟测试 |
+| 恢复后查询 | 标记表恢复，1 行 |
+| 连续两次 backup.sh --keep 1 | 只剩 1 份备份 |
+
+## 本轮发现并修复的缺陷
+
+1. **edge 未加入 web 网络**：Caddy 落在默认网络，解析不到 frontend，所有路径 502，Caddy 日志为 `lookup frontend: i/o timeout`。已修正，并在 `production_preflight.py` 增加网络交集检查与两条单测。
+2. **证书落盘位置依赖基础镜像环境变量**：未设置 `XDG_DATA_HOME`/`XDG_CONFIG_HOME` 时，证书可能写进容器临时层，容器重建即重新签发，长期会撞上 Let's Encrypt 的频次限制。已在 Compose 中显式固定到挂载卷，并在重建容器后验证证书仍可用。
+3. **脚本可移植性**：`install -d -m 0700` 在非 POSIX 环境会因 chmod 失败中断，改为 `mkdir -p` 加容错 `chmod`；`lib.sh` 支持 `COMPOSE_PROJECT_NAME`，便于同机隔离演练。
+
+## 未验证
+
+- 真实域名解析与 Let's Encrypt 签发、续期（需要公网 80/443 与域名）。
+- 公网入口、跨网络与手机移动网络验收。
+- 服务器上的镜像构建耗时与内存占用；2 核 4 GB 是否足够仅按经验建议，未实测。
+- 官方 `caddy:2-alpine` 镜像本机未能拉取，其默认 ENTRYPOINT/CMD 与数据目录按官方镜像约定使用，未经本机运行验证。
+- 备份与图片归档非原子，恢复后最近上传的图片需人工核对。

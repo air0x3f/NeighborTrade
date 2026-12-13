@@ -35,8 +35,8 @@ done
 
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
 target="backups/${stamp}"
-install -d -m 0700 backups
-install -d -m 0700 "$target"
+mkdir -p backups "$target"
+chmod 700 backups "$target" 2>/dev/null || true
 
 info "导出数据库到 ${target}/neighbortrade_dev.sql.gz"
 compose exec -T db sh -c \

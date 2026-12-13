@@ -5,6 +5,10 @@ set -euo pipefail
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$PROJECT_ROOT"
 COMPOSE=(docker compose -f docker-compose.yml -f deploy/production/compose.prod.yml)
+# 同机隔离演练或多实例时设置 COMPOSE_PROJECT_NAME；生产留空即使用 docker-compose.yml 里的 name。
+if [[ -n "${COMPOSE_PROJECT_NAME:-}" ]]; then
+    COMPOSE=(docker compose -p "$COMPOSE_PROJECT_NAME" -f docker-compose.yml -f deploy/production/compose.prod.yml)
+fi
 FRONTEND_PORT="${FRONTEND_PORT:-18000}"
 
 compose() { "${COMPOSE[@]}" "$@"; }

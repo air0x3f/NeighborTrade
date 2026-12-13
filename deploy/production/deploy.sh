@@ -38,7 +38,9 @@ fi
 
 info "准备密钥（已存在则原样保留，不打印内容）"
 python3 scripts/prepare_secrets.py
-install -d -m 0700 .secrets/assistant
+# 父目录 .secrets 已由 prepare_secrets 设为 0700；这里只补 assistant 子目录。
+mkdir -p .secrets/assistant
+chmod 700 .secrets/assistant 2>/dev/null || true
 
 if [[ "$SKIP_PREFLIGHT" -eq 0 ]]; then
     info "部署预检"
