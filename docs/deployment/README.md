@@ -1,6 +1,6 @@
 # 本地部署与验证
 
-公网服务器部署（Caddy 自动 HTTPS、备份、巡检）见[服务器部署手册](服务器部署手册.md)和 `deploy/production/`；本文只覆盖本机 Compose 演示。
+公网服务器部署（Caddy 自动 HTTPS、备份、巡检）见[服务器部署手册](服务器部署手册.md)和 `deploy/production/`；已在服务器上操作时，直接照[部署当天操作卡](部署当天操作卡.md)敲命令。本文只覆盖本机 Compose 演示。
 
 在本项目根目录使用Docker Desktop Linux容器模式和Python3.10+：
 
