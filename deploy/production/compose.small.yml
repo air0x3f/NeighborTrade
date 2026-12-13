@@ -1,0 +1,22 @@
+# 2 GB 内存服务器的降配覆盖，必须叠加在 compose.prod.yml 之后：
+#
+#   bash deploy/production/deploy.sh --small            （推荐，会自动叠加本文件）
+#   # 等价手动写法：
+#   docker compose -f docker-compose.yml -f deploy/production/compose.prod.yml \
+#                  -f deploy/production/compose.small.yml up -d --no-build
+#
+# 只调整内存上限，不改端口、网络、数据卷与业务行为。
+# 默认常驻上限合计约 2.06 GB（db 1g + backend 768m + frontend 128m + edge 192m），
+# 2 GB 机器会 OOM；这里压到约 1.44 GB。迁移容器另有 512 MB 上限，
+# 只在启动瞬间与数据库重叠，不属于常驻占用。仍建议加 1–2 GB swap，
+# 并在他机构建镜像后导入，避免在本机构建时再次 OOM。
+
+services:
+  db:
+    mem_limit: 672m
+  backend:
+    mem_limit: 640m
+  frontend:
+    mem_limit: 64m
+  edge:
+    mem_limit: 96m

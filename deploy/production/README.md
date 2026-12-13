@@ -13,7 +13,8 @@
 | `backup.sh` | 数据库 + 商品图片 + SHA256SUMS，按份数轮转 |
 | `restore.sh` | 校验后恢复数据库与图片，必须加 `--yes` |
 | `healthcheck.sh` | 公网巡检：HTTPS、接口、证书、容器、磁盘 |
-| `export-images.ps1` | 在 Windows/Docker Desktop 导出离线镜像包，供服务器导入 |
+| `export-images.ps1` | 在 Windows/Docker Desktop 导出离线镜像包，供服务器导入；**必须保存为 UTF-8 BOM**，否则 PowerShell 5.1 读中文会报语法错误 |
+| `compose.small.yml` | 2 GB 内存机器的降配覆盖（`deploy.sh --small` 自动叠加） |
 | `lib.sh` | 以上脚本共用的路径、Compose 参数与工具函数 |
 
 本地（无服务器）可先跑：

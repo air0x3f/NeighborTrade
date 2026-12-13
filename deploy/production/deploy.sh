@@ -3,6 +3,7 @@
 #
 #   bash deploy/production/deploy.sh               # 构建镜像后启动
 #   bash deploy/production/deploy.sh --prebuilt    # 使用已导入的离线镜像，不构建
+#   bash deploy/production/deploy.sh --small       # 2 GB 内存机器：叠加 compose.small.yml 降配
 #   bash deploy/production/deploy.sh --skip-preflight
 #
 # 第一次启动前：cp .env.example .env，填写 SITE_ADDRESS 与 ACME_EMAIL。
@@ -13,14 +14,20 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 
 PREBUILT=0
 SKIP_PREFLIGHT=0
+SMALL=0
 for argument in "$@"; do
     case "$argument" in
         --prebuilt) PREBUILT=1 ;;
+        --small) SMALL=1 ;;
         --skip-preflight) SKIP_PREFLIGHT=1 ;;
-        -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
         *) die "未知参数：$argument" ;;
     esac
 done
+if [[ "$SMALL" -eq 1 ]]; then
+    COMPOSE+=(-f deploy/production/compose.small.yml)
+    info "已启用 2 GB 降配配置（服务内存上限合计约 1.45 GB）"
+fi
 
 require_docker
 load_env
@@ -44,7 +51,11 @@ chmod 700 .secrets/assistant 2>/dev/null || true
 
 if [[ "$SKIP_PREFLIGHT" -eq 0 ]]; then
     info "部署预检"
-    python3 scripts/production_preflight.py || die "预检未通过，未做任何变更。修正后重跑。"
+    preflight_args=()
+    if [[ "$SMALL" -eq 1 ]]; then
+        preflight_args+=(--extra-compose-file deploy/production/compose.small.yml)
+    fi
+    python3 scripts/production_preflight.py "${preflight_args[@]}" || die "预检未通过，未做任何变更。修正后重跑。"
 fi
 
 info "校验 Compose 配置"

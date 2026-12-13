@@ -46,12 +46,26 @@ $env:DOCKER_DEFAULT_PLATFORM = $Platform
 $Images = @(
     "neighbortrade-backend:local",
     "neighbortrade-frontend:local",
-    "neighbortrade-mysql:8.4.13",
-    "caddy:2-alpine"
+    "neighbortrade-mysql:8.4.13"
 )
 
-Invoke-Native "构建应用镜像（首次可能需要 5-20 分钟）" @("compose", "build")
-Invoke-Native "拉取 Caddy 入口镜像" @("pull", "caddy:2-alpine")
+Invoke-Native "构建应用镜像（首次可能需要 5-20 分钟）" @("compose", "build", "backend", "frontend")
+
+foreach ($image in $Images) {
+    & docker image inspect $image *> $null
+    if ($LASTEXITCODE -ne 0) {
+        throw "缺少镜像 $image。数据库镜像请先在有网络的环境执行一次 docker compose build db，再重试本脚本。"
+    }
+}
+
+# 入口镜像允许失败：本机若被网络限制拉不到 Docker Hub，服务器通常可以自行 pull。
+Write-Host "==> 尝试拉取 Caddy 入口镜像" -ForegroundColor Cyan
+& docker pull caddy:2-alpine *> $null
+if ($LASTEXITCODE -eq 0) {
+    $Images += "caddy:2-alpine"
+} else {
+    Write-Warning "拉取 caddy:2-alpine 失败；离线包不含入口镜像，服务器上需执行 docker pull caddy:2-alpine"
+}
 
 $OutputPath = Join-Path $ProjectRoot $OutputDirectory
 New-Item -ItemType Directory -Force -Path $OutputPath | Out-Null

@@ -24,17 +24,18 @@ PUBLIC_PORTS = {"edge": {"80", "443"}}
 MIN_FREE_BYTES = 8 * 1024 ** 3
 
 
-def compose_command(docker: str = "docker") -> list[str]:
+def compose_command(docker: str = "docker", extra_files=()) -> list[str]:
     command = [docker, "compose"]
-    for name in COMPOSE_FILES:
+    for name in (*COMPOSE_FILES, *extra_files):
         command += ["-f", name]
     return command + ["config", "--format", "json"]
 
 
-def resolved_config(root: Path = ROOT, docker: str = "docker") -> dict:
+def resolved_config(root: Path = ROOT, docker: str = "docker", extra_files=()) -> dict:
     try:
         output = subprocess.check_output(
-            compose_command(docker), cwd=root, text=True, encoding="utf-8", stderr=subprocess.PIPE
+            compose_command(docker, extra_files), cwd=root, text=True, encoding="utf-8",
+            stderr=subprocess.PIPE
         )
     except FileNotFoundError as error:
         raise SystemExit("找不到 docker 命令；预检需要 Docker CLI（无需守护进程运行）。") from error
@@ -64,6 +65,49 @@ def service_networks(service: dict) -> set[str]:
     if isinstance(networks, dict):
         return set(networks)
     return set(networks)
+
+
+SIZE = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*([kmg]?)b?\s*$", re.I)
+UNITS = {"": 1, "k": 1024, "m": 1024 ** 2, "g": 1024 ** 3}
+
+
+def parse_size(value) -> int:
+    """把 672m / 1g / 1048576 解析为字节数；无法解析返回 0。"""
+    if isinstance(value, (int, float)):
+        return int(value)
+    match = SIZE.match(str(value))
+    if not match:
+        return 0
+    return int(float(match.group(1)) * UNITS[match.group(2).lower()])
+
+
+def memory_findings(config: dict, total_bytes: int) -> list[tuple[str, str]]:
+    services = config.get("services") or {}
+    # 一次性容器（restart: 'no'，例如 migrate）只在启动瞬间存在，不参与常驻合计。
+    resident = {name: service for name, service in services.items()
+                if str((service or {}).get("restart", "")) != "no"}
+    limits = sum(parse_size((service or {}).get("mem_limit")) for service in resident.values())
+    if limits == 0 or total_bytes <= 0:
+        return []
+    limit_gb = limits / 1024 ** 3
+    total_gb = total_bytes / 1024 ** 3
+    if limits > total_bytes:
+        return [("FAIL", f"常驻服务内存上限合计 {limit_gb:.1f} GB，超过机器内存 {total_gb:.1f} GB，"
+                         "启动后必定 OOM；换 4 GB 机器，或改用 --small 与离线镜像")]
+    if limits > total_bytes * 0.8:
+        return [("WARN", f"常驻服务内存上限合计 {limit_gb:.1f} GB，接近机器内存 {total_gb:.1f} GB；"
+                         "建议加 1–2 GB swap，或改用 --small")]
+    return [("OK", f"常驻服务内存上限合计 {limit_gb:.1f} GB，机器内存 {total_gb:.1f} GB")]
+
+
+def inspect_memory(config: dict) -> list[tuple[str, str]]:
+    try:
+        meminfo = Path("/proc/meminfo").read_text(encoding="ascii")
+        total_kb = int(re.search(r"MemTotal:\s+(\d+)\s+kB", meminfo).group(1))
+    except (OSError, AttributeError, ValueError):
+        # 非 Linux（例如本机预演）没有 /proc，直接跳过；服务器上才会真正生效。
+        return []
+    return memory_findings(config, total_kb * 1024)
 
 
 def inspect_config(config: dict) -> list[tuple[str, str]]:
@@ -204,11 +248,14 @@ def report(findings: list[tuple[str, str]]) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description="NeighborTrade 公网部署预检")
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--extra-compose-file", action="append", default=[],
+                        help="追加的 Compose 覆盖文件，例如 2 GB 机器的 compose.small.yml")
     arguments = parser.parse_args()
     root = arguments.root.resolve()
-    config = resolved_config(root)
-    findings = (inspect_config(config) + inspect_env(config.get("services", {})
-                                                    .get("edge", {}).get("environment", {}))
+    config = resolved_config(root, extra_files=tuple(arguments.extra_compose_file))
+    findings = (inspect_config(config)
+                + inspect_env(config.get("services", {}).get("edge", {}).get("environment", {}))
+                + inspect_memory(config)
                 + inspect_secrets(root) + inspect_git(root) + inspect_disk(root))
     return report(findings)
 

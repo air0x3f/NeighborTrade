@@ -2,7 +2,8 @@
 import unittest
 from pathlib import Path
 
-from production_preflight import inspect_config, inspect_env, published_ports
+from production_preflight import (inspect_config, inspect_env, memory_findings,
+                                  parse_size, published_ports)
 
 
 def levels(findings):
@@ -114,6 +115,34 @@ class EnvironmentTests(unittest.TestCase):
             self.assertIn("ACME_EMAIL", messages(inspect_env(
                 {"SITE_ADDRESS": "trade.example.com", "ACME_EMAIL": value}), "FAIL"))
         self.assertIn("SITE_ADDRESS", messages(inspect_env({"ACME_EMAIL": "owner@example.com"}), "FAIL"))
+
+
+class MemoryTests(unittest.TestCase):
+    @staticmethod
+    def limits(db, backend, frontend, edge):
+        return {"services": {"db": {"mem_limit": db}, "backend": {"mem_limit": backend},
+                             "frontend": {"mem_limit": frontend}, "edge": {"mem_limit": edge}}}
+
+    def test_memory_units_are_parsed(self):
+        self.assertEqual(parse_size("768m"), 768 * 1024 ** 2)
+        self.assertEqual(parse_size("1g"), 1024 ** 3)
+        self.assertEqual(parse_size(1048576), 1048576)
+        self.assertEqual(parse_size("not-a-size"), 0)
+
+    def test_default_limits_cannot_fit_a_two_gigabyte_server(self):
+        config = self.limits("1g", "768m", "128m", "192m")
+        self.assertIn("必定 OOM", messages(memory_findings(config, 2 * 1024 ** 3), "FAIL"))
+
+    def test_small_profile_fits_a_two_gigabyte_server(self):
+        config = self.limits("672m", "640m", "64m", "96m")
+        # 迁移容器是一次性任务，只在启动瞬间与数据库重叠，不计入常驻合计。
+        config["services"]["migrate"] = {"mem_limit": "512m", "restart": "no"}
+        self.assertNotIn("FAIL", levels(memory_findings(config, 2 * 1024 ** 3)))
+
+    def test_four_gigabyte_server_is_comfortable(self):
+        config = self.limits("1g", "768m", "128m", "192m")
+        self.assertNotIn("FAIL", levels(memory_findings(config, 4 * 1024 ** 3)))
+        self.assertNotIn("WARN", levels(memory_findings(config, 4 * 1024 ** 3)))
 
 
 if __name__ == "__main__":

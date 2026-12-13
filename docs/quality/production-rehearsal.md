@@ -13,7 +13,7 @@ COMPOSE_PROJECT_NAME=neighbortrade_rehearsal SITE_ADDRESS=localhost FRONTEND_POR
   bash deploy/production/deploy.sh --prebuilt --skip-preflight
 ```
 
-`--prebuilt` 是因为本机网络无法拉取官方 `caddy:2-alpine`（镜像站 blob 域名握手超时）。演练时用同版本 Caddy 2.11.9 官方 Linux 二进制构建了等价镜像代替；Caddyfile 本身另用 Caddy 2.11.9 的 `caddy validate` 校验为 Valid configuration。**官方镜像的拉取未在本机验证**，服务器上可直接拉取。
+第一次演练时本机拉取官方 `caddy:2-alpine` 失败（镜像站 blob 域名握手超时），临时用同版本 Caddy 2.11.9 官方 Linux 二进制构建了等价镜像完成验证。随后官方镜像可以正常拉取，已用官方 `caddy:2-alpine`（v2.11.9，含 Light Code Labs 镜像标签）重跑整套流程，结果一致。Caddyfile 另用 Caddy 2.11.9 的 `caddy validate` 校验为 Valid configuration。
 
 ## 结果
 
@@ -30,6 +30,9 @@ COMPOSE_PROJECT_NAME=neighbortrade_rehearsal SITE_ADDRESS=localhost FRONTEND_POR
 | 真实客户端 IP | 前端访问日志记录 172.20.0.1（真实来源），而非 Caddy 容器 172.20.0.4 |
 | 伪造 X-Forwarded-For | 携带 `203.0.113.99` 的请求，前端日志仍为真实来源，未被透传 |
 | healthcheck.sh | 跳转、容器状态、migrate 退出、磁盘解析正确；两条 HTTPS 检查因 Windows curl 使用系统证书库、不认内部 CA 而失败，端点本身 `curl -k` 返回 200 |
+| 官方入口镜像 | 使用官方 `caddy:2-alpine` 重跑，入口命令为 `caddy run --config /etc/caddy/Caddyfile --adapter caddyfile`，HTTPS 与代理行为一致 |
+| 降配配置 `--small` | 容器实际内存上限：db 672 MB、backend 640 MB、frontend 64 MB、edge 96 MB |
+| 证书落盘 | 卷 `caddy_data` 内生成 `pki/authorities/local/root.crt`；重建 edge 容器后仍复用同一证书 |
 
 ## 备份与恢复演练
 
@@ -53,6 +56,6 @@ COMPOSE_PROJECT_NAME=neighbortrade_rehearsal SITE_ADDRESS=localhost FRONTEND_POR
 
 - 真实域名解析与 Let's Encrypt 签发、续期（需要公网 80/443 与域名）。
 - 公网入口、跨网络与手机移动网络验收。
-- 服务器上的镜像构建耗时与内存占用；2 核 4 GB 是否足够仅按经验建议，未实测。
-- 官方 `caddy:2-alpine` 镜像本机未能拉取，其默认 ENTRYPOINT/CMD 与数据目录按官方镜像约定使用，未经本机运行验证。
+- 服务器上的镜像构建耗时与内存占用；2 核 4 GB 是否足够仅按经验建议，未实测。2 GB 机器的降配上限已在本机验证，但真实 2 GB 环境下的稳定性未测。
+- 官方 `caddy:2-alpine` 已重跑验证，但本机 TLS 仍是 Caddy 内部 CA，**Let's Encrypt 公网签发与续期未验证**。
 - 备份与图片归档非原子，恢复后最近上传的图片需人工核对。
