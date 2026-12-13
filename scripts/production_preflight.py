@@ -110,6 +110,41 @@ def inspect_memory(config: dict) -> list[tuple[str, str]]:
     return memory_findings(config, total_kb * 1024)
 
 
+def analyze_env_text(text: str) -> list[tuple[str, str]]:
+    """检查 .env 文本格式。Windows 记事本保存的 BOM/CRLF 会让值带上隐形字符。"""
+    findings: list[tuple[str, str]] = []
+    if text.startswith("\ufeff"):
+        findings.append(("FAIL", ".env 以 UTF-8 BOM 开头（Windows 记事本常见），Linux 会把 BOM 当成"
+                                 "第一个变量名的一部分；用 VS Code/nano 另存为 UTF-8 无 BOM，"
+                                 "或执行 sed -i '1s/^\\xEF\\xBB\\xBF//' .env"))
+    if "\r\n" in text:
+        findings.append(("FAIL", ".env 使用 Windows 换行（CRLF），每个值末尾都会带 \\r，"
+                                 "会导致域名与邮箱校验失败；执行 sed -i 's/\\r$//' .env 修正"))
+    if findings:
+        return findings
+    for number, line in enumerate(text.splitlines(), 1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if "=" not in line:
+            findings.append(("WARN", f".env 第 {number} 行没有等号，会被忽略"))
+            continue
+        key, value = line.split("=", 1)
+        if key != key.strip() or value != value.strip():
+            findings.append(("WARN", f".env 第 {number} 行等号两侧有空格，可能被解析成错误的值"))
+    return findings or [("OK", ".env 格式正常（UTF-8 无 BOM、LF 换行）")]
+
+
+def inspect_env_file(root: Path = ROOT) -> list[tuple[str, str]]:
+    path = root / ".env"
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return [("FAIL", "缺少 .env；先执行 cp .env.example .env，再填写 SITE_ADDRESS 与 ACME_EMAIL")]
+    except (UnicodeDecodeError, OSError) as error:
+        return [("FAIL", f"读不了 .env：{error}；请用 VS Code 另存为 UTF-8")]
+    return analyze_env_text(text)
+
+
 def inspect_config(config: dict) -> list[tuple[str, str]]:
     findings: list[tuple[str, str]] = []
     services = config.get("services") or {}
@@ -254,6 +289,7 @@ def main() -> int:
     root = arguments.root.resolve()
     config = resolved_config(root, extra_files=tuple(arguments.extra_compose_file))
     findings = (inspect_config(config)
+                + inspect_env_file(root)
                 + inspect_env(config.get("services", {}).get("edge", {}).get("environment", {}))
                 + inspect_memory(config)
                 + inspect_secrets(root) + inspect_git(root) + inspect_disk(root))

@@ -2,8 +2,8 @@
 import unittest
 from pathlib import Path
 
-from production_preflight import (inspect_config, inspect_env, memory_findings,
-                                  parse_size, published_ports)
+from production_preflight import (analyze_env_text, inspect_config, inspect_env,
+                                  memory_findings, parse_size, published_ports)
 
 
 def levels(findings):
@@ -93,6 +93,28 @@ class ConfigurationTests(unittest.TestCase):
         for name in ("frontend", "edge"):
             del config["services"][name]["networks"]
         self.assertNotIn("不在同一网络", messages(inspect_config(config), "FAIL"))
+
+
+class EnvFileTests(unittest.TestCase):
+    def test_clean_file_is_accepted(self):
+        findings = analyze_env_text("SITE_ADDRESS=trade.example.com\nACME_EMAIL=owner@example.com\n")
+        self.assertEqual(levels(findings), {"OK"})
+
+    def test_bom_is_rejected_with_fix_hint(self):
+        findings = analyze_env_text("\ufeffSITE_ADDRESS=trade.example.com\n")
+        self.assertIn("BOM", messages(findings))
+
+    def test_crlf_is_rejected_with_fix_hint(self):
+        findings = analyze_env_text("SITE_ADDRESS=trade.example.com\r\nACME_EMAIL=owner@example.com\r\n")
+        self.assertIn("CRLF", messages(findings))
+
+    def test_spaces_around_equals_only_warn(self):
+        findings = analyze_env_text("SITE_ADDRESS = trade.example.com\n")
+        self.assertIn("等号两侧有空格", messages(findings, "WARN"))
+        self.assertNotIn("FAIL", levels(findings))
+
+    def test_lines_without_equals_warn(self):
+        self.assertIn("没有等号", messages(analyze_env_text("SITE_ADDRESS=trade.example.com\noops\n"), "WARN"))
 
 
 class EnvironmentTests(unittest.TestCase):

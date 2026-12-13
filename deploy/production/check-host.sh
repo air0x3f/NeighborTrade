@@ -72,7 +72,7 @@ else
 fi
 
 info "出网能力（决定能否拉镜像与签名证书）"
-for target in "registry-1.docker.io 443" "repo.maven.apache.org 443" "acme-v02.api.letsencrypt.org 443"; do
+for target in "registry-1.docker.io 443" "download.docker.com 443" "repo.maven.apache.org 443" "acme-v02.api.letsencrypt.org 443"; do
     set -- $target
     if timeout 5 bash -c "</dev/tcp/$1/$2" 2>/dev/null; then
         pass "$1:$2 可达"
