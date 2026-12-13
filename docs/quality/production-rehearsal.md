@@ -65,6 +65,16 @@ COMPOSE_PROJECT_NAME=neighbortrade_rehearsal SITE_ADDRESS=localhost FRONTEND_POR
 
 注意：Windows 自带 `bsdtar` 解带中文文件名的归档时会报 `Invalid empty pathname`，这是本机工具的编码问题；服务器上的 GNU tar 解包正常，因此上传格式用 `tar.gz` 而不是 zip。
 
+## 异常路径验证
+
+正常流程通过不代表异常场景安全。以下三条都在隔离副本或独立项目名中实测，未触碰真实 `.secrets` 与本机演示栈。
+
+| 场景 | 预期 | 实测结果 |
+|---|---|---|
+| 已存在 MySQL 数据卷、但本机缺少原 `.secrets` 密钥 | 拒绝启动、不创建容器、不生成新密钥 | 通过：退出码 1，提示恢复密钥或换 `COMPOSE_PROJECT_NAME`，并明确禁止 `down -v`；`docker ps -a` 无新容器，副本内未生成 `.secrets` |
+| `edge` 容器停止后执行 `healthcheck.sh` | 退出码 1，且能指出是 edge | 通过：HTTP/HTTPS/接口三项 FAIL，容器行报 `edge 未运行（exited）` |
+| `backend` 停止后执行 `backup.sh` | 明确拒绝，不产生半份备份 | 通过：退出码 1，提示先执行 `deploy.sh` |
+
 ## 未验证
 
 - 真实域名解析与 Let's Encrypt 签发、续期（需要公网 80/443 与域名）。
