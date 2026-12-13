@@ -1,9 +1,24 @@
 """Resolve the frontend in this checkout, including FRONTEND_PORT overrides."""
 import json
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 import subprocess
 
 from run_stack import verify_checkout
+
+
+def open_with_retry(request, timeout=30, attempts=5):
+    """前端 Nginx 对 /api/auth/* 限流 2r/s（突发 5）；演示脚本连跑时按 429 退避重试。"""
+    for attempt in range(attempts):
+        try:
+            return urllib.request.urlopen(request, timeout=timeout)
+        except urllib.error.HTTPError as error:
+            if error.code != 429 or attempt == attempts - 1:
+                raise
+            error.close()
+            time.sleep(1.0 * (attempt + 1))
 
 
 def frontend_url(config: dict, requested: str | None = None) -> str:

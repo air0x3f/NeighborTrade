@@ -1,6 +1,6 @@
 """Create explicitly labeled local demo accounts through real APIs; roles only in this Compose DB."""
 from pathlib import Path
-from demo_endpoint import demo_url
+from demo_endpoint import demo_url, open_with_retry
 from demo_state import write_state
 import argparse,json,os,secrets,shutil,subprocess,urllib.request,urllib.parse
 
@@ -26,7 +26,7 @@ def main():
         write_state(file, data)
     def api(path,body,token=None):
         req=urllib.request.Request(base+path,data=json.dumps(body).encode(),headers={'Content-Type':'application/json',**({'Authorization':'Bearer '+token} if token else {})})
-        with urllib.request.urlopen(req,timeout=20) as res:return json.load(res)['data']
+        with open_with_retry(req, timeout=20) as res:return json.load(res)['data']
     for role,name,label in [('buyer','demo_nt_buyer','买家'),('seller','demo_nt_seller','卖家'),('auditor','demo_nt_auditor','审核员'),('admin','demo_nt_admin','管理员'),('admin2','demo_nt_admin2','独立复核管理员')]:
         if role not in data:
             password='Demo_'+secrets.token_hex(16)+'!'
