@@ -20,13 +20,30 @@ case "${ID:-}" in
 esac
 
 DEPLOY_USER="${1:-${SUDO_USER:-}}"
-[[ -n "$DEPLOY_USER" && "$DEPLOY_USER" != "root" ]] || die "请传入一个非 root 的部署用户名，例如：sudo bash install-host.sh ubuntu"
-id "$DEPLOY_USER" >/dev/null 2>&1 || die "用户 $DEPLOY_USER 不存在"
+[[ -n "$DEPLOY_USER" && "$DEPLOY_USER" != "root" ]] ||
+    die "请传入一个非 root 的部署用户名（不存在会自动创建），例如：
+    sudo bash install-host.sh ubuntu
+  阿里云轻量 Ubuntu 镜像默认只有 root，用这条命令会创建 ubuntu 用户并沿用 root 的 SSH 公钥。"
 [[ -n "${VERSION_CODENAME:-}" ]] || die "无法从 /etc/os-release 读取 VERSION_CODENAME"
 APP_DIR="/opt/neighbortrade"
 
 info "服务器就绪检查"
 bash "$(dirname "${BASH_SOURCE[0]}")/check-host.sh" || die "服务器不满足部署条件，已停止安装（安装前不会改动系统）"
+
+# 阿里云轻量 Ubuntu 镜像只有 root；这里按需创建普通部署用户，避免以 root 运行容器。
+if ! id "$DEPLOY_USER" >/dev/null 2>&1; then
+    [[ "$DEPLOY_USER" =~ ^[a-z_][a-z0-9_-]*$ ]] || die "用户名 $DEPLOY_USER 不合法（只允许小写字母、数字、下划线、连字符）"
+    info "创建部署用户 $DEPLOY_USER"
+    useradd --create-home --shell /bin/bash "$DEPLOY_USER"
+    if [[ -f /root/.ssh/authorized_keys ]]; then
+        install -d -m 0700 -o "$DEPLOY_USER" -g "$DEPLOY_USER" "/home/$DEPLOY_USER/.ssh"
+        install -m 0600 -o "$DEPLOY_USER" -g "$DEPLOY_USER" \
+            /root/.ssh/authorized_keys "/home/$DEPLOY_USER/.ssh/authorized_keys"
+        info "已把 root 的 SSH 公钥复制给 $DEPLOY_USER，可直接 ssh ${DEPLOY_USER}@本机IP 登录"
+    else
+        info "root 没有 authorized_keys；请用密码登录后自行配置 ${DEPLOY_USER} 的 SSH 密钥"
+    fi
+fi
 
 info "安装基础组件"
 export DEBIAN_FRONTEND=noninteractive
@@ -66,6 +83,8 @@ ufw status | sed -n '1,12p'
 
 info "准备 $APP_DIR"
 install -d -m 0755 -o "$DEPLOY_USER" -g "$DEPLOY_USER" "$APP_DIR"
+# 上传解包通常以 root 进行，这里把已有文件一并交给部署用户，避免后来 deploy.sh 读写失败。
+chown -R "$DEPLOY_USER":"$DEPLOY_USER" "$APP_DIR"
 
 cat <<EOF
 

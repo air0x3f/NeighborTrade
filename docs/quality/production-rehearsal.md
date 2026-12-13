@@ -88,6 +88,17 @@ COMPOSE_PROJECT_NAME=neighbortrade_rehearsal SITE_ADDRESS=localhost FRONTEND_POR
 
 注意：`seed_demo_products.py` 会把日历校验结果写入 `docs/quality/calendar-runtime-verification.json`，在服务器上执行会改动该文件，不要把它当作源码变更提交。
 
+## 服务器初始化脚本的本机验证
+
+`install-host.sh` 需要 root、systemd 与真实 apt，本机无法完整执行。用 Ubuntu 22.04 容器加桩命令（`apt-get`、`systemctl`、`usermod`、`ufw`、`docker` 均为空实现）验证了脚本自身的控制流：
+
+| 检查项 | 结果 |
+|---|---|
+| root 登录、`ubuntu` 用户不存在 | 自动创建用户，并把 `/root/.ssh/authorized_keys` 复制为 `ubuntu:ubuntu 600` |
+| 以 root 解包到 `/opt/neighbortrade` 的文件 | `chown -R` 转交部署用户，原有 root 文件归属变为 ubuntu |
+| 重复执行 | 退出码 0，不重复建用户、不重复装 Docker |
+| 真实 apt 安装 Docker、systemd 启用、UFW 生效 | **未验证**，必须在真实服务器上确认 |
+
 ## 未验证
 
 - 真实域名解析与 Let's Encrypt 签发、续期（需要公网 80/443 与域名）。
