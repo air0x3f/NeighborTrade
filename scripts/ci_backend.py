@@ -24,12 +24,16 @@ def main():
         return result
     try:
         run(['docker','info'],stdout=subprocess.DEVNULL)
-        run(['docker','run','--detach','--rm','--name',container,'--publish','127.0.0.1:3308:3306','--env-file',str(envfile),IMAGE,'--default-time-zone=+00:00'],stdout=subprocess.DEVNULL);created=True
+        # Only the disposable CI container runs without binary logs. This lets the
+        # schema-scoped migrator create rollback-test triggers without global SUPER.
+        run(['docker','run','--detach','--rm','--name',container,'--publish','127.0.0.1:3308:3306','--env-file',str(envfile),IMAGE,'--skip-log-bin','--default-time-zone=+00:00'],stdout=subprocess.DEVNULL);created=True
         deadline=time.monotonic()+150
         while time.monotonic()<deadline:
             if sql('SELECT 1;',check=False).returncode==0:break
             time.sleep(2)
         else:raise RuntimeError('Ephemeral MySQL did not become ready')
+        if sql("SELECT @@GLOBAL.log_bin").stdout.strip() != "0":
+            raise RuntimeError("Ephemeral test server must allow schema-scoped fault injection")
         sql("CREATE USER 'neighbortrade_app'@'%' IDENTIFIED BY '"+app+"'; CREATE USER 'neighbortrade_migrator'@'%' IDENTIFIED BY '"+migrator+"'; GRANT ALL PRIVILEGES ON neighbortrade_backend_test.* TO 'neighbortrade_migrator'@'%';")
         run(['./mvnw','-B','-f','backend/pom.xml','-DskipTests','package'])
         env=os.environ.copy();env.update(DB_URL=url,DB_USERNAME='neighbortrade_migrator',DB_PASSWORD=migrator,FLYWAY_DB_URL=url,FLYWAY_DB_USERNAME='neighbortrade_migrator',FLYWAY_DB_PASSWORD=migrator,JWT_SECRET=jwt)
