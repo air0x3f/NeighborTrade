@@ -25,6 +25,9 @@ id "$DEPLOY_USER" >/dev/null 2>&1 || die "用户 $DEPLOY_USER 不存在"
 [[ -n "${VERSION_CODENAME:-}" ]] || die "无法从 /etc/os-release 读取 VERSION_CODENAME"
 APP_DIR="/opt/neighbortrade"
 
+info "服务器就绪检查"
+bash "$(dirname "${BASH_SOURCE[0]}")/check-host.sh" || die "服务器不满足部署条件，已停止安装（安装前不会改动系统）"
+
 info "安装基础组件"
 export DEBIAN_FRONTEND=noninteractive
 export NEEDRESTART_MODE=a

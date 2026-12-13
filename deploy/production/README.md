@@ -7,6 +7,7 @@
 | `compose.prod.yml` | 叠加在根 `docker-compose.yml` 之上：增加 Caddy 入口、日志轮转、真实客户端 IP |
 | `Caddyfile` | 域名与自动 HTTPS；`SITE_ADDRESS`/`ACME_EMAIL` 来自根目录 `.env` |
 | `nginx-realip.conf` | 挂进前端容器，让 `limit_req` 按真实来源 IP 计数 |
+| `check-host.sh` | 服务器只读体检：系统、架构、内存、磁盘、端口、出网、时钟、域名解析；`install-host.sh` 会先调用它 |
 | `install-host.sh` | Ubuntu 一次性初始化：Docker Engine、Compose、python3、UFW |
 | `deploy.sh` | 预检 → 生成密钥 → 构建启动 → 冒烟测试 |
 | `stop.sh` | 停止容器，保留卷与密钥（替代 `down -v`） |
