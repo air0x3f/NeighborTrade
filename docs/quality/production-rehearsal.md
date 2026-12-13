@@ -75,6 +75,19 @@ COMPOSE_PROJECT_NAME=neighbortrade_rehearsal SITE_ADDRESS=localhost FRONTEND_POR
 | `edge` 容器停止后执行 `healthcheck.sh` | 退出码 1，且能指出是 edge | 通过：HTTP/HTTPS/接口三项 FAIL，容器行报 `edge 未运行（exited）` |
 | `backend` 停止后执行 `backup.sh` | 明确拒绝，不产生半份备份 | 通过：退出码 1，提示先执行 `deploy.sh` |
 
+## 演示数据流程演练
+
+手册第 9 节要求部署后创建五个演示身份和样例商品。这条路径在源码副本里用独立项目名 `neighbortrade_demo`、端口 18003 实跑了一遍（先 `prepare_secrets.py`，再起基础栈，不含 edge）：
+
+| 步骤 | 结果 |
+|---|---|
+| `create_demo_accounts.py` | 通过：买家、卖家、审核员、两名独立管理员共 5 个身份，密码写入副本的 `.secrets/demo-accounts.json` |
+| `seed_demo_products.py` | 通过：5 件明确标注的示意商品，4 件上架、1 件待审核；官方日历来源校验也成功 |
+
+**发现的问题**：连续执行两个脚本时，`/api/auth/login` 触发前端 Nginx 限流（2 次/秒、突发 5）返回 429，样例商品创建中断。这不是配置错误，而是限流在正常工作——但答辩当天连着跑两个脚本必然遇到。已在 `demo_endpoint.open_with_retry` 统一加入 429 退避重试，两个脚本共用，复测通过。
+
+注意：`seed_demo_products.py` 会把日历校验结果写入 `docs/quality/calendar-runtime-verification.json`，在服务器上执行会改动该文件，不要把它当作源码变更提交。
+
 ## 未验证
 
 - 真实域名解析与 Let's Encrypt 签发、续期（需要公网 80/443 与域名）。
