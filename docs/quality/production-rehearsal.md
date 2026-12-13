@@ -99,6 +99,19 @@ COMPOSE_PROJECT_NAME=neighbortrade_rehearsal SITE_ADDRESS=localhost FRONTEND_POR
 | 重复执行 | 退出码 0，不重复建用户、不重复装 Docker |
 | 真实 apt 安装 Docker、systemd 启用、UFW 生效 | **未验证**，必须在真实服务器上确认 |
 
+## 更新路径验证
+
+以后的版本更新是 `git pull` 后重跑 `deploy.sh`，也就是在已有部署上再执行一次。这条路径单独测过：
+
+| 检查项 | 结果 |
+|---|---|
+| 同一套栈连续执行两次 `deploy.sh --prebuilt` | 两次退出码均为 0 |
+| 第二次冒烟测试 | 通过（分类查询、SPA 回退、三项鉴权） |
+| 容器是否被重建 | 未重建，容器 ID 与第一次一致 |
+| 数据卷 | `mysql_data`、`product_images`、`caddy_data`、`caddy_config` 四个全部保留 |
+
+演练用的是 `--prebuilt`（不构建）；带 `--build` 时语义相同，只是多一步镜像构建，服务器首次构建耗时另计。
+
 ## 未验证
 
 - 真实域名解析与 Let's Encrypt 签发、续期（需要公网 80/443 与域名）。
