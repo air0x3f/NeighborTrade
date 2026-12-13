@@ -2,7 +2,7 @@
 
 交付文件统一放在本项目根目录的 `交付资料` 文件夹；先看其中 `00-文件导航.md`。详见[文件目录说明](docs/delivery/文件目录说明.md)。后续工作全部在本项目目录下进行。
 
-S26051405 孙鹏 · 个人项目。当前开发版为 V10。
+S26051405 孙鹏 · 个人项目。当前开发版为 V10。新增省市和成色筛选、候补倒计时、交接日历、组合金额核对及本页批量已读。
 
 本项目于 2026-12-13 首次纳入 Git。克隆后从本页的启动命令开始，交付资料另行提供。[版本管理与核验方法](docs/delivery/Git版本核验.md)
 
@@ -19,7 +19,7 @@ python scripts/run_stack.py status
 
 需要Docker Desktop Linux引擎、Python3.10+和首次下载网络。入口 http://127.0.0.1:18000 。五个演示身份的随机密码只在部署者本机 `.secrets/demo-accounts.json`，不打包。停止使用 `python scripts/run_stack.py stop` 保留卷。不要执行清库或删除卷来修复启动失败。
 
-V10 后端完整回归共 471 项，467 通过、4 跳过，行覆盖率 85.61%，分支覆盖率 65.10%。运行时 OpenAPI 导出 133 项操作、123 条路径，包含站内 AI 助手接口。前端 53 项测试与严格构建通过。[V10 验证证据](docs/quality/trade-coordination-verification.md) · [课程归档逐条核对](docs/quality/课程评分逐条核对.md)
+12 月 13 日后端完整回归共 473 项，469 通过、4 跳过，行覆盖率 85.61%，分支覆盖率 65.04%。运行时 OpenAPI 导出 133 项操作、123 条路径，包含站内 AI 助手接口。前端 78 项测试与严格构建通过。[最新验证记录](docs/quality/2026-12-13-verification.md) · [V10 验证证据](docs/quality/trade-coordination-verification.md) · [课程归档逐条核对](docs/quality/课程评分逐条核对.md)
 
 V1–V9 保持留存基准哈希。经批准的 V10 已用于隔离 3308 测试库和本项目 Docker 库。两个字段和四张新表详见迁移脚本。两类复审继续使用现有 `REEXAMINATION` 有界引用。
 
