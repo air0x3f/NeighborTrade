@@ -6,14 +6,14 @@ import { api, query } from "../core/api";
 import { bundleSummary } from "../core/bundle";
 import { auth, hasRole } from "../core/auth";
 import { money, tradePrice, conditions, errorText, intentLabel } from "../core/display";
-import type { Product, Page, RatingSummary, ReservationDetail } from "../core/models";
+import type { Product, Page, ReservationDetail } from "../core/models";
+import { sellerTrust } from "../core/sellerTrust";
 import SecureImage from "../components/SecureImage.vue";
 import StateTag from "../components/StateTag.vue";
 const route = useRoute(),
   router = useRouter(),
   p = ref<Product | null>(null),
   otherProducts = ref<Product[]>([]),
-  rating = ref<RatingSummary | null>(null),
   error = ref(""),
   busy = ref(false),
   photo = ref(0),
@@ -96,10 +96,6 @@ async function load() {
   try {
     p.value = await api<Product>("/api/products/" + route.params.id);
     if (p.value.seller) void loadOtherProducts(p.value.seller.id, p.value.id);
-    if (p.value.seller)
-      rating.value = await api<RatingSummary>(
-        "/api/users/" + p.value.seller.id + "/review-summary",
-      );
   } catch (e) {
     error.value = errorText(e);
   }
@@ -194,13 +190,7 @@ onMounted(load);
         <span class="avatar">{{ p.seller?.displayName.slice(0, 1) }}</span>
         <div>
           <strong>{{ p.seller?.displayName }}</strong>
-          <p>
-            {{
-              rating?.totalCount
-                ? `${rating.averageRating} 分 · ${rating.totalCount} 条评价`
-                : "暂无交易评价"
-            }}
-          </p>
+          <p class="seller-trust">{{ sellerTrust(p, "detail") }}</p>
         </div>
       </div>
       <p v-if="p.intentType" class="small-note">
@@ -336,6 +326,7 @@ onMounted(load);
 </template>
 
 <style scoped>
+.seller-card .seller-trust { color: #365f49; }
 .other-products {
   display: flex;
   gap: 16px;

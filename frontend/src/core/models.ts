@@ -42,6 +42,9 @@ export interface Product {
   categoryName?: string;
   category?: { id: Id; name: string };
   seller?: { id: Id; displayName: string };
+  sellerCompletedCount?: number;
+  sellerAverageRating?: number | null;
+  sellerPositiveRate?: number | null;
   auditStatus?: string;
   listingStatus?: string;
   availability: string;

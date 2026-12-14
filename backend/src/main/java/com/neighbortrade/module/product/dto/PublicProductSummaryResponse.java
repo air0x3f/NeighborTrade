@@ -24,10 +24,25 @@ public record PublicProductSummaryResponse(
         Integer coverWidthPx,
         Integer coverHeightPx,
         LocalDateTime publishedAt,
-        Availability availability
-,
-        String intentType, String exchangeTerms
+        Availability availability,
+        String intentType, String exchangeTerms,
+        long sellerCompletedCount,
+        BigDecimal sellerAverageRating,
+        Integer sellerPositiveRate
 ) {
+    public PublicProductSummaryResponse(
+                Long id, String title, String descriptionSummary, BigDecimal price, ConditionCode conditionCode,
+                String defectsSummary, String provinceCode, String cityCode, String districtCode,
+                String locationText, Long categoryId, String categoryName, Long coverImageId,
+                String coverImageUrl, Integer coverWidthPx, Integer coverHeightPx,
+                LocalDateTime publishedAt, Availability availability, String intentType,
+                String exchangeTerms) {
+        this(
+                id, title, descriptionSummary, price, conditionCode, defectsSummary, provinceCode, cityCode, districtCode,
+                locationText, categoryId, categoryName, coverImageId, coverImageUrl, coverWidthPx,
+                coverHeightPx, publishedAt, availability, intentType, exchangeTerms, 0L, null, null);
+    }
+
     public PublicProductSummaryResponse(Long id, String title, String descriptionSummary, BigDecimal price, ConditionCode conditionCode, String defectsSummary, String provinceCode, String cityCode, String districtCode, String locationText, Long categoryId, String categoryName, Long coverImageId, String coverImageUrl, Integer coverWidthPx, Integer coverHeightPx, LocalDateTime publishedAt, Availability availability) { this(id, title, descriptionSummary, price, conditionCode, defectsSummary, provinceCode, cityCode, districtCode, locationText, categoryId, categoryName, coverImageId, coverImageUrl, coverWidthPx, coverHeightPx, publishedAt, availability, "SALE", null); }
 
 }

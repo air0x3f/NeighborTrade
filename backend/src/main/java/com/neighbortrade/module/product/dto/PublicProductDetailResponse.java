@@ -24,10 +24,25 @@ public record PublicProductDetailResponse(
         PublicSellerSummary seller,
         List<PublicProductImageResponse> images,
         LocalDateTime publishedAt,
-        Availability availability
-,
-        String intentType, String exchangeTerms
+        Availability availability,
+        String intentType, String exchangeTerms,
+        long sellerCompletedCount,
+        BigDecimal sellerAverageRating,
+        Integer sellerPositiveRate
 ) {
+    public PublicProductDetailResponse(
+                Long id, String title, String description, BigDecimal price, ConditionCode conditionCode, String defects,
+                String usageDescription, String repairHistory, String provinceCode, String cityCode,
+                String districtCode, String locationText, CategorySummary category,
+                PublicSellerSummary seller, List<PublicProductImageResponse> images,
+                LocalDateTime publishedAt, Availability availability, String intentType,
+                String exchangeTerms) {
+        this(
+                id, title, description, price, conditionCode, defects, usageDescription, repairHistory, provinceCode,
+                cityCode, districtCode, locationText, category, seller, images, publishedAt, availability,
+                intentType, exchangeTerms, 0L, null, null);
+    }
+
     public PublicProductDetailResponse(Long id, String title, String description, BigDecimal price, ConditionCode conditionCode, String defects, String usageDescription, String repairHistory, String provinceCode, String cityCode, String districtCode, String locationText, CategorySummary category, PublicSellerSummary seller, List<PublicProductImageResponse> images, LocalDateTime publishedAt, Availability availability) { this(id, title, description, price, conditionCode, defects, usageDescription, repairHistory, provinceCode, cityCode, districtCode, locationText, category, seller, images, publishedAt, availability, "SALE", null); }
 
 }

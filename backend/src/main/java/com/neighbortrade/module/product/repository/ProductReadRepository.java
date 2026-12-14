@@ -43,6 +43,20 @@ public class ProductReadRepository {
             )
             """;
 
+    // One row per completed sale, including unrated sales. Only the buyer's valid
+    // review contributes to ratings (unique reservation_id + reviewer_id).
+    private static final String SELLER_STATS = """
+            COUNT(*) AS seller_completed_count,
+            ROUND(AVG(r.rating), 1) AS seller_average_rating,
+            ROUND(100 * SUM(r.rating >= 4) / NULLIF(COUNT(r.id), 0)) AS seller_positive_rate
+            FROM reservations rv
+            JOIN products sold ON sold.id = rv.product_id AND sold.listing_status = 'SOLD'
+                              AND sold.seller_id = rv.seller_id
+            LEFT JOIN reviews r ON r.reservation_id = rv.id AND r.reviewer_id = rv.buyer_id
+                               AND r.reviewee_id = rv.seller_id AND r.created_at >= rv.closed_at
+            WHERE rv.status = 'COMPLETED'
+            """;
+
     private final NamedParameterJdbcTemplate jdbcTemplate;
 
     public ProductReadRepository(NamedParameterJdbcTemplate jdbcTemplate) {
@@ -83,7 +97,7 @@ public class ProductReadRepository {
         }
 
         String select = """
-                SELECT p.id,
+                SELECT p.id, p.seller_id,
                        p.title,
                        LEFT(p.description, 240) AS description_summary,
                        p.price, p.intent_type,p.exchange_terms,
@@ -102,17 +116,40 @@ public class ProductReadRepository {
                        CASE WHEN %s THEN 'RESERVED' ELSE 'FREE' END AS availability
                 """.formatted(ACTIVE_RESERVATION_EXISTS);
 
-        String dataSql = select
+        String pageSql = select
                 + baseFrom
                 + " LEFT JOIN product_images pi ON pi.product_id = p.id AND pi.is_cover = 1"
                 + where
                 + " ORDER BY " + orderBy(query.sort())
                 + " LIMIT :limit OFFSET :offset";
 
+        // Paginate before aggregating. Repeated sellers on a page share the same stats.
+        String dataSql = """
+                WITH product_page AS (%s),
+                stats AS (
+                    SELECT rv.seller_id, %s
+                    AND rv.seller_id IN (SELECT seller_id FROM product_page)
+                    GROUP BY rv.seller_id
+                )
+                SELECT p.*, COALESCE(stats.seller_completed_count, 0) AS seller_completed_count,
+                       stats.seller_average_rating, stats.seller_positive_rate
+                FROM product_page p LEFT JOIN stats ON stats.seller_id = p.seller_id
+                ORDER BY %s
+                """.formatted(pageSql, SELLER_STATS, orderBy(query.sort()));
+
         List<PublicProductSummaryResponse> content = jdbcTemplate.query(
                 dataSql, params, new PublicProductSummaryRowMapper());
 
         return PageResponse.of(content, query.page(), query.size(), totalElements);
+    }
+
+    public record SellerStats(long completedCount, BigDecimal averageRating, Integer positiveRate) {}
+
+    public SellerStats findSellerStats(Long sellerId) {
+        return jdbcTemplate.queryForObject("SELECT " + SELLER_STATS + " AND rv.seller_id = :sellerId",
+                new MapSqlParameterSource("sellerId", sellerId),
+                (rs, n) -> new SellerStats(rs.getLong("seller_completed_count"),
+                        rs.getBigDecimal("seller_average_rating"), nullableInteger(rs, "seller_positive_rate")));
     }
 
     public Optional<ProductDetailRow> findDetail(Long productId) {
@@ -282,7 +319,10 @@ public class ProductReadRepository {
                     nullableInteger(rs, "cover_width_px"),
                     nullableInteger(rs, "cover_height_px"),
                     dateTime(rs, "published_at"),
-                    Availability.valueOf(rs.getString("availability")), rs.getString("intent_type"),rs.getString("exchange_terms"));
+                    Availability.valueOf(rs.getString("availability")),
+                    rs.getString("intent_type"), rs.getString("exchange_terms"),
+                    rs.getLong("seller_completed_count"), rs.getBigDecimal("seller_average_rating"),
+                    nullableInteger(rs, "seller_positive_rate"));
         }
     }
 

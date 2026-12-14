@@ -156,6 +156,7 @@ public class PublicProductService {
                 .toList();
 
         Availability availability = statePolicy.availability(row.hasActiveReservation());
+        var stats = productReadRepository.findSellerStats(row.sellerId());
         return new PublicProductDetailResponse(
                 row.id(),
                 row.title(),
@@ -173,7 +174,8 @@ public class PublicProductService {
                 new PublicSellerSummary(row.sellerId(), row.sellerDisplayName()),
                 images,
                 row.publishedAt(),
-                availability, row.intentType(),row.exchangeTerms());
+                availability, row.intentType(), row.exchangeTerms(),
+                stats.completedCount(), stats.averageRating(), stats.positiveRate());
     }
 
     private static String normalizeKeyword(String keyword) {

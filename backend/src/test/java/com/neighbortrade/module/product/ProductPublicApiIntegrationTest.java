@@ -315,6 +315,87 @@ class ProductPublicApiIntegrationTest {
         }
     }
 
+    @Test
+    void sellerRatingsMatchOnBothEndpointsAndExcludePurchasesAndUnratedSalesFromAverage() throws Exception {
+        long seller = fixture.createUser(UserStatus.ACTIVE);
+        long buyer = fixture.createUser(UserStatus.ACTIVE);
+        long category = fixture.createCategory(null, unique("RATING"), 1, true);
+        long item = listed(seller, category);
+        for (int stars : List.of(5, 5, 5, 5, 3)) sale(seller, buyer, category, stars);
+        sale(buyer, seller, category, 1);
+        for (JsonNode product : bothViews(item, seller)) {
+            assertThat(product.required("sellerCompletedCount").asInt()).isEqualTo(5);
+            assertThat(product.required("sellerAverageRating").asDouble()).isEqualTo(4.6);
+            assertThat(product.required("sellerPositiveRate").asInt()).isEqualTo(80);
+        }
+        sale(seller, buyer, category, null);
+        sale(seller, buyer, category, 4);
+        for (JsonNode product : bothViews(item, seller)) {
+            assertThat(product.required("sellerCompletedCount").asInt()).isEqualTo(7);
+            assertThat(product.required("sellerAverageRating").asDouble()).isEqualTo(4.5);
+            assertThat(product.required("sellerPositiveRate").asInt()).isEqualTo(83);
+        }
+    }
+
+    @Test
+    void missingReviewsStayUnratedAndHalfPercentRoundsUp() throws Exception {
+        long seller = fixture.createUser(UserStatus.ACTIVE);
+        long buyer = fixture.createUser(UserStatus.ACTIVE);
+        long category = fixture.createCategory(null, unique("UNRATED"), 1, true);
+        long item = listed(seller, category);
+        for (int count = 0; count < 2; count++) {
+            for (JsonNode product : bothViews(item, seller)) {
+                assertThat(product.required("sellerCompletedCount").asInt()).isEqualTo(count);
+                assertThat(product.path("sellerAverageRating").isNumber()).isFalse();
+                assertThat(product.path("sellerPositiveRate").isNumber()).isFalse();
+            }
+            if (count == 0) sale(seller, buyer, category, null);
+        }
+        for (int stars : List.of(4, 3, 3, 3, 3, 3, 3, 3)) sale(seller, buyer, category, stars);
+        for (JsonNode product : bothViews(item, seller)) {
+            assertThat(product.required("sellerPositiveRate").asInt()).isEqualTo(13);
+        }
+    }
+
+    @Test
+    void twentyDistinctSellersUseTheSameNumberOfSelectsAsOne() throws Exception {
+        long category = fixture.createCategory(null, unique("QUERY_COUNT"), 1, true);
+        for (int i = 0; i < 20; i++) listed(fixture.createUser(UserStatus.ACTIVE), category);
+        String filter = "?categoryId=" + category + "&size=";
+        long before = selects();
+        assertThat(contentIds(list(filter + "1"))).hasSize(1);
+        long afterOne = selects();
+        assertThat(contentIds(list(filter + "20"))).hasSize(20);
+        long afterTwenty = selects();
+        assertThat(afterOne - before).isPositive();
+        assertThat(afterTwenty - afterOne).isEqualTo(afterOne - before);
+        System.out.printf("Public products: 1 item = %d SELECTs, 20 items = %d SELECTs%n",
+                afterOne - before, afterTwenty - afterOne);
+    }
+
+    // MockMvc and JdbcTemplate share the real transaction-bound MySQL connection.
+    private long selects() {
+        return jdbcTemplate.queryForObject("SHOW SESSION STATUS LIKE 'Com_select'", (rs, n) -> rs.getLong(2));
+    }
+
+    private List<JsonNode> bothViews(long item, long seller) throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/products/{id}", item))
+                .andExpect(status().isOk()).andReturn();
+        return List.of(objectMapper.readTree(result.getResponse().getContentAsByteArray()).required("data"),
+                list("?sellerId=" + seller).at("/data/content/0"));
+    }
+
+    private void sale(long seller, long buyer, long category, Integer stars) {
+        long product = fixture.createProduct(seller, category, unique("sold"), AuditStatus.APPROVED, ListingStatus.SOLD);
+        long reservation = fixture.createReservation(product, buyer, seller, ReservationStatus.COMPLETED);
+        if (stars != null) {
+            jdbcTemplate.update("""
+                    INSERT INTO reviews(id,reservation_id,reviewer_id,reviewee_id,rating,created_at)
+                    VALUES (?,?,?,?,?,UTC_TIMESTAMP(3))
+                    """, idGenerator.nextId(), reservation, buyer, seller, stars);
+        }
+    }
+
     private long listed(long seller, long category) {
         return fixture.createProduct(seller, category, unique("item"), AuditStatus.APPROVED, ListingStatus.LISTED);
     }

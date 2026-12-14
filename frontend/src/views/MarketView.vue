@@ -3,6 +3,7 @@ import { onMounted, ref, reactive } from "vue";
 import { api, query } from "../core/api";
 import { errorText, tradePrice, conditions } from "../core/display";
 import type { Product, Page, Category } from "../core/models";
+import { sellerTrust } from "../core/sellerTrust";
 import SecureImage from "../components/SecureImage.vue";
 import StateTag from "../components/StateTag.vue";
 import { marketRegion, marketRegions } from "../core/regions";
@@ -179,6 +180,7 @@ onMounted(async () => {
               p.locationText
             }}</span>
           </div>
+          <small class="seller-trust">{{ sellerTrust(p, "card") }}</small>
           <div class="product-card-bottom">
             <strong>{{ tradePrice(p.price, p.intentType) }}</strong
             ><span>查看详情</span>
@@ -204,6 +206,12 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.seller-trust {
+  display: block;
+  margin: 0 0 12px;
+  color: #365f49;
+  font-size: 13px;
+}
 .market-filters > * { min-width: 0; }
 @media (min-width: 901px) {
   .market-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
