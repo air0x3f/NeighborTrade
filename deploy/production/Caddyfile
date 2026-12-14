@@ -30,3 +30,9 @@
 		format json
 	}
 }
+
+# www 子域跳转到主域名：DNS 里通常 @ 和 www 都指向同一 IP，
+# 不为 www 单独签证书会让输入 www 的访客看到证书错误。
+www.{$SITE_ADDRESS} {
+	redir https://{$SITE_ADDRESS}{uri} permanent
+}

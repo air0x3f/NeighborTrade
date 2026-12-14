@@ -127,10 +127,10 @@ class EnvironmentTests(unittest.TestCase):
             self.assertIn("只写域名", messages(inspect_env(
                 {"SITE_ADDRESS": value, "ACME_EMAIL": "owner@example.com"}), "FAIL"))
 
-    def test_ip_only_deployment_warns_about_certificate(self):
+    def test_ip_only_deployment_is_rejected(self):
+        # Caddyfile 会为 www.<域名> 建站点，IP 不能作为站点地址，edge 会启动失败。
         findings = inspect_env({"SITE_ADDRESS": "203.0.113.7", "ACME_EMAIL": "owner@example.com"})
-        self.assertIn("自签证书", messages(findings, "WARN"))
-        self.assertNotIn("FAIL", levels(findings))
+        self.assertIn("必须用域名", messages(findings, "FAIL"))
 
     def test_missing_or_invalid_email_is_rejected(self):
         for value in ["", "owner.example.com"]:

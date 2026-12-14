@@ -218,8 +218,8 @@ def inspect_env(env: dict) -> list[tuple[str, str]]:
     elif site.lower() in LOCAL_NAMES:
         findings.append(("FAIL", "SITE_ADDRESS 不能是本机地址"))
     elif IPV4.fullmatch(site):
-        findings.append(("WARN", "SITE_ADDRESS 是 IP：Caddy 只能签内部自签证书，浏览器会告警，"
-                                 "不适合作为课程提交的公网地址"))
+        findings.append(("FAIL", "SITE_ADDRESS 是 IP：Caddyfile 会为 www.<域名> 建站点，IP 无法作为站点地址，"
+                                 "edge 会启动失败；公网部署必须用域名（没有域名可先用 sslip.io 的 <IP>.sslip.io）"))
     else:
         findings.append(("OK", f"SITE_ADDRESS 使用域名 {site}"))
     if not email:
