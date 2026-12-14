@@ -10,10 +10,10 @@
 | 规格 | 2 vCPU / 2 GiB / 40 GiB ESSD Entry（MemTotal 实测 1736 MB） |
 | 系统 | Ubuntu 22.04.5 LTS，内核 5.15 |
 | 试用 | 免费试用至 2027-03-14（300 元额度，¥0.167/小时） |
-| 访问地址 | `https://47-242-84-139.sslip.io` |
+| 访问地址 | `https://neighbortrade.bond`（自有域名，2026-12-14 完成实名后由过渡地址切换） |
 | 部署方式 | `deploy.sh --small --prebuilt`（镜像在服务器上构建，未使用离线包） |
 
-**关于域名**：`sslip.io` 是公共通配 DNS，`47-242-84-139.sslip.io` 自动解析到本机 IP，用于在没有自有域名时拿到**真实 Let's Encrypt 证书**。它不是自有域名，只作过渡；换成自有域名时改 `.env` 的 `SITE_ADDRESS` 并重建 edge 即可。
+**域名**：先以公共通配域名 `47-242-84-139.sslip.io` 完成首次部署并拿到真实证书；随后购买了 `neighbortrade.bond`，完成注册局实名与 A 记录后，改 `.env` 的 `SITE_ADDRESS` 并重建 edge，Caddy 自动为新域名签发 Let's Encrypt 证书。切换过程未停机，旧地址在切换后不再保留证书。
 
 ## 部署过程
 
@@ -50,7 +50,7 @@
 | 未登录 `/api/my/products` | 401 |
 | **公网登录演示账号** | 成功，返回 303 字符的 accessToken |
 | 带令牌 `/api/my/products` | 200，`{"code":"OK"}` |
-| 证书 | Let's Encrypt 签发，Caddy 自动续期，到期 2027-03-14 |
+| 证书 | `CN = neighbortrade.bond`，Let's Encrypt 签发，有效期至 2027-03-14，Caddy 自动续期 |
 
 ## 部署中发现并修复的缺陷
 
