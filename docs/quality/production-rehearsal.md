@@ -2,7 +2,7 @@
 
 实际执行日期：2026-12-13。执行环境：Windows 11 + Docker Desktop（Engine 29.10.1，Linux 容器模式），隔离项目名 `neighbortrade_rehearsal`，前端端口 18001，`SITE_ADDRESS=localhost`（使用 Caddy 内部 CA，未申请真实证书）。
 
-这份记录只证明**配置与脚本在本机可跑通**，不证明公网部署已完成。真实域名、Let's Encrypt 签发、ICP 备案与跨网络验收仍未执行。
+这份记录只证明**配置与脚本在本机可跑通**。真实公网部署已于 2026-12-14 在阿里云香港 ECS 上完成，见[公网部署记录](public-deployment.md)；本文件保留的是上云之前的本机验证过程与当时发现的问题。
 
 ## 方法
 
