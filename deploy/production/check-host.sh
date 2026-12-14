@@ -44,8 +44,10 @@ mem_mb=$(( ${mem_kb:-0} / 1024 ))
 swap_mb=$(( ${swap_kb:-0} / 1024 ))
 if (( mem_mb >= 3584 )); then
     pass "内存 ${mem_mb} MB，swap ${swap_mb} MB"
-elif (( mem_mb >= 1792 )); then
-    warn "内存 ${mem_mb} MB：只能配 deploy.sh --small（常驻上限约 1.44 GB），建议 swap 至少 2048 MB，当前 ${swap_mb} MB"
+elif (( mem_mb >= 1700 )); then
+    # 标称 2 GiB 的机型实际 MemTotal 通常只有 1736–1900 MB（内核与虚拟化预留），
+    # 所以这里按 1700 MB 判定为 2 GB 档，而不是按 1792 MB。
+    warn "内存 ${mem_mb} MB（2 GiB 机型正常值）：必须用 deploy.sh --small，并建议加 2048 MB swap（当前 swap ${swap_mb} MB）"
 else
     fail "内存 ${mem_mb} MB：低于 2 GB，MySQL + JVM 起不来"
 fi
