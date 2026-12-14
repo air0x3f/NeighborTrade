@@ -16,3 +16,22 @@ export function unreadCounter(load: () => Promise<number>, update: (count: numbe
     }
   };
 }
+
+// Only visible, authenticated inboxes own a timer. Repeated events never stack timers.
+export function unreadPolling(sync: (enabled: boolean) => void) {
+  let timer: ReturnType<typeof setInterval> | undefined;
+  function stop() {
+    clearInterval(timer);
+    timer = undefined;
+  }
+  function refresh(enabled: boolean, hidden: boolean) {
+    if (!enabled || hidden) {
+      stop();
+      if (!enabled) sync(false);
+      return;
+    }
+    timer ??= setInterval(() => sync(true), 30_000);
+    sync(true);
+  }
+  return { refresh, stop };
+}

@@ -95,7 +95,7 @@ function headers(body: unknown): Headers {
     h.set("Content-Type", "application/json");
   return h;
 }
-function expire(status: number, version: number, authorization: string | null) {
+function expire(status: number, version: number, authorization: string | null, path: string) {
   if (
     status === 401 &&
     token &&
@@ -104,7 +104,9 @@ function expire(status: number, version: number, authorization: string | null) {
   ) {
     setAccessToken("");
     if (typeof window !== "undefined")
-      window.dispatchEvent(new Event("nt-session-expired"));
+      window.dispatchEvent(new CustomEvent("nt-session-expired", {
+        detail: { silent: path === "/api/my/notifications/unread-count" },
+      }));
   }
 }
 
@@ -157,7 +159,7 @@ async function request<T>(
       credentials: "omit",
     });
     checkSession();
-    expire(response.status, version, authorization);
+    expire(response.status, version, authorization, path);
     const result = await read(response);
     checkSession();
     return result;

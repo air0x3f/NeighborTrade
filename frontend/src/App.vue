@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { unreadCounter } from "./core/unread";
-import { ref, onMounted, onBeforeUnmount } from "vue";
+import { unreadCounter, unreadPolling } from "./core/unread";
+import { ref, watch, onMounted, onBeforeUnmount } from "vue";
 import { useRoute } from "vue-router";
 import { ElMessage } from "element-plus";
 import { auth, hasRole, logout } from "./core/auth";
@@ -13,42 +13,39 @@ const syncUnread = unreadCounter(
   () => api<number>("/api/my/notifications/unread-count"),
   (total) => { unread.value = total; },
 );
+const polling = unreadPolling(syncUnread);
 function refreshUnread() {
-  void syncUnread(hasRole("USER"));
+  polling.refresh(hasRole("USER"), document.hidden);
 }
-let unreadTimer: number | undefined;
-function refreshVisible() {
-  if (!document.hidden) refreshUnread();
-}
+watch(() => hasRole("USER") && auth.user?.id, refreshUnread, { flush: "sync" });
 const after = router.afterEach(() => {
   menu.value = false;
-  void refreshUnread();
+  refreshUnread();
 });
 function signOut() {
   logout();
-  void syncUnread(false);
   void router.push("/");
   ElMessage.success("已退出登录");
 }
-function expired() {
+function expired(event: Event) {
   const next = route.fullPath;
   logout();
-  void syncUnread(false);
-  ElMessage.warning("登录已过期，请重新登录");
+  if (!(event instanceof CustomEvent && event.detail?.silent))
+    ElMessage.warning("登录已过期，请重新登录");
   if (route.meta.roles || route.meta.auth)
     void router.replace({ path: "/login", query: { next } });
 }
 onMounted(() => {
-  document.addEventListener("visibilitychange", refreshVisible);
-  unreadTimer = window.setInterval(refreshVisible, 60_000);
+  document.addEventListener("visibilitychange", refreshUnread);
   window.addEventListener("nt-session-expired", expired);
   window.addEventListener("nt-notice-read", refreshUnread);
-  void refreshUnread();
+  refreshUnread();
 });
 onBeforeUnmount(() => {
   after();
-  document.removeEventListener("visibilitychange", refreshVisible);
-  window.clearInterval(unreadTimer);
+  document.removeEventListener("visibilitychange", refreshUnread);
+  polling.stop();
+  void syncUnread(false);
   window.removeEventListener("nt-session-expired", expired);
   window.removeEventListener("nt-notice-read", refreshUnread);
 });

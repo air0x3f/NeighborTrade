@@ -48,6 +48,19 @@ describe("request lifetime and session ownership", () => {
     expect(getAccessToken()).toBe("existing-session");
   });
 
+  it("silently expires a rejected inbox poll", async () => {
+    const browser = new EventTarget();
+    const dispatch = vi.spyOn(browser, "dispatchEvent");
+    vi.stubGlobal("window", browser);
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(unauthorized());
+    setAccessToken("current-session");
+    await expect(api("/api/my/notifications/unread-count")).rejects.toMatchObject({ status: 401 });
+    expect(getAccessToken()).toBe("");
+    expect(dispatch.mock.calls[0]![0]).toMatchObject({
+      type: "nt-session-expired", detail: { silent: true },
+    });
+  });
+
   it("emits session expiry once for a current authenticated 401", async () => {
     const browser = new EventTarget();
     const dispatch = vi.spyOn(browser, "dispatchEvent");
