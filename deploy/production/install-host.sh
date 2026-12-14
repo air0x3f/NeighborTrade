@@ -51,6 +51,17 @@ export NEEDRESTART_MODE=a
 apt-get update -y
 apt-get install -y --no-install-recommends ca-certificates curl gnupg python3 rsync ufw
 
+info "配置 UFW：默认拒绝入站，放行 SSH/80/443"
+# 必须在 Docker 启动之前建立防火墙规则集。反过来（先起 Docker 再 ufw enable）会让
+# UFW 链与 Docker 的 iptables 规则错位，表现为 80/443 时通时不通；实测 reload 才恢复。
+ufw default deny incoming >/dev/null
+ufw default allow outgoing >/dev/null
+ufw allow OpenSSH >/dev/null 2>&1 || ufw allow 22/tcp >/dev/null
+ufw allow 80/tcp >/dev/null
+ufw allow 443/tcp >/dev/null
+ufw --force enable >/dev/null
+ufw status | sed -n '1,12p'
+
 if command -v docker >/dev/null 2>&1; then
     info "已存在 Docker，跳过 Engine 安装"
 else
@@ -71,15 +82,6 @@ docker compose version >/dev/null || die "Docker Compose 插件不可用；请�
 
 info "把 $DEPLOY_USER 加入 docker 组（重新登录后生效）"
 usermod -aG docker "$DEPLOY_USER"
-
-info "配置 UFW：默认拒绝入站，放行 SSH/80/443"
-ufw default deny incoming >/dev/null
-ufw default allow outgoing >/dev/null
-ufw allow OpenSSH >/dev/null 2>&1 || ufw allow 22/tcp >/dev/null
-ufw allow 80/tcp >/dev/null
-ufw allow 443/tcp >/dev/null
-ufw --force enable >/dev/null
-ufw status | sed -n '1,12p'
 
 info "准备 $APP_DIR"
 install -d -m 0755 -o "$DEPLOY_USER" -g "$DEPLOY_USER" "$APP_DIR"
