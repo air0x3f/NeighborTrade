@@ -12,10 +12,18 @@ public record PublicProductQuery(
         String cityCode,
         String conditionCode,
         AvailabilityFilter availability,
-        String sort
-,
-        String intentType
+        String sort,
+        String intentType,
+        Long sellerId,
+        Long excludeProductId
 ) {
+    public PublicProductQuery(int page, int size, String keyword, Long categoryId, String provinceCode,
+                              String cityCode, String conditionCode, AvailabilityFilter availability,
+                              String sort, String intentType) {
+        this(page, size, keyword, categoryId, provinceCode, cityCode, conditionCode,
+                availability, sort, intentType, null, null);
+    }
+
     public PublicProductQuery(int page, int size, String keyword, Long categoryId, String provinceCode, String cityCode, String conditionCode, AvailabilityFilter availability, String sort) { this(page, size, keyword, categoryId, provinceCode, cityCode, conditionCode, availability, sort, null); }
 
 }

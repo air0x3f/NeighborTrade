@@ -63,6 +63,19 @@ public class PublicProductService {
     }
     @Transactional(readOnly=true)
     public PageResponse<PublicProductSummaryResponse> list(int page,int size,String keyword,Long categoryId,String provinceCode,String cityCode,String conditionCode,String availability,String sort,String intentType) {
+        return list(page, size, keyword, categoryId, provinceCode, cityCode, conditionCode,
+                availability, sort, intentType, null, null);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<PublicProductSummaryResponse> list(
+            int page, int size, String keyword, Long categoryId, String provinceCode, String cityCode,
+            String conditionCode, String availability, String sort, String intentType,
+            Long sellerId, Long excludeProductId) {
+        if (sellerId != null && sellerId <= 0) throw validation("sellerId must be positive");
+        if (excludeProductId != null && (sellerId == null || excludeProductId <= 0)) {
+            throw validation("excludeProductId requires a seller and a positive product id");
+        }
         if(intentType!=null && !Set.of("SALE","GIFT","EXCHANGE").contains(intentType))throw validation("Invalid intentType");
         if (page < 0) {
             throw validation("page must be greater than or equal to 0");
@@ -86,6 +99,10 @@ public class PublicProductService {
             throw validation("categoryId must be positive");
         }
 
+        if (sellerId != null) {
+            size = Math.min(size, 6);
+            normalizedSort = "newest";
+        }
         Set<Long> publicCategoryIds = categoryService.getPublicCategoryIds();
         if (categoryId != null && !publicCategoryIds.contains(categoryId)) {
             return PageResponse.of(List.of(), page, size, 0);
@@ -100,7 +117,7 @@ public class PublicProductService {
                 normalizedCity,
                 normalizedCondition,
                 filter,
-                normalizedSort,intentType);
+                normalizedSort, intentType, sellerId, excludeProductId);
         return productReadRepository.findPublicPage(query, publicCategoryIds);
     }
 

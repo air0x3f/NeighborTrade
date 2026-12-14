@@ -2,16 +2,17 @@
 import { ref, onMounted, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { api } from "../core/api";
+import { api, query } from "../core/api";
 import { bundleSummary } from "../core/bundle";
 import { auth, hasRole } from "../core/auth";
 import { money, tradePrice, conditions, errorText, intentLabel } from "../core/display";
-import type { Product, RatingSummary, ReservationDetail } from "../core/models";
+import type { Product, Page, RatingSummary, ReservationDetail } from "../core/models";
 import SecureImage from "../components/SecureImage.vue";
 import StateTag from "../components/StateTag.vue";
 const route = useRoute(),
   router = useRouter(),
   p = ref<Product | null>(null),
+  otherProducts = ref<Product[]>([]),
   rating = ref<RatingSummary | null>(null),
   error = ref(""),
   busy = ref(false),
@@ -80,9 +81,21 @@ async function reserveBundle() {
     busy.value = false;
   }
 }
+async function loadOtherProducts(sellerId: string, excludeProductId: string) {
+  try {
+    const page = await api<Page<Product>>(
+      "/api/products" + query({ sellerId, excludeProductId, size: 6 }),
+    );
+    otherProducts.value = page.content;
+  } catch {
+    // A secondary request must never block the product or its actions.
+    otherProducts.value = [];
+  }
+}
 async function load() {
   try {
     p.value = await api<Product>("/api/products/" + route.params.id);
+    if (p.value.seller) void loadOtherProducts(p.value.seller.id, p.value.id);
     if (p.value.seller)
       rating.value = await api<RatingSummary>(
         "/api/users/" + p.value.seller.id + "/review-summary",
@@ -267,6 +280,25 @@ onMounted(load);
       >
     </aside>
   </div>
+  <section v-if="otherProducts.length" class="section-gap" aria-labelledby="other-title">
+    <h2 id="other-title">TA 的其他闲置</h2>
+    <div class="other-products">
+      <RouterLink
+        v-for="item in otherProducts"
+        :key="item.id"
+        :to="{ path: '/products/' + item.id, query: route.query }"
+        class="product-card"
+      >
+        <div class="card-image">
+          <SecureImage :src="item.coverImageUrl" :alt="item.title" />
+        </div>
+        <div class="product-card-body">
+          <h3>{{ item.title }}</h3>
+          <strong>{{ tradePrice(item.price, item.intentType) }}</strong>
+        </div>
+      </RouterLink>
+    </div>
+  </section>
   <el-dialog v-model="bundleOpen" title="组合预约" width="min(36rem, 94vw)">
     <p v-if="p">已选 {{ p.title }}。再选 1–4 件同卖家的物品。</p>
     <el-select
@@ -302,3 +334,18 @@ onMounted(load);
   </el-dialog>
   <el-skeleton v-if="!p && !error" :rows="8" animated />
 </template>
+
+<style scoped>
+.other-products {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 6px 2px 14px;
+  scroll-snap-type: x proximity;
+}
+.other-products .product-card {
+  flex: 0 0 min(210px, 70vw);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+</style>

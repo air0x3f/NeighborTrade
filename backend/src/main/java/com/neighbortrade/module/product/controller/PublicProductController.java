@@ -32,10 +32,12 @@ public class PublicProductController {
             @RequestParam(required = false) String conditionCode,
             @RequestParam(defaultValue = "FREE") String availability,
             @RequestParam(defaultValue = "newest") String sort,
-            @RequestParam(required=false) String intentType) {
+            @RequestParam(required = false) String intentType,
+            @RequestParam(required = false) Long sellerId,
+            @RequestParam(required = false) Long excludeProductId) {
         return ApiResponse.success(publicProductService.list(
                 page, size, keyword, categoryId, provinceCode, cityCode,
-                conditionCode, availability, sort,intentType));
+                conditionCode, availability, sort, intentType, sellerId, excludeProductId));
     }
 
     @GetMapping("/{productId}")

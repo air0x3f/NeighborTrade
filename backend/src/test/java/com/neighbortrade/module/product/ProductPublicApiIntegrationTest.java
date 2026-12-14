@@ -272,6 +272,53 @@ class ProductPublicApiIntegrationTest {
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
 
+    @Test
+    void sellerShelfExcludesCurrentPendingDelistedReservedAndOtherSellers() throws Exception {
+        long seller = fixture.createUser(UserStatus.ACTIVE);
+        long buyer = fixture.createUser(UserStatus.ACTIVE);
+        long category = fixture.createCategory(null, unique("SHELF"), 1, true);
+        long current = listed(seller, category);
+        long first = listed(seller, category);
+        long second = listed(seller, category);
+        long third = listed(seller, category);
+        long pending = fixture.createProduct(seller, category, unique("pending"), AuditStatus.PENDING, ListingStatus.DRAFT);
+        long delisted = fixture.createProduct(seller, category, unique("delisted"), AuditStatus.APPROVED, ListingStatus.DELISTED);
+        long reserved = listed(seller, category);
+        fixture.createReservation(reserved, buyer, seller, ReservationStatus.PENDING);
+        long unrelated = listed(buyer, category);
+
+        JsonNode response = list("?sellerId=" + seller + "&excludeProductId=" + current);
+        assertThat(contentIds(response)).doesNotContain(current, pending, delisted, reserved, unrelated)
+                .containsExactly(third, second, first);
+        assertThat(response.at("/data/totalElements").asLong()).isEqualTo(3);
+    }
+
+    @Test
+    void onlyListingLeavesEmptyShelfAndExclusionPrecedesLimit() throws Exception {
+        long seller = fixture.createUser(UserStatus.ACTIVE);
+        long category = fixture.createCategory(null, unique("SIX"), 1, true);
+        long only = listed(seller, category);
+        assertThat(contentIds(list("?sellerId=" + seller + "&excludeProductId=" + only))).isEmpty();
+        List<Long> others = new ArrayList<>();
+        for (int i = 0; i < 6; i++) others.add(0, listed(seller, category));
+        long newest = listed(seller, category);
+        JsonNode shelf = list("?sellerId=" + seller + "&size=20&excludeProductId=" + newest);
+        assertThat(contentIds(shelf)).containsExactlyElementsOf(others);
+        assertThat(shelf.at("/data/size").asInt()).isEqualTo(6);
+        assertThat(contentIds(list("?categoryId=" + category))).hasSize(8);
+    }
+
+    @Test
+    void invalidSellerAndExclusionFiltersAreRejected() throws Exception {
+        for (String query : List.of("sellerId=0", "sellerId=1&excludeProductId=-1", "excludeProductId=1")) {
+            mockMvc.perform(get("/api/products?" + query)).andExpect(status().isBadRequest());
+        }
+    }
+
+    private long listed(long seller, long category) {
+        return fixture.createProduct(seller, category, unique("item"), AuditStatus.APPROVED, ListingStatus.LISTED);
+    }
+
     private FixtureData fixtureWithFreeAndReserved() {
         long seller = fixture.createUser(UserStatus.ACTIVE);
         long buyer = fixture.createUser(UserStatus.ACTIVE);

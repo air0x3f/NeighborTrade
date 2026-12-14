@@ -193,6 +193,14 @@ public class ProductReadRepository {
     private static void appendFilters(StringBuilder where,
                                       MapSqlParameterSource params,
                                       PublicProductQuery query) {
+        if (query.sellerId() != null) {
+            where.append(" AND p.seller_id = :sellerId");
+            params.addValue("sellerId", query.sellerId());
+        }
+        if (query.excludeProductId() != null) {
+            where.append(" AND p.id <> :excludeProductId");
+            params.addValue("excludeProductId", query.excludeProductId());
+        }
         if (query.categoryId() != null) {
             where.append(" AND p.category_id = :categoryId");
             params.addValue("categoryId", query.categoryId());
