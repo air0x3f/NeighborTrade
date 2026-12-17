@@ -5,9 +5,23 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import { api, query } from "../core/api";
 import { bundleSummary } from "../core/bundle";
 import { auth, hasRole } from "../core/auth";
-import { money, tradePrice, conditions, errorText, intentLabel } from "../core/display";
+import {
+  money,
+  tradePrice,
+  conditions,
+  errorText,
+  intentLabel,
+} from "../core/display";
 import type { Product, Page, ReservationDetail } from "../core/models";
 import { sellerTrust } from "../core/sellerTrust";
+import ProductShare from "../components/ProductShare.vue";
+import FavoriteButton from "../components/FavoriteButton.vue";
+import {
+  counters,
+  recordVisit,
+  setAlert,
+  type Counter,
+} from "../core/engagement";
 import SecureImage from "../components/SecureImage.vue";
 import StateTag from "../components/StateTag.vue";
 const route = useRoute(),
@@ -18,12 +32,63 @@ const route = useRoute(),
   busy = ref(false),
   photo = ref(0),
   message = ref("");
+type Suggestion = Pick<
+  Product,
+  "title" | "price" | "intentType" | "coverImageUrl"
+> & { productId: string; score: number };
+const stats = ref<Counter>(),
+  similar = ref<Suggestion[]>([]),
+  recommendCounts = ref<Record<string, Counter>>({});
+const alertBusy = ref(false),
+  countFailed = ref(false);
+async function visit(product: Product) {
+  countFailed.value = false;
+  try {
+    stats.value = await recordVisit(product.id, !!auth.user);
+  } catch {
+    try {
+      stats.value = (await counters([product.id]))[product.id];
+    } catch {
+      countFailed.value = true;
+    }
+  }
+}
+async function recommendations(id: string) {
+  try {
+    similar.value = await api<Suggestion[]>("/api/products/" + id + "/similar");
+    recommendCounts.value = await counters(
+      similar.value.map((item) => item.productId),
+    );
+  } catch {
+    similar.value = [];
+  }
+}
+async function toggleAlert() {
+  if (!stats.value || alertBusy.value) return;
+  alertBusy.value = true;
+  try {
+    await setAlert(stats.value.productId, !stats.value.alert);
+    stats.value.alert = !stats.value.alert;
+    ElMessage.success("已更新降价提醒");
+  } catch (e) {
+    ElMessage.error(errorText(e));
+  } finally {
+    alertBusy.value = false;
+  }
+}
 const mine = computed(() => auth.user?.id === p.value?.seller?.id);
-type BundleOption = { id: string; title: string; price: number; intentType: string };
+type BundleOption = {
+  id: string;
+  title: string;
+  price: number;
+  intentType: string;
+};
 const bundleOpen = ref(false);
 const options = ref<BundleOption[]>([]);
 const selected = ref<string[]>([]);
-const bundle = computed(() => bundleSummary(p.value, options.value, selected.value));
+const bundle = computed(() =>
+  bundleSummary(p.value, options.value, selected.value),
+);
 let bundleRequest: { signature: string; key: string } | undefined;
 
 async function joinWaitlist() {
@@ -95,6 +160,8 @@ async function loadOtherProducts(sellerId: string, excludeProductId: string) {
 async function load() {
   try {
     p.value = await api<Product>("/api/products/" + route.params.id);
+    void visit(p.value);
+    void recommendations(p.value.id);
     if (p.value.seller) void loadOtherProducts(p.value.seller.id, p.value.id);
   } catch (e) {
     error.value = errorText(e);
@@ -145,7 +212,8 @@ async function delist() {
 onMounted(load);
 </script>
 <template>
-  <RouterLink :to="{ path: '/', query: route.query }" class="back-link">返回商品大厅</RouterLink
+  <RouterLink :to="{ path: '/', query: route.query }" class="back-link"
+    >返回商品大厅</RouterLink
   ><el-alert v-if="error" :title="error" type="error" :closable="false" />
   <div v-if="p" class="detail-layout">
     <section>
@@ -185,6 +253,36 @@ onMounted(load);
           conditions[p.conditionCode]
         }}</span><StateTag :value="p.availability" />
       </div>
+      <div class="engage">
+        <small v-if="stats"
+          >{{ stats.views }} 浏览 · {{ stats.favorites }} 收藏</small
+        >
+        <el-button v-if="countFailed" text @click="visit(p)"
+          >重试互动数据</el-button
+        >
+        <FavoriteButton
+          v-if="stats && !mine"
+          :id="p.id"
+          :saved="stats.favorite"
+          @change="
+            (next) => {
+              if (stats) {
+                stats.favorite = next;
+                stats.favorites += next ? 1 : -1;
+                stats.alert = false;
+              }
+            }
+          "
+        />
+        <ProductShare :product="p" />
+      </div>
+      <el-switch
+        v-if="stats?.favorite && p.intentType === 'SALE'"
+        :model-value="stats.alert"
+        :loading="alertBusy"
+        active-text="降价时通知我"
+        @change="toggleAlert"
+      />
       <p class="location">{{ p.locationText }}</p>
       <div class="seller-card">
         <span class="avatar">{{ p.seller?.displayName.slice(0, 1) }}</span>
@@ -270,7 +368,11 @@ onMounted(load);
       >
     </aside>
   </div>
-  <section v-if="otherProducts.length" class="section-gap" aria-labelledby="other-title">
+  <section
+    v-if="otherProducts.length"
+    class="section-gap"
+    aria-labelledby="other-title"
+  >
     <h2 id="other-title">TA 的其他闲置</h2>
     <div class="other-products">
       <RouterLink
@@ -287,6 +389,42 @@ onMounted(load);
           <strong>{{ tradePrice(item.price, item.intentType) }}</strong>
         </div>
       </RouterLink>
+    </div>
+  </section>
+  <section
+    v-if="similar.length"
+    class="section-gap"
+    aria-labelledby="similar-title"
+  >
+    <h2 id="similar-title">相似商品</h2>
+    <div class="other-products">
+      <article
+        v-for="item in similar"
+        :key="item.productId"
+        class="product-card recommend"
+      >
+        <FavoriteButton
+          v-if="
+            recommendCounts[item.productId] &&
+            recommendCounts[item.productId].sellerId !== auth.user?.id
+          "
+          :id="item.productId"
+          compact
+          :saved="recommendCounts[item.productId].favorite"
+          @change="(next) => (recommendCounts[item.productId].favorite = next)"
+        />
+        <RouterLink
+          :to="{ path: '/products/' + item.productId, query: route.query }"
+        >
+          <div class="card-image">
+            <SecureImage :src="item.coverImageUrl" :alt="item.title" />
+          </div>
+          <div class="product-card-body">
+            <h3>{{ item.title }}</h3>
+            <strong>{{ tradePrice(item.price, item.intentType) }}</strong>
+          </div>
+        </RouterLink>
+      </article>
     </div>
   </section>
   <el-dialog v-model="bundleOpen" title="组合预约" width="min(36rem, 94vw)">
@@ -309,7 +447,9 @@ onMounted(load);
     </el-select>
     <el-empty v-else description="该卖家暂无其他可组合预约的物品" />
     <p v-if="bundle" role="status">
-      共 {{ bundle.ids.length }} 件，标价合计 ¥{{ money(bundle.price) }}。提交后整组一起预约、取消和完成。
+      共 {{ bundle.ids.length }} 件，标价合计 ¥{{
+        money(bundle.price)
+      }}。提交后整组一起预约、取消和完成。
     </p>
     <template #footer>
       <el-button @click="bundleOpen = false">取消</el-button>
@@ -326,7 +466,20 @@ onMounted(load);
 </template>
 
 <style scoped>
-.seller-card .seller-trust { color: #365f49; }
+.recommend {
+  position: relative;
+}
+.engage {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  color: #3b644d;
+}
+.seller-card .seller-trust {
+  color: #365f49;
+}
 .other-products {
   display: flex;
   gap: 16px;

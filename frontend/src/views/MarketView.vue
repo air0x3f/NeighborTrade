@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import SearchBox from "../components/SearchBox.vue";
+import FavoriteButton from "../components/FavoriteButton.vue";
+import { auth } from "../core/auth";
+import { counters, validPriceRange, type Counter } from "../core/engagement";
+import { ElMessage } from "element-plus";
 import { onMounted, ref, reactive } from "vue";
 import { api, query } from "../core/api";
 import { errorText, tradePrice, conditions } from "../core/display";
@@ -19,6 +24,24 @@ const products = ref<Product[]>([]),
   page = ref(applied.page),
   loading = ref(false),
   error = ref("");
+const box = ref<InstanceType<typeof SearchBox>>();
+const counts = ref<Record<string, Counter>>({});
+const expanded = ref(false);
+const ranges = [
+  ["0", "50"],
+  ["50", "100"],
+  ["100", "300"],
+  ["300", "500"],
+  ["500", "1000"],
+  ["1000", ""],
+];
+async function refreshCounts() {
+  try {
+    counts.value = await counters(products.value.map((item) => item.id));
+  } catch {
+    ElMessage.warning("互动数据暂不可用，请重试");
+  }
+}
 const filters = reactive({ ...applied.filters });
 function flatten(items: Category[], prefix = ""): Category[] {
   return items.flatMap((c) => [
@@ -34,11 +57,18 @@ async function load() {
   error.value = "";
   try {
     const result = await api<Page<Product>>(
-      "/api/products" + query({ ...applied.filters, ...marketRegion(applied.area), page: applied.page - 1, size: 12 }),
+      "/api/products" +
+        query({
+          ...applied.filters,
+          ...marketRegion(applied.area),
+          page: applied.page - 1,
+          size: 12,
+        }),
     );
     if (!current()) return;
     products.value = result.content;
     total.value = result.totalElements;
+    if (products.value.length) void refreshCounts();
   } catch (e) {
     if (current()) error.value = errorText(e);
   } finally {
@@ -51,10 +81,30 @@ function navigate(next: string) {
   else void router.push(next);
 }
 function search() {
-  navigate("/" + query({ ...filters, keyword: filters.keyword.trim(), ...marketRegion(area.value) }));
+  if (!validPriceRange(filters.minPrice, filters.maxPrice)) {
+    ElMessage.warning("请输入有效价格，最低价不能高于最高价，最多保留两位小数");
+    return;
+  }
+  const term = filters.keyword.trim();
+  if (term && !/[\p{L}\p{N}]/u.test(term)) {
+    ElMessage.warning("请输入有效关键词");
+    return;
+  }
+  box.value?.remember(term);
+  navigate(
+    "/" +
+      query({
+        ...filters,
+        keyword: filters.keyword.trim(),
+        ...marketRegion(area.value),
+      }),
+  );
 }
 function changePage(next: number) {
-  navigate("/" + query({ ...applied.filters, ...marketRegion(applied.area), page: next }));
+  navigate(
+    "/" +
+      query({ ...applied.filters, ...marketRegion(applied.area), page: next }),
+  );
 }
 onMounted(async () => {
   void load();
@@ -101,55 +151,127 @@ onMounted(async () => {
     <p>正在寻找，也许刚好有人闲置。</p>
   </section>
   <form class="filter-panel market-filters" @submit.prevent="search">
-    <el-input
-      v-model="filters.keyword"
-      placeholder="搜索物品名称或描述"
-      maxlength="100"
-      clearable
-      aria-label="搜索物品"
-    /><el-select
-      v-model="filters.categoryId"
-      placeholder="全部分类"
-      clearable
-      aria-label="商品分类"
-      ><el-option
-        v-for="c in categories"
-        :key="c.id"
-        :label="c.name"
-        :value="c.id" /></el-select
-    ><el-select v-model="filters.availability" aria-label="预约状态"
-      ><el-option label="可预约" value="FREE" /><el-option
-        label="已预约"
-        value="RESERVED" /><el-option label="全部物品" value="ALL" /></el-select
-    ><el-select v-model="filters.sort" aria-label="排序方式"
-      ><el-option label="最新发布" value="newest" /><el-option
-        label="价格从低到高"
-        value="price_asc" /><el-option
-        label="价格从高到低"
-        value="price_desc" /></el-select
-    ><el-select
-      v-model="filters.intentType"
-      aria-label="交易意向"
-      placeholder="全部意向"
-      ><el-option label="全部意向" value="" /><el-option
-        label="出售"
-        value="SALE" /><el-option label="赠送" value="GIFT" /><el-option
-        label="交换"
-        value="EXCHANGE" /></el-select
+    <SearchBox ref="box" v-model="filters.keyword" @choose="search" />
+    <button
+      class="fold"
+      type="button"
+      :aria-expanded="expanded"
+      @click="expanded = !expanded"
     >
-    <el-cascader
-      v-model="area"
-      :options="marketRegions"
-      :props="{ checkStrictly: true }"
-      filterable clearable placeholder="全国 · 选择省市" aria-label="物品所在省市"
-    />
-    <el-select v-model="filters.conditionCode" clearable placeholder="全部成色" aria-label="物品成色">
-      <el-option v-for="(label, code) in conditions" :key="code" :label="label" :value="code" />
-    </el-select>
-    <el-button type="primary" native-type="submit" :loading="loading"
-      >搜索物品</el-button
+      {{ expanded ? "收起筛选" : "展开筛选" }}
+    </button>
+    <div class="advanced" :class="{ expanded }">
+      <el-select
+        v-model="filters.categoryId"
+        placeholder="全部分类"
+        clearable
+        aria-label="商品分类"
+        ><el-option
+          v-for="c in categories"
+          :key="c.id"
+          :label="c.name"
+          :value="c.id" /></el-select
+      ><el-select v-model="filters.availability" aria-label="预约状态"
+        ><el-option label="可预约" value="FREE" /><el-option
+          label="已预约"
+          value="RESERVED" /><el-option
+          label="全部物品"
+          value="ALL" /></el-select
+      ><el-select v-model="filters.sort" aria-label="排序方式"
+        ><el-option label="最新发布" value="newest" /><el-option
+          label="价格从低到高"
+          value="price_asc" /><el-option
+          label="价格从高到低"
+          value="price_desc" /></el-select
+      ><el-select
+        v-model="filters.intentType"
+        aria-label="交易意向"
+        placeholder="全部意向"
+        ><el-option label="全部意向" value="" /><el-option
+          label="出售"
+          value="SALE" /><el-option label="赠送" value="GIFT" /><el-option
+          label="交换"
+          value="EXCHANGE"
+      /></el-select>
+      <el-cascader
+        v-model="area"
+        :options="marketRegions"
+        :props="{ checkStrictly: true }"
+        filterable
+        clearable
+        placeholder="全国 · 选择省市"
+        aria-label="物品所在省市"
+      />
+      <el-select
+        v-model="filters.conditionCode"
+        clearable
+        placeholder="全部成色"
+        aria-label="物品成色"
+      >
+        <el-option
+          v-for="(label, code) in conditions"
+          :key="code"
+          :label="label"
+          :value="code"
+        />
+      </el-select>
+      <el-select v-model="filters.publishedDays" aria-label="发布时间">
+        <el-option
+          v-for="(label, value) in {
+            '': '不限时间',
+            '1': '最近24小时',
+            '3': '最近3天',
+            '7': '最近7天',
+            '30': '最近30天',
+          }"
+          :key="value"
+          :label="label"
+          :value="String(value)"
+        />
+      </el-select>
+      <div class="amounts">
+        <el-input
+          v-model.trim="filters.minPrice"
+          inputmode="decimal"
+          placeholder="最低价"
+          aria-label="最低价"
+        />至<el-input
+          v-model.trim="filters.maxPrice"
+          inputmode="decimal"
+          placeholder="最高价"
+          aria-label="最高价"
+        />
+      </div>
+      <div class="ranges">
+        <small>价格（换物按参考价）</small>
+        <button
+          type="button"
+          v-for="[low, high] in ranges"
+          :key="low"
+          :class="{
+            picked: filters.minPrice === low && filters.maxPrice === high,
+          }"
+          @click="
+            filters.minPrice = low;
+            filters.maxPrice = high;
+          "
+        >
+          {{ high ? low + "–" + high : low + " 以上" }}
+        </button>
+      </div>
+      <el-button native-type="submit" :loading="loading" type="primary" plain
+        >应用筛选</el-button
+      >
+    </div>
+    <el-button
+      text
+      @click="
+        Object.assign(filters, marketSearch({}).filters);
+        area = [];
+        navigate('/');
+      "
+      >清空筛选</el-button
     >
-    <el-button text @click="navigate('/')">清空筛选</el-button>
   </form>
   <el-alert
     v-if="error"
@@ -159,34 +281,58 @@ onMounted(async () => {
     :closable="false"
     class="section-gap"
   />
+  <el-button v-if="error" @click="load">重试</el-button>
+  <el-button
+    v-if="products.length && !Object.keys(counts).length"
+    text
+    @click="refreshCounts"
+    >重新加载互动数据</el-button
+  >
   <div v-loading="loading" class="catalog-area">
     <div v-if="products.length" class="product-grid">
-      <RouterLink
-        v-for="p in products"
-        :key="p.id"
-        :to="{ path: '/products/' + p.id, query: route.query }"
-        class="product-card"
-        ><div class="card-image">
-          <SecureImage :src="p.coverImageUrl" :alt="p.title" /><StateTag
-            :value="p.availability"
-          />
-        </div>
-        <div class="product-card-body">
-          <span class="category-label">{{ p.categoryName }}</span>
-          <h3>{{ p.title }}</h3>
-          <p>{{ p.descriptionSummary }}</p>
-          <div class="product-meta">
-            <span>{{ conditions[p.conditionCode] }}</span><span>{{
-              p.locationText
-            }}</span>
+      <article v-for="p in products" :key="p.id" class="catalog-item">
+        <FavoriteButton
+          v-if="counts[p.id] && auth.user?.id !== counts[p.id].sellerId"
+          :id="p.id"
+          :saved="counts[p.id].favorite"
+          compact
+          @change="
+            (saved) => {
+              counts[p.id].favorite = saved;
+              counts[p.id].favorites += saved ? 1 : -1;
+            }
+          "
+        />
+        <RouterLink
+          :to="{ path: '/products/' + p.id, query: route.query }"
+          class="product-card"
+          ><div class="card-image">
+            <SecureImage :src="p.coverImageUrl" :alt="p.title" /><StateTag
+              :value="p.availability"
+            />
           </div>
-          <small class="seller-trust">{{ sellerTrust(p, "card") }}</small>
-          <div class="product-card-bottom">
-            <strong>{{ tradePrice(p.price, p.intentType) }}</strong
-            ><span>查看详情</span>
-          </div>
-        </div></RouterLink
-      >
+          <div class="product-card-body">
+            <span class="category-label">{{ p.categoryName }}</span>
+            <h3>{{ p.title }}</h3>
+            <p>{{ p.descriptionSummary }}</p>
+            <div class="product-meta">
+              <span>{{ conditions[p.conditionCode] }}</span><span>{{
+                p.locationText
+              }}</span>
+            </div>
+            <small v-if="counts[p.id]" class="activity"
+              >{{ counts[p.id].displayName }} · {{ counts[p.id].views }} 浏览 ·
+              {{ counts[p.id].favorites }} 收藏</small
+            >
+            <small class="seller-trust">{{ sellerTrust(p, "card") }}</small>
+            <div class="product-card-bottom">
+              <strong>{{ tradePrice(p.price, p.intentType) }}</strong><span
+                >查看详情</span
+              >
+            </div>
+          </div></RouterLink
+        >
+      </article>
     </div>
     <el-empty
       v-else-if="!loading && !error"
@@ -206,14 +352,94 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.catalog-item {
+  position: relative;
+  min-width: 0;
+}
+.catalog-item .product-card {
+  display: block;
+  height: 100%;
+}
+.activity {
+  display: block;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #607367;
+  margin: 10px 0 4px;
+}
+.advanced {
+  display: contents;
+}
+.advanced > * {
+  min-width: 0;
+}
+.amounts,
+.ranges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #576957;
+}
+.ranges {
+  grid-column: 1/-1;
+  flex-wrap: wrap;
+}
+.ranges button,
+.fold {
+  padding: 8px 10px;
+  background: #f2f6f3;
+  border: 0;
+  border-radius: 8px;
+  color: #35553c;
+  cursor: pointer;
+}
+.ranges button.picked {
+  background: #27583e;
+  color: white;
+}
+.fold {
+  display: none;
+}
+@media (max-width: 900px) {
+  .market-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .fold {
+    display: block;
+  }
+  .advanced:not(.expanded) {
+    display: none;
+  }
+  .amounts {
+    grid-column: 1/-1;
+  }
+  .market-filters {
+    padding: 12px;
+  }
+  .catalog-item .product-card-body {
+    padding: 10px;
+  }
+  .catalog-item .seller-trust {
+    font-size: 12px;
+  }
+}
+
 .seller-trust {
   display: block;
   margin: 0 0 12px;
   color: #365f49;
   font-size: 13px;
 }
-.market-filters > * { min-width: 0; }
+.market-filters > * {
+  min-width: 0;
+}
 @media (min-width: 901px) {
-  .market-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .market-filters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 </style>

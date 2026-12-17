@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { noticeProduct } from "../core/engagement";
 import { readPage } from "../core/notices";
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
@@ -65,7 +66,10 @@ async function open(n: Notice) {
       ACCOUNT_ASSOCIATION_APPEAL: "association-appeals",
       ACCOUNT_ASSOCIATION_REEXAMINATION: "association-reexaminations",
     };
-    if (n.notificationType === "WAITLIST_OFFERED") {
+    const product = noticeProduct(n);
+    if (product) {
+      await router.push(product);
+    } else if (n.notificationType === "WAITLIST_OFFERED") {
       await router.push("/trade-coordination");
     } else if (n.businessType === "REEXAMINATION") {
       const kind = await api<string>(
@@ -117,9 +121,14 @@ onMounted(load);
   <el-alert v-if="error" :title="error" type="error" :closable="false" />
   <section v-loading="loading" class="panel">
     <div class="button-row">
-      <el-button :disabled="!!busy || loading" @click="load">刷新消息</el-button>
-      <el-button :loading="busy === 'page'"
-        :disabled="!!busy || loading || !items.some((n) => !n.readAt)" @click="markPage">
+      <el-button :disabled="!!busy || loading" @click="load"
+        >刷新消息</el-button
+      >
+      <el-button
+        :loading="busy === 'page'"
+        :disabled="!!busy || loading || !items.some((n) => !n.readAt)"
+        @click="markPage"
+      >
         本页全部标为已读
       </el-button>
     </div>
@@ -131,15 +140,21 @@ onMounted(load);
     >
       <span class="notice-dot"></span>
       <div class="grow">
-        <h3>{{ n.title }}</h3>
+        <h3>
+          <el-tag v-if="noticeProduct(n)" type="success">降价提醒</el-tag>
+          {{ n.title }}
+        </h3>
         <p class="prose">{{ n.content }}</p>
         <small class="muted"
           >{{ date(n.sentAt) }} · {{ n.readAt ? "已读" : "未读" }}</small
         >
       </div>
-      <el-button :disabled="!!busy || loading" :loading="busy === n.id" @click="open(n)">{{
-        n.readAt ? "查看" : "阅读消息"
-      }}</el-button>
+      <el-button
+        :disabled="!!busy || loading"
+        :loading="busy === n.id"
+        @click="open(n)"
+        >{{ n.readAt ? "查看" : "阅读消息" }}</el-button
+      >
     </div>
     <el-empty v-if="!loading && !items.length" description="暂无已送达的消息" />
   </section>
