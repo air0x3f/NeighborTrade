@@ -87,6 +87,15 @@ public class PublicProductService {
             int page, int size, String keyword, Long categoryId, String provinceCode, String cityCode,
             String conditionCode, String availability, String sort, String intentType,
             Long sellerId, Long excludeProductId, String minPrice, String maxPrice, Integer publishedDays) {
+        return browse(page,size,keyword,categoryId,provinceCode,cityCode,conditionCode,availability,sort,intentType,
+                sellerId,excludeProductId,minPrice,maxPrice,publishedDays,false);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<PublicProductSummaryResponse> browse(
+            int page, int size, String keyword, Long categoryId, String provinceCode, String cityCode,
+            String conditionCode, String availability, String sort, String intentType,
+            Long sellerId, Long excludeProductId, String minPrice, String maxPrice, Integer publishedDays, boolean storefront) {
         var low = amount(minPrice);
         var high = amount(maxPrice);
         if (low != null && high != null && low.compareTo(high) > 0) throw validation("Invalid price range");
@@ -118,7 +127,7 @@ public class PublicProductService {
             throw validation("categoryId must be positive");
         }
 
-        if (sellerId != null) {
+        if (sellerId != null && !storefront) {
             size = Math.min(size, 6);
             normalizedSort = "newest";
         }

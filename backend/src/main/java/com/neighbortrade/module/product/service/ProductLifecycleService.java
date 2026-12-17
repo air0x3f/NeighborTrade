@@ -29,13 +29,15 @@ public class ProductLifecycleService {
     private final ReservationOccupancyRepository reservationOccupancyRepository;
     private final ProductReviewValidationService reviewValidationService;
     private final AuditLogService auditLogService;
+    private final com.neighbortrade.module.product.engagement.SocialNotices social;
     private final ProductPriceAlerts priceAlerts;
 
     public ProductLifecycleService(ProductWriteRepository productWriteRepository,
                                    ProductReadRepository productReadRepository,
                                    ReservationOccupancyRepository reservationOccupancyRepository,
                                    ProductReviewValidationService reviewValidationService,
-                                   AuditLogService auditLogService, ProductPriceAlerts priceAlerts) {
+                                   AuditLogService auditLogService, ProductPriceAlerts priceAlerts, com.neighbortrade.module.product.engagement.SocialNotices social) {
+        this.social=social;
         this.priceAlerts = priceAlerts;
         this.productWriteRepository = productWriteRepository;
         this.productReadRepository = productReadRepository;
@@ -70,6 +72,7 @@ public class ProductLifecycleService {
 
         productWriteRepository.listProduct(productId);
         priceAlerts.listed(productId);
+        social.listed(productId);
         auditLogService.recordProductListed(actor.id(), productId,
                 "result=SUCCESS; listingStatus=LISTED; previous=" + product.listingStatus());
         return workflowResponse(productId);

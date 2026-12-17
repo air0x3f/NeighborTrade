@@ -115,6 +115,8 @@ class ProductAuditWorkflowIntegrationTest {
             jdbcTemplate.update("DELETE FROM product_audits WHERE product_id=?", productId);
             jdbcTemplate.update("DELETE FROM product_images WHERE product_id=?", productId);
             jdbcTemplate.update("DELETE FROM reservations WHERE product_id=?", productId);
+            jdbcTemplate.update("DELETE FROM scheduled_tasks WHERE task_type='FAN_OUT' AND business_id=?",productId);
+            jdbcTemplate.update("DELETE FROM community_publications WHERE product_id=?",productId);
             jdbcTemplate.update("DELETE FROM product_price_events WHERE product_id=?", productId);
             jdbcTemplate.update("DELETE FROM products WHERE id=?", productId);
         }
