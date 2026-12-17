@@ -230,6 +230,19 @@ public class ProductReadRepository {
     private static void appendFilters(StringBuilder where,
                                       MapSqlParameterSource params,
                                       PublicProductQuery query) {
+        if (query.minPrice() != null) {
+            where.append(" AND p.price >= :minPrice");
+            params.addValue("minPrice", query.minPrice());
+        }
+        if (query.maxPrice() != null) {
+            where.append(" AND p.price <= :maxPrice");
+            params.addValue("maxPrice", query.maxPrice());
+        }
+        if (query.publishedDays() != null) {
+            java.time.LocalDateTime now = java.time.LocalDateTime.now(java.time.ZoneOffset.UTC);
+            where.append(" AND p.published_at BETWEEN :since AND :now");
+            params.addValue("since", now.minusDays(query.publishedDays())).addValue("now", now);
+        }
         if (query.sellerId() != null) {
             where.append(" AND p.seller_id = :sellerId");
             params.addValue("sellerId", query.sellerId());
@@ -246,10 +259,10 @@ public class ProductReadRepository {
             // ngram fulltext is the primary path; the LIKE fallback keeps short
             // or ngram-unfriendly user terms searchable without dropping the
             // database-side pagination/filtering boundary.
-            where.append(" AND (MATCH(p.title, p.description) AGAINST (:keyword IN BOOLEAN MODE)")
-                    .append(" OR p.title LIKE :keywordLike OR p.description LIKE :keywordLike)");
+            where.append(" AND (MATCH(p.title, p.description) AGAINST (:keyword IN NATURAL LANGUAGE MODE)")
+                    .append(" OR p.title LIKE :keywordLike ESCAPE '!' OR p.description LIKE :keywordLike ESCAPE '!')");
             params.addValue("keyword", query.keyword());
-            params.addValue("keywordLike", "%" + query.keyword() + "%");
+            params.addValue("keywordLike", "%" + query.keyword().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%");
         }
         if (query.provinceCode() != null) {
             where.append(" AND p.province_code = :provinceCode");

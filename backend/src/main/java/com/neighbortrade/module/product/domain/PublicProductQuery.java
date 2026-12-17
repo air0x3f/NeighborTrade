@@ -15,8 +15,17 @@ public record PublicProductQuery(
         String sort,
         String intentType,
         Long sellerId,
-        Long excludeProductId
+        Long excludeProductId,
+        java.math.BigDecimal minPrice,
+        java.math.BigDecimal maxPrice,
+        Integer publishedDays
 ) {
+    public PublicProductQuery(int page, int size, String keyword, Long categoryId, String provinceCode,
+                              String cityCode, String conditionCode, AvailabilityFilter availability,
+                              String sort, String intentType, Long sellerId, Long excludeProductId) {
+        this(page, size, keyword, categoryId, provinceCode, cityCode, conditionCode, availability,
+                sort, intentType, sellerId, excludeProductId, null, null, null);
+    }
     public PublicProductQuery(int page, int size, String keyword, Long categoryId, String provinceCode,
                               String cityCode, String conditionCode, AvailabilityFilter availability,
                               String sort, String intentType) {

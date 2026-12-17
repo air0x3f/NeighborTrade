@@ -34,10 +34,13 @@ public class PublicProductController {
             @RequestParam(defaultValue = "newest") String sort,
             @RequestParam(required = false) String intentType,
             @RequestParam(required = false) Long sellerId,
-            @RequestParam(required = false) Long excludeProductId) {
+            @RequestParam(required = false) Long excludeProductId,
+            @RequestParam(required = false) String minPrice,
+            @RequestParam(required = false) String maxPrice,
+            @RequestParam(required = false) Integer publishedDays) {
         return ApiResponse.success(publicProductService.list(
                 page, size, keyword, categoryId, provinceCode, cityCode,
-                conditionCode, availability, sort, intentType, sellerId, excludeProductId));
+                conditionCode, availability, sort, intentType, sellerId, excludeProductId, minPrice, maxPrice, publishedDays));
     }
 
     @GetMapping("/{productId}")

@@ -72,6 +72,25 @@ public class PublicProductService {
             int page, int size, String keyword, Long categoryId, String provinceCode, String cityCode,
             String conditionCode, String availability, String sort, String intentType,
             Long sellerId, Long excludeProductId) {
+        return list(page, size, keyword, categoryId, provinceCode, cityCode, conditionCode, availability,
+                sort, intentType, sellerId, excludeProductId, null, null, null);
+    }
+
+    private static java.math.BigDecimal amount(String value) {
+        if (value == null) return null;
+        if (!value.matches("[0-9]{1,8}(\\.[0-9]{1,2})?")) throw validation("Invalid price");
+        return new java.math.BigDecimal(value);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<PublicProductSummaryResponse> list(
+            int page, int size, String keyword, Long categoryId, String provinceCode, String cityCode,
+            String conditionCode, String availability, String sort, String intentType,
+            Long sellerId, Long excludeProductId, String minPrice, String maxPrice, Integer publishedDays) {
+        var low = amount(minPrice);
+        var high = amount(maxPrice);
+        if (low != null && high != null && low.compareTo(high) > 0) throw validation("Invalid price range");
+        if (publishedDays != null && !Set.of(1,3,7,30).contains(publishedDays)) throw validation("Invalid days");
         if (sellerId != null && sellerId <= 0) throw validation("sellerId must be positive");
         if (excludeProductId != null && (sellerId == null || excludeProductId <= 0)) {
             throw validation("excludeProductId requires a seller and a positive product id");
@@ -117,7 +136,7 @@ public class PublicProductService {
                 normalizedCity,
                 normalizedCondition,
                 filter,
-                normalizedSort, intentType, sellerId, excludeProductId);
+                normalizedSort, intentType, sellerId, excludeProductId, low, high, publishedDays);
         return productReadRepository.findPublicPage(query, publicCategoryIds);
     }
 
