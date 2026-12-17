@@ -1,0 +1,23 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+actor 买家 as a
+participant FavoriteButton as b
+participant EngagementService as s
+database MySQL as db
+a -> b : 点击爱心
+b -> s : PUT favorites/{productId}
+s -> db : 锁定商品并检查可见性、卖家及已有收藏
+alt 不可见或本人
+s --> b : 拒绝，保持原状态
+else 已收藏
+s --> b : 返回当前计数
+else 首次收藏
+s -> db : 写入唯一关系并累加当日 additions
+db --> s : 提交
+s --> b : 返回真实计数与选中状态
+end
+@enduml

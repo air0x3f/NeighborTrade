@@ -1,0 +1,25 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+rectangle "邻里易物 · V11-B" as shop
+rectangle "发现商品" as a
+rectangle "管理兴趣" as b
+rectangle "公开传播" as c
+rectangle "经营反馈" as d
+shop --> a
+shop --> b
+shop --> c
+shop --> d
+a --> [历史、热搜、补全]
+a --> [价格和上架时间]
+a --> [异卖家规则推荐]
+b --> [收藏和降价订阅]
+b --> [足迹与隐私开关]
+c --> [公开链接、二维码、分享卡]
+d --> [有效浏览与当前收藏]
+d --> [预约去重与七日趋势]
+@enduml

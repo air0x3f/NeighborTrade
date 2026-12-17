@@ -1,0 +1,42 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+entity users
+entity products
+entity product_favorites {
+* user_id : PK / FK
+* product_id : PK / FK
+--
+alert_since
+last_alert_at
+pending_notice
+}
+entity product_footprints {
+* user_id : PK / FK
+* product_id : PK / FK
+--
+viewed_at
+}
+entity browsing_preferences
+entity search_history
+entity search_samples
+entity product_view_guards
+entity product_activity_daily
+entity product_price_events
+entity notifications
+users ||--o{ product_favorites
+products ||--o{ product_favorites
+users ||--o{ product_footprints
+products ||--o{ product_footprints
+users ||--o| browsing_preferences
+users ||--o{ search_history
+products ||--o{ product_view_guards
+products ||--o{ product_activity_daily
+products ||--o{ product_price_events
+product_favorites ..> notifications : 待投递引用（逻辑）
+note right of search_samples : 仅分类名与按词散列，无用户外键
+@enduml

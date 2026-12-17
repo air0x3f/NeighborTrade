@@ -1,0 +1,38 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+left to right direction
+[Vue 大厅与详情] as front
+[Vue 个人中心] as mine
+package product {
+[DiscoveryController] as pub
+[EngagementController] as own
+[DiscoveryService] as disc
+[EngagementService] as eng
+[SellerAnalyticsService] as data
+[ProductLifecycleService] as lifecycle
+[ProductPriceAlerts] as alert
+}
+[notification 任务与发件箱] as nt
+database "MySQL 8.4" as db
+front --> pub
+front --> own
+mine --> own
+pub --> disc
+pub --> eng
+own --> eng
+own --> data
+own --> disc
+lifecycle --> alert
+alert --> nt : 发布
+alert ..> nt : 实现投递端口
+eng --> db
+disc --> db
+data --> db : 只读
+alert --> db
+nt --> db
+@enduml

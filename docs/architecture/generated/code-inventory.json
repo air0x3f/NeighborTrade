@@ -83,6 +83,14 @@
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\RejectAuditRequest.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\ReorderImagesRequest.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\UpdateProductRequest.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\DiscoveryController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\DiscoveryService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\Engagement.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\ProductPriceAlerts.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\SellerAnalyticsService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\entity\\AuditDecision.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\entity\\AuditStatus.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\entity\\Availability.java",
@@ -211,6 +219,10 @@
     [
       "dispute",
       "reservation"
+    ],
+    [
+      "product",
+      "notification"
     ],
     [
       "product",
@@ -656,6 +668,106 @@
       "method": "POST",
       "path": "/api/my/products/{productId}/delist",
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\SellerProductWorkflowController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/products/engagement",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\DiscoveryController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/products/{productId}/views",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\DiscoveryController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/products/hot",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\DiscoveryController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/products/suggest",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\DiscoveryController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/products/{productId}/similar",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\DiscoveryController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/my/favorites/{productId}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/my/favorites/{productId}/alert",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/favorites",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/footprints",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/my/favorites/remove",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/my/footprints/remove",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/my/footprints",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/footprints/privacy",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/my/footprints/privacy",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/searches",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/my/searches",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/my/searches/remove",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/my/searches",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/analytics",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/analytics/items",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementController.java"
     },
     {
       "method": "POST",

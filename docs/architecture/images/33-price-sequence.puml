@@ -1,0 +1,31 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+actor 卖家 as seller
+participant ProductLifecycleService as life
+participant ProductPriceAlerts as price
+database MySQL as db
+participant 任务调度 as task
+participant 消息中心 as inbox
+seller -> life : 审核通过后上架
+life -> price : listed（同事务）
+price -> db : 保存公开价格
+opt 连续出售且降价
+price -> db : 插入事件任务
+end
+life --> seller : 上架提交
+task -> price : 领取分批任务
+price -> db : 锁商品，核实最新事件，选取最多 50 人
+price -> db : 发件箱 + 发送任务 + 游标
+task -> price : 领取发送任务
+price -> db : 再查公开状态和订阅，核对通知与租约
+alt 仍有效
+price -> db : SENT，记录上次发送时间
+inbox -> db : 读取 SENT
+else 已过期
+price -> db : 抑制投递，保留原因
+end
+@enduml

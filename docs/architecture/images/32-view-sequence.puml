@@ -1,0 +1,28 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+actor 访客 as a
+participant ProductView as p
+participant EngagementService as s
+database MySQL as db
+a -> p : 打开公开商品
+p --> a : 渲染详情
+p -> s : POST views
+s -> db : 锁商品并复核可见性
+alt 非卖家且可见
+opt 登录且已开启足迹
+s -> db : 锁偏好，更新足迹，移除第 501 件
+end
+s -> db : 按商品及 HMAC 查 30 分钟窗口
+opt 窗口已过
+s -> db : 更新窗口及 UTC 日计数
+end
+end
+s --> p : 返回汇总
+opt 写入失败
+p -> s : GET engagement 仅读计数
+end
+@enduml

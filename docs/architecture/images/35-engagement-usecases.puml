@@ -1,0 +1,25 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+left to right direction
+actor 访客 as a
+actor 普通用户 as b
+actor 卖家 as c
+actor 审核员 as d
+b --|> a
+c --|> b
+rectangle 商品互动 {
+a --> (搜索筛选与相似推荐)
+a --> (分享公开商品)
+b --> (收藏与订阅降价)
+b --> (维护搜索历史)
+b --> (清理足迹与切换记录)
+c --> (查看本人经营统计)
+c --> (改价并申请审核)
+d --> (审核商品)
+}
+@enduml

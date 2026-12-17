@@ -8,7 +8,7 @@
 | assistant | 4 |
 | dispute | 15 |
 | notification | 11 |
-| product | 66 |
+| product | 74 |
 | reservation | 38 |
 | review | 7 |
 | user | 22 |
@@ -20,6 +20,7 @@
 - dispute → notification
 - dispute → product
 - dispute → reservation
+- product → notification
 - product → user
 - reservation → notification
 - reservation → product
@@ -115,6 +116,26 @@
 | GET | /api/my/products/{productId}/audit-history | backend\src\main\java\com\neighbortrade\module\product\controller\SellerProductWorkflowController.java |
 | POST | /api/my/products/{productId}/list | backend\src\main\java\com\neighbortrade\module\product\controller\SellerProductWorkflowController.java |
 | POST | /api/my/products/{productId}/delist | backend\src\main\java\com\neighbortrade\module\product\controller\SellerProductWorkflowController.java |
+| GET | /api/products/engagement | backend\src\main\java\com\neighbortrade\module\product\engagement\DiscoveryController.java |
+| POST | /api/products/{productId}/views | backend\src\main\java\com\neighbortrade\module\product\engagement\DiscoveryController.java |
+| GET | /api/products/hot | backend\src\main\java\com\neighbortrade\module\product\engagement\DiscoveryController.java |
+| GET | /api/products/suggest | backend\src\main\java\com\neighbortrade\module\product\engagement\DiscoveryController.java |
+| GET | /api/products/{productId}/similar | backend\src\main\java\com\neighbortrade\module\product\engagement\DiscoveryController.java |
+| PUT | /api/my/favorites/{productId} | backend\src\main\java\com\neighbortrade\module\product\engagement\EngagementController.java |
+| PUT | /api/my/favorites/{productId}/alert | backend\src\main\java\com\neighbortrade\module\product\engagement\EngagementController.java |
+| GET | /api/my/favorites | backend\src\main\java\com\neighbortrade\module\product\engagement\EngagementController.java |
+| GET | /api/my/footprints | backend\src\main\java\com\neighbortrade\module\product\engagement\EngagementController.java |
+| POST | /api/my/favorites/remove | backend\src\main\java\com\neighbortrade\module\product\engagement\EngagementController.java |
+| POST | /api/my/footprints/remove | backend\src\main\java\com\neighbortrade\module\product\engagement\EngagementController.java |
+| DELETE | /api/my/footprints | backend\src\main\java\com\neighbortrade\module\product\engagement\EngagementController.java |
+| GET | /api/my/footprints/privacy | backend\src\main\java\com\neighbortrade\module\product\engagement\EngagementController.java |
+| PUT | /api/my/footprints/privacy | backend\src\main\java\com\neighbortrade\module\product\engagement\EngagementController.java |
+| GET | /api/my/searches | backend\src\main\java\com\neighbortrade\module\product\engagement\EngagementController.java |
+| POST | /api/my/searches | backend\src\main\java\com\neighbortrade\module\product\engagement\EngagementController.java |
+| POST | /api/my/searches/remove | backend\src\main\java\com\neighbortrade\module\product\engagement\EngagementController.java |
+| DELETE | /api/my/searches | backend\src\main\java\com\neighbortrade\module\product\engagement\EngagementController.java |
+| GET | /api/my/analytics | backend\src\main\java\com\neighbortrade\module\product\engagement\EngagementController.java |
+| GET | /api/my/analytics/items | backend\src\main\java\com\neighbortrade\module\product\engagement\EngagementController.java |
 | POST | /api/reservations/{reservationId}/cancellation-requests | backend\src\main\java\com\neighbortrade\module\reservation\controller\CancellationController.java |
 | GET | /api/reservations/{reservationId}/cancellation-requests | backend\src\main\java\com\neighbortrade\module\reservation\controller\CancellationController.java |
 | GET | /api/cancellation-requests/{id} | backend\src\main\java\com\neighbortrade\module\reservation\controller\CancellationController.java |

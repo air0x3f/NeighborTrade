@@ -7,7 +7,7 @@ skinparam backgroundColor white
 skinparam ArrowColor #285C45
 skinparam componentBackgroundColor #F2F7F3
 component "user\n注册 / 登录 / 实时能力与救济" as user
-component "product\n检索 / 图片 / 审核与上架" as product
+component "product\n检索 / 图片 / 审核与上架\n互动 / 推荐 / 经营分析" as product
 component "reservation\n预约 / 换物 / 候补 / 组合\n交接日程与签到" as reservation
 component "review\n单次评价 / 历史 / SQL星级统计" as review
 component "notification\nOutbox / 租约任务 / 消息已读" as notification
@@ -20,6 +20,7 @@ dispute --> notification
 dispute --> product
 dispute --> reservation
 product --> user
+product --> notification
 reservation --> notification
 reservation --> product
 reservation --> user
