@@ -89,7 +89,12 @@ onMounted(load);
           <span class="legend gold">新增收藏</span>
           <div class="bars">
             <div v-for="d in info.trend" :key="d.date">
-              <div class="pair">
+              <div
+                :title="
+                  d.date + ' 浏览 ' + d.views + ' 新增收藏 ' + d.additions
+                "
+                class="pair"
+              >
                 <div
                   v-for="(n, i) in [d.views, d.additions]"
                   :key="i"

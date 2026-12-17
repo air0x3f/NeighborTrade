@@ -215,7 +215,11 @@ onMounted(async () => {
           :value="code"
         />
       </el-select>
-      <el-select v-model="filters.publishedDays" aria-label="发布时间">
+      <el-select
+        v-model="filters.publishedDays"
+        aria-label="发布时间"
+        placeholder="不限时间"
+      >
         <el-option
           v-for="(label, value) in {
             '': '不限时间',

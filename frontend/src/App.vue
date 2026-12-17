@@ -174,7 +174,15 @@ onBeforeUnmount(() => {
         </div>
       </header>
       <main class="main-content">
-        <RouterView :key="(auth.user?.id || 'guest') + ':' + route.fullPath" />
+        <RouterView
+          :key="
+            (route.meta.roles || route.meta.auth
+              ? 'private'
+              : auth.user?.id || 'guest') +
+            ':' +
+            route.fullPath
+          "
+        />
       </main>
       <footer class="page-footer">
         <span>NeighborTrade · 邻里易物</span
