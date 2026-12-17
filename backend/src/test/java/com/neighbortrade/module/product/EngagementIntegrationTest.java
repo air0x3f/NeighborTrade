@@ -142,6 +142,28 @@ class EngagementIntegrationTest {
         assertThat(discovery.similar(id)).extracting(Engagement.Suggestion::productId).containsExactly(match,weaker);
     }
 
+    @Test void footprintRetentionDropsOnlyOldestAndDeletionIsPrivate() {
+        for (int i=0; i<500; i++) {
+            long product=listed(seller);
+            db.update("INSERT INTO product_footprints VALUES (?,?,UTC_TIMESTAMP(3)-INTERVAL ? MINUTE)",
+                    buyer, product, i+1);
+        }
+        service.view(buyer,id,null);
+        service.remove(other,false,List.of(id));
+        var page=service.feed(buyer,false,0,12,null,null,null);
+        assertThat(page.totalElements()).isEqualTo(500);
+        assertThat(page.content().get(0).productId()).isEqualTo(id);
+        assertThat(db.queryForObject("""
+                SELECT COUNT(*) FROM product_footprints WHERE user_id=?
+                AND viewed_at<=UTC_TIMESTAMP(3)-INTERVAL 500 MINUTE
+                """,Integer.class,buyer)).isZero();
+        db.update("UPDATE products SET listing_status='SOLD' WHERE id=?",id);
+        var sold=service.feed(buyer,false,0,12,null,null,null).content().get(0);
+        assertThat(sold.status()).isEqualTo("SOLD");
+        assertThat(sold.coverImageUrl()).isNull();
+        assertThat(sold.title()).isNull();
+    }
+
     @Test void publicFiltersCombineAndRejectInvalidInput() throws Exception {
         db.update("UPDATE products SET price=0,intent_type='GIFT' WHERE id=?",id);
         String filter="/api/products?categoryId="+cat+"&conditionCode=GOOD&provinceCode=310000&intentType=GIFT&minPrice=0&maxPrice=0.00";
@@ -239,5 +261,14 @@ class EngagementIntegrationTest {
         }
         assertThat(notifications.unreadCount(buyer)).isOne();
         assertThat(notifications.unreadCount(other)).isZero();
+        publish(60);
+        var again=claim(id,"PRODUCT_PRICE_DROP");
+        prices.execute(again);
+        tasks.markSuccess(again.id(),again.leaseToken());
+        assertThat(db.queryForObject("SELECT COUNT(*) FROM notifications WHERE business_id=?",Integer.class,id)).isEqualTo(2);
+        db.update("UPDATE products SET intent_type='GIFT',price=0 WHERE id=?",id);
+        publish(0);
+        assertThat(db.queryForObject("SELECT COUNT(*) FROM scheduled_tasks WHERE business_id=? AND status='PENDING'",
+                Integer.class,id)).isZero();
     }
 }
