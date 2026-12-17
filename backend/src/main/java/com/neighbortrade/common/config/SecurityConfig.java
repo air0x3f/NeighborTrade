@@ -67,9 +67,11 @@ public class SecurityConfig {
                                 "/api/categories/tree",
                                 "/api/products",
                                 "/api/products/*",
+                                "/api/products/*/similar",
                                 "/api/products/*/images/*",
                                 "/api/users/*/review-summary"
                         ).permitAll()
+                        .requestMatchers(HttpMethod.POST,"/api/products/*/views").permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

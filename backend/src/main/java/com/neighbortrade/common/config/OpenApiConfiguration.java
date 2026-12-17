@@ -29,7 +29,7 @@ public class OpenApiConfiguration {
         return (operation,handler) -> {
             String controller=handler.getBeanType().getSimpleName(), method=handler.getMethod().getName();
             operation.setOperationId(controller.replace("Controller","")+"_"+method);
-            boolean publicApi=Set.of("PublicProductController","CategoryController","ProductImageController","HealthController").contains(controller)
+            boolean publicApi=Set.of("DiscoveryController","PublicProductController","CategoryController","ProductImageController","HealthController").contains(controller)
                     || controller.equals("AuthController") && Set.of("register","login").contains(method)
                     || controller.equals("ReviewController") && method.equals("summary");
             operation.setSecurity(publicApi ? List.of() : List.of(new SecurityRequirement().addList("bearerAuth")));
