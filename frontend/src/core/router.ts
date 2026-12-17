@@ -49,6 +49,21 @@ export const router = createRouter({
       meta: { title: "交易详情", roles: ["USER"] },
     },
     {
+      path: "/favorites",
+      component: () => import("../views/SavedView.vue"),
+      meta: { title: "我的收藏", roles: ["USER"] },
+    },
+    {
+      path: "/footprints",
+      component: () => import("../views/SavedView.vue"),
+      meta: { title: "浏览足迹", roles: ["USER"] },
+    },
+    {
+      path: "/analytics",
+      component: () => import("../views/AnalyticsView.vue"),
+      meta: { title: "商品数据分析", roles: ["USER"] },
+    },
+    {
       path: "/messages",
       component: () => import("../views/MessagesView.vue"),
       meta: { title: "消息中心", roles: ["USER"] },

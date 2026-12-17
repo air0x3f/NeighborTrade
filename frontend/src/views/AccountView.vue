@@ -158,6 +158,15 @@ onMounted(async () => {
       <template v-if="hasRole('USER')"
         ><RouterLink to="/my/products" class="button-link"
           >管理我的发布</RouterLink
+        >
+        <RouterLink to="/favorites" class="button-link secondary"
+          >我的收藏</RouterLink
+        >
+        <RouterLink to="/footprints" class="button-link secondary"
+          >浏览足迹与隐私</RouterLink
+        >
+        <RouterLink to="/analytics" class="button-link secondary"
+          >商品数据分析</RouterLink
         ><RouterLink to="/trades" class="button-link secondary"
           >查看我的交易</RouterLink
         ></template

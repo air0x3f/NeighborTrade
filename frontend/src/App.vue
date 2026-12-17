@@ -11,7 +11,9 @@ const route = useRoute(),
   unread = ref(0);
 const syncUnread = unreadCounter(
   () => api<number>("/api/my/notifications/unread-count"),
-  (total) => { unread.value = total; },
+  (total) => {
+    unread.value = total;
+  },
 );
 const polling = unreadPolling(syncUnread);
 function refreshUnread() {
@@ -73,6 +75,12 @@ onBeforeUnmount(() => {
         <template v-if="hasRole('USER')">
           <RouterLink to="/my/products" class="nav-item"
             ><span class="nav-icon">▤</span>我的发布</RouterLink
+          >
+          <RouterLink to="/favorites" class="nav-item"
+            ><span class="nav-icon">♡</span>我的收藏</RouterLink
+          >
+          <RouterLink to="/footprints" class="nav-item"
+            ><span class="nav-icon">◷</span>浏览足迹</RouterLink
           >
           <RouterLink to="/trades" class="nav-item"
             ><span class="nav-icon">◇</span>预约与交易</RouterLink
@@ -165,7 +173,9 @@ onBeforeUnmount(() => {
           >
         </div>
       </header>
-      <main class="main-content"><RouterView :key="route.fullPath" /></main>
+      <main class="main-content">
+        <RouterView :key="(auth.user?.id || 'guest') + ':' + route.fullPath" />
+      </main>
       <footer class="page-footer">
         <span>NeighborTrade · 邻里易物</span
         ><span>让闲置流转，让约定被看见。</span>
