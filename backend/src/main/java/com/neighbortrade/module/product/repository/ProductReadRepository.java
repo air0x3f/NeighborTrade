@@ -259,9 +259,9 @@ public class ProductReadRepository {
             // ngram fulltext is the primary path; the LIKE fallback keeps short
             // or ngram-unfriendly user terms searchable without dropping the
             // database-side pagination/filtering boundary.
-            where.append(" AND (MATCH(p.title, p.description) AGAINST (:keyword IN NATURAL LANGUAGE MODE)")
+            where.append(" AND (MATCH(p.title, p.description) AGAINST (:keyword IN BOOLEAN MODE)")
                     .append(" OR p.title LIKE :keywordLike ESCAPE '!' OR p.description LIKE :keywordLike ESCAPE '!')");
-            params.addValue("keyword", query.keyword());
+            params.addValue("keyword", query.keyword().replaceAll("[^\\p{L}\\p{N} ]"," "));
             params.addValue("keywordLike", "%" + query.keyword().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%");
         }
         if (query.provinceCode() != null) {
