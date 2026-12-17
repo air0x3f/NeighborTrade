@@ -18,14 +18,14 @@ class FlywayMigrationTest {
     private Flyway flyway;
 
     @Test
-    void databaseIsAtVersionTenWithNoPendingMigrations() {
+    void databaseIsAtVersionElevenWithNoPendingMigrations() {
         MigrationInfo current = flyway.info().current();
         assertThat(current).isNotNull();
-        assertThat(current.getVersion().getVersion()).isEqualTo("10");
+        assertThat(current.getVersion().getVersion()).isEqualTo("11");
         assertThat(flyway.info().pending()).isEmpty();
 
         MigrationInfo[] applied = flyway.info().applied();
-        assertThat(applied).hasSize(10);
+        assertThat(applied).hasSize(11);
         assertThat(applied).allSatisfy(info -> {
             assertThat(info.getState()).isEqualTo(MigrationState.SUCCESS);
             assertThat(info.getInstalledBy()).isEqualTo("neighbortrade_migrator");
@@ -36,7 +36,7 @@ class FlywayMigrationTest {
     void appliedMigrationsHaveChecksums() {
         MigrationInfo[] applied = flyway.info().applied();
 
-        assertThat(applied).hasSize(10);
+        assertThat(applied).hasSize(11);
         assertThat(applied).allSatisfy(info -> assertThat(info.getChecksum()).isNotNull());
         assertThat(applied[0].getScript()).isEqualTo("V1__create_user_and_role_tables.sql");
         assertThat(applied[6].getScript()).isEqualTo("V7__initialize_base_data.sql");

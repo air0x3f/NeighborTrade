@@ -24,13 +24,13 @@ public final class MigrationCli {
             verifyServer(connection,url);
             try(var probe=connection.createStatement();var tables=probe.executeQuery("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='flyway_schema_history'")) {
                 tables.next();
-                if(tables.getInt(1)>0)try(var statement=connection.createStatement();var versions=statement.executeQuery("SELECT COUNT(*) FROM flyway_schema_history WHERE success=1 AND version NOT IN ('1','2','3','4','5','6','7','8','9','10')")) {
+                if(tables.getInt(1)>0)try(var statement=connection.createStatement();var versions=statement.executeQuery("SELECT COUNT(*) FROM flyway_schema_history WHERE success=1 AND version NOT IN ('1','2','3','4','5','6','7','8','9','10','11')")) {
                     versions.next();if(versions.getInt(1)>0)throw new IllegalStateException("Unexpected migration history; refusing provisioning");
                 }
             }
         }
         Flyway.configure().dataSource(url,"neighbortrade_migrator",migrator).locations("classpath:db/migration")
-                .target("10").baselineOnMigrate(false).cleanDisabled(true).load().migrate();
+                .target("11").baselineOnMigrate(false).cleanDisabled(true).load().migrate();
         String root=readSecret(System.getenv("BOOTSTRAP_ROOT_PASSWORD_FILE"));
         try(Connection connection=DriverManager.getConnection(url,"root",root)) {
             verifyServer(connection,url);
@@ -40,7 +40,7 @@ public final class MigrationCli {
                 applyRuntimeGrants(connection,new String(input.readAllBytes(),StandardCharsets.UTF_8),host);
             }
         }
-        System.out.println("V1-V10 validated/applied; runtime DML grants installed on 47 business tables. No migration credential is needed by the web runtime.");
+        System.out.println("V1-V11 validated/applied; runtime DML grants installed on 55 business tables. No migration credential is needed by the web runtime.");
     }
     static void validateTarget(String url) {
         if(url==null || !url.startsWith("jdbc:mysql://"))throw new IllegalArgumentException("Missing isolated JDBC target");
@@ -77,7 +77,7 @@ public final class MigrationCli {
             var match=pattern.matcher(line);if(!match.matches())throw new IllegalArgumentException("Unexpected statement in runtime grants");
             tables.add(match.group(1));
         }
-        if(tables.size()!=47 || tables.contains("flyway_schema_history"))throw new IllegalArgumentException("Expected exactly 47 business table grants");
+        if(tables.size()!=55 || tables.contains("flyway_schema_history"))throw new IllegalArgumentException("Expected exactly 55 business table grants");
         String grantee="'neighbortrade_app'@'"+host+"'";
         Set<String> dml=Set.of("SELECT","INSERT","UPDATE","DELETE");
         try(var statement=connection.prepareStatement("SELECT PRIVILEGE_TYPE FROM information_schema.USER_PRIVILEGES WHERE GRANTEE=? AND PRIVILEGE_TYPE<>'USAGE'")) {

@@ -1,7 +1,5 @@
 -- Application runtime grants: DML only, no DDL, no flyway_schema_history.
--- Run after V1-V8 have been applied. Adjust database/user/host for the environment.
--- Generated from the verified 43-table schema including approved V8 on 2026-12-05.
-
+-- Apply after V11. Scope grants to these 55 tables only.
 GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`account_association_appeals` TO 'neighbortrade_app'@'127.0.0.1';
 GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`account_association_cases` TO 'neighbortrade_app'@'127.0.0.1';
 GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`account_association_reexaminations` TO 'neighbortrade_app'@'127.0.0.1';
@@ -50,3 +48,11 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`reservation_waitlist`
 GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`trade_handover_events` TO 'neighbortrade_app'@'127.0.0.1';
 GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`reservation_bundles` TO 'neighbortrade_app'@'127.0.0.1';
 GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`reservation_bundle_items` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`product_favorites` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`product_footprints` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`browsing_preferences` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`product_view_guards` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`product_activity_daily` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`search_history` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`search_samples` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`product_price_events` TO 'neighbortrade_app'@'127.0.0.1';
