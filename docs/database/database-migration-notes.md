@@ -1,5 +1,26 @@
 # NeighborTrade 数据库迁移设计说明
 
+## V11-B 当前迁移与权限
+
+首次部署从 V1 顺序运行到 V11，V10 升级只应用 V11__product_engagement.sql。两组文件按字节一致，见 [SHA-256](../../database/MIGRATION-SHA256-current.txt)。历史文件不改。旧版说明按各自记录时间阅读。
+
+|本轮新表|用途和额外索引|
+|---|---|
+|product_favorites|收藏和订阅，个人时间流、商品订阅扫描|
+|product_footprints|最近访问，个人时间流，MySQL 自动补足商品外键索引|
+|browsing_preferences|本人开关，以用户为主键|
+|product_view_guards|按商品和指纹去重，过期时间索引|
+|product_activity_daily|商品和 UTC 日联合主键|
+|search_history|用户与词联合主键，取近期记录|
+|search_samples|词与搜索散列联合主键，七天窗口索引|
+|product_price_events|事件主键，商品与事件 ID 索引|
+
+新增 32 列、8 个主键、9 个外键、7 个 CHECK、7 个显式二级索引和 1 个 InnoDB 外键辅助索引。已有表无字段变更。当前 55 表、591 列、120 外键、204 CHECK、12 生成列。详见 [完整字典](../architecture/数据字典-全部55表.md)。V11 以 ROW_NUMBER 生成原已审核且上架商品的价格基准，不制造降价、浏览和收藏。升级时应暂停旧写入，先备份数据库、图片卷与匹配的配置，在其他隔离实例核对恢复。MySQL DDL 可能隐式提交，失败时停止应用并核对 Flyway 记录及实际对象，不盲目 repair，不删卷，不回写旧迁移。
+
+独立 migrate 服务执行结构升级及授权。backend/scripts/grant-app.sql 与迁移引导同步前向授权。实际容器中 neighbortrade_app 的 SELECT、INSERT、UPDATE、DELETE 各覆盖 55 张业务表。额外查询和权限复核应使用授权的运维身份。生产未执行。
+
+## 早期设计记录
+
 > 适用数据库：MySQL 8.4 LTS。本文说明 V1-V7 迁移脚本的设计取舍、数据库能保证的约束，以及必须由后端事务/服务层保证的业务规则。
 
 ## 1. 目标与边界

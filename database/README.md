@@ -1,8 +1,12 @@
 # NeighborTrade 数据库说明
 
-本目录保存数据库迁移的审阅副本；前后端工程位于项目根。当前V1–V9：43业务表534列、101外键约束、190个CHECK、9个生成列。V1–V8保持不变；本次获准V9仅新增交易意向六列，不扩任何原字段。执行与发布使用项目根Compose入口；两处迁移字节一致，哈希见docs/quality/migration-hashes.json。
+当前 V11-B 对应 V1–V11，55 张业务表共 591 列。DDL 镜像与后端 Flyway 资源一致，核验见 [哈希](MIGRATION-SHA256-current.txt)、[当前字典](../docs/architecture/数据字典-全部55表.md)、[迁移与授权](../docs/database/database-migration-notes.md)。只通过隔离项目迁移服务执行。不要连接本机 MySQL80/3306。
 
-以下V1–V7、31表说明保留为原始基线历史，不是当前运行结构或升级指令。当前完整字典为docs/architecture/数据字典-全部43表.md。不要手工重新运行历史SQL或连接原有MySQL80/3306；原生旧neighbortrade_dev未批准升级。
+## V9 及更早历史记录
+
+本目录保存数据库迁移的审阅副本；前后端工程位于项目根。当时V1–V9：43业务表534列、101外键约束、190个CHECK、9个生成列。V1–V8保持不变；本次获准V9仅新增交易意向六列，不扩任何原字段。执行与发布使用项目根Compose入口；两处迁移字节一致，哈希见docs/quality/migration-hashes.json。
+
+以下V1–V7、31表说明保留为原始基线历史，不是当前运行结构或升级指令。当时完整字典为docs/architecture/数据字典-全部43表.md。不要手工重新运行历史SQL或连接原有MySQL80/3306；原生旧neighbortrade_dev未批准升级。
 
 ## 1. 技术基线
 

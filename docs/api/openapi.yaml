@@ -4,8 +4,8 @@ info:
   description: 真实 Spring MVC 路由与 DTO 导出。Long ID 须无损解析；当前通知仅 IN_APP。业务状态门禁见专项契约。
   version: 0.1.0
 servers:
-- url: http://127.0.0.1:18000
-  description: Local Compose gateway; availability requires a running verified stack
+- url: /
+  description: 当前站点，使用与前端相同的网关
 paths:
   /api/admin/appeals/{id}/review:
     post:
@@ -3365,6 +3365,34 @@ paths:
         required: false
         schema:
           type: string
+      - name: sellerId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: excludeProductId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: minPrice
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: maxPrice
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: publishedDays
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
       responses:
         '200':
           description: OK
@@ -4461,6 +4489,583 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/ApiResponseReviewSummaryResponse'
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security: []
+  /api/my/analytics:
+    get:
+      tags:
+      - engagement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Engagement_dashboard
+      parameters:
+      - name: productId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseDashboard'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/analytics/items:
+    get:
+      tags:
+      - engagement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Engagement_items
+      parameters:
+      - name: ids
+        in: query
+        required: true
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListItemStats'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/favorites:
+    get:
+      tags:
+      - engagement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Engagement_favorites
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 12
+      - name: intentType
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePageResponseEntry'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/favorites/remove:
+    post:
+      tags:
+      - engagement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Engagement_removeFavorites
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Batch'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/favorites/{productId}:
+    put:
+      tags:
+      - engagement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Engagement_save
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseCounters'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/favorites/{productId}/alert:
+    put:
+      tags:
+      - engagement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Engagement_alert
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Choice'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/footprints:
+    get:
+      tags:
+      - engagement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Engagement_footprints
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 12
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePageResponseEntry'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - engagement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Engagement_clear
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/footprints/privacy:
+    get:
+      tags:
+      - engagement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Engagement_privacy
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseBoolean'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    put:
+      tags:
+      - engagement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Engagement_privacySetting
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Choice'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/footprints/remove:
+    post:
+      tags:
+      - engagement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Engagement_removeFootprints
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Batch'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/searches:
+    get:
+      tags:
+      - engagement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Engagement_history
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListString'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - engagement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Engagement_remember
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Term'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - engagement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Engagement_clearSearch
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/searches/remove:
+    post:
+      tags:
+      - engagement-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Engagement_removeSearch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Term'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/products/engagement:
+    get:
+      tags:
+      - discovery-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Discovery_counters
+      parameters:
+      - name: ids
+        in: query
+        required: true
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListCounters'
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security: []
+  /api/products/hot:
+    get:
+      tags:
+      - discovery-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Discovery_hot
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListString'
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security: []
+  /api/products/suggest:
+    get:
+      tags:
+      - discovery-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Discovery_suggest
+      parameters:
+      - name: keyword
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListString'
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security: []
+  /api/products/{productId}/similar:
+    get:
+      tags:
+      - discovery-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Discovery_similar
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListSuggestion'
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security: []
+  /api/products/{productId}/views:
+    post:
+      tags:
+      - discovery-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Discovery_view
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: X-Visit-Key
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseCounters'
         '400':
           description: 参数校验不通过
         '409':
@@ -6258,6 +6863,14 @@ components:
           type: string
         exchangeTerms:
           type: string
+        sellerAverageRating:
+          type: number
+        sellerCompletedCount:
+          type: integer
+          format: int64
+        sellerPositiveRate:
+          type: integer
+          format: int32
     ApiResponsePublicProductDetailResponse:
       type: object
       properties:
@@ -6324,6 +6937,14 @@ components:
           type: string
         exchangeTerms:
           type: string
+        sellerAverageRating:
+          type: number
+        sellerCompletedCount:
+          type: integer
+          format: int64
+        sellerPositiveRate:
+          type: integer
+          format: int32
     ApiResponsePageResponseReviewResponse:
       type: object
       properties:
@@ -6925,6 +7546,296 @@ components:
           type: integer
           format: int32
         idempotencyKey:
+          type: string
+    ApiResponseBoolean:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: boolean
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseCounters:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Counters'
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseDashboard:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Dashboard'
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseListCounters:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Counters'
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseListItemStats:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemStats'
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseListString:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            type: string
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseListSuggestion:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Suggestion'
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponsePageResponseEntry:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PageResponseEntry'
+        timestamp:
+          type: string
+          format: date-time
+    Batch:
+      type: object
+      properties:
+        productIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+    Choice:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+    Counters:
+      type: object
+      properties:
+        productId:
+          type: integer
+          format: int64
+        sellerId:
+          type: integer
+          format: int64
+        displayName:
+          type: string
+        favorite:
+          type: boolean
+        alert:
+          type: boolean
+        favorites:
+          type: integer
+          format: int64
+        views:
+          type: integer
+          format: int64
+    Dashboard:
+      type: object
+      properties:
+        listed:
+          type: integer
+          format: int64
+        views:
+          type: integer
+          format: int64
+        favorites:
+          type: integer
+          format: int64
+        sales:
+          $ref: '#/components/schemas/Sales'
+        trend:
+          type: array
+          items:
+            $ref: '#/components/schemas/Day'
+        mostViewed:
+          $ref: '#/components/schemas/Rank'
+        mostSaved:
+          $ref: '#/components/schemas/Rank'
+    Day:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        views:
+          type: integer
+          format: int64
+        additions:
+          type: integer
+          format: int64
+    Entry:
+      type: object
+      properties:
+        productId:
+          type: integer
+          format: int64
+        status:
+          type: string
+        savedAt:
+          type: string
+          format: date-time
+        title:
+          type: string
+        price:
+          type: number
+        conditionCode:
+          type: string
+        intentType:
+          type: string
+        locationText:
+          type: string
+        coverImageUrl:
+          type: string
+        favorite:
+          type: boolean
+        alert:
+          type: boolean
+    ItemStats:
+      type: object
+      properties:
+        productId:
+          type: integer
+          format: int64
+        views:
+          type: integer
+          format: int64
+        lastWeek:
+          type: integer
+          format: int64
+        favorites:
+          type: integer
+          format: int64
+        reservations:
+          type: integer
+          format: int64
+    PageResponseEntry:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entry'
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    Rank:
+      type: object
+      properties:
+        productId:
+          type: integer
+          format: int64
+        title:
+          type: string
+        count:
+          type: integer
+          format: int64
+    Sales:
+      type: object
+      properties:
+        ordinary:
+          type: integer
+          format: int64
+        waitlist:
+          type: integer
+          format: int64
+        bundles:
+          type: integer
+          format: int64
+        exchanges:
+          type: integer
+          format: int64
+        completed:
+          type: integer
+          format: int64
+        reservations:
+          type: integer
+          format: int64
+    Suggestion:
+      type: object
+      properties:
+        productId:
+          type: integer
+          format: int64
+        title:
+          type: string
+        price:
+          type: number
+        intentType:
+          type: string
+        coverImageUrl:
+          type: string
+        score:
+          type: integer
+          format: int32
+    Term:
+      type: object
+      properties:
+        keyword:
           type: string
   securitySchemes:
     bearerAuth:
