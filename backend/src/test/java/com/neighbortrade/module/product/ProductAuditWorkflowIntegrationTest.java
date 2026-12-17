@@ -115,6 +115,7 @@ class ProductAuditWorkflowIntegrationTest {
             jdbcTemplate.update("DELETE FROM product_audits WHERE product_id=?", productId);
             jdbcTemplate.update("DELETE FROM product_images WHERE product_id=?", productId);
             jdbcTemplate.update("DELETE FROM reservations WHERE product_id=?", productId);
+            jdbcTemplate.update("DELETE FROM product_price_events WHERE product_id=?", productId);
             jdbcTemplate.update("DELETE FROM products WHERE id=?", productId);
         }
         for (Long categoryId : categoryIds) {
