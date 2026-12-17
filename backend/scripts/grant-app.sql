@@ -56,3 +56,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`product_activity_dail
 GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`search_history` TO 'neighbortrade_app'@'127.0.0.1';
 GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`search_samples` TO 'neighbortrade_app'@'127.0.0.1';
 GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`product_price_events` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`community_profiles` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`avatar_versions` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`user_follows` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`community_publications` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`review_windows` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`review_details` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`review_messages` TO 'neighbortrade_app'@'127.0.0.1';

@@ -17,7 +17,8 @@ def main():
     labels=info.get('Config',{}).get('Labels',{});working=labels.get('com.docker.compose.project.working_dir','')
     if os.path.normcase(str(Path(working).resolve()))!=os.path.normcase(str(root.resolve())):raise SystemExit('Compose database belongs to another checkout; left unchanged.')
     base = demo_url(root, args.url)
-    directory=root/'.secrets'
+    from prepare_secrets import secret_folder
+    directory=secret_folder(root)
     if not directory.is_dir() or directory.is_symlink():raise SystemExit('Run the normal stack setup first; secrets directory must be real.')
     file=directory/'demo-accounts.json'
     if file.is_symlink():raise SystemExit('Refusing a symlink credential file')
@@ -27,7 +28,7 @@ def main():
     def api(path,body,token=None):
         req=urllib.request.Request(base+path,data=json.dumps(body).encode(),headers={'Content-Type':'application/json',**({'Authorization':'Bearer '+token} if token else {})})
         with open_with_retry(req, timeout=20) as res:return json.load(res)['data']
-    for role,name,label in [('buyer','demo_nt_buyer','买家'),('seller','demo_nt_seller','卖家'),('auditor','demo_nt_auditor','审核员'),('admin','demo_nt_admin','管理员'),('admin2','demo_nt_admin2','独立复核管理员')]:
+    for role,name,label in [('buyer','demo_nt_buyer','买家'),('seller','demo_nt_seller','卖家'),('auditor','demo_nt_auditor','审核员'),('admin','demo_nt_admin','管理员'),('admin2','demo_nt_admin2','独立复核管理员')]+([('buyer2','demo_nt_buyer2','买家乙'),('seller2','demo_nt_seller2','卖家乙')] if directory.name=='v11c' else []):
         if role not in data:
             password='Demo_'+secrets.token_hex(16)+'!'
             created=api('/api/auth/register',{'username':name,'email':name+'@example.invalid','password':password,'displayName':'演示样例·'+label})
@@ -42,6 +43,6 @@ def main():
             owner=api('/api/auth/login',{'identifier':data['admin']['username'],'password':data['admin']['password']})
             api('/api/admin/users/'+str(uid)+'/roles',{'role':'ADMIN'},owner['accessToken'])
         api('/api/auth/login',{'identifier':name,'password':data[role]['password']})
-    print('Five local demo accounts are ready, including two independent administrators. Read .secrets/demo-accounts.json locally for their random passwords; do not commit or publish this file.')
+    print('Local demo accounts ready. Read',file,'privately.')
 
 if __name__=='__main__':main()

@@ -18,8 +18,10 @@ def sample_intent(index: int) -> dict:
 
 def main():
     base = demo_url(ROOT)
-    credentials = json.loads((ROOT / '.secrets/demo-accounts.json').read_text(encoding='utf-8'))
-    saved = ROOT / '.secrets/demo-products.json'
+    from prepare_secrets import secret_folder
+    folder=secret_folder(ROOT)
+    credentials = json.loads((folder / 'demo-accounts.json').read_text(encoding='utf-8'))
+    saved = folder / 'demo-products.json'
     state = json.loads(saved.read_text(encoding='utf-8')) if saved.exists() else {}
     def call(path, method='GET', body=None, token=None, headers=None):
         h = {'Accept': 'application/json', **(headers or {})}
@@ -50,6 +52,8 @@ def main():
                 call('/api/auditor/products/' + pid + '/approve', 'POST', {'note': '明确标注的本地演示样例，仅验证流程'}, tokens['auditor']); item['approved'] = True; save()
             if not item['listed']:
                 call('/api/my/products/' + pid + '/list', 'POST', token=token); item['listed'] = True; save()
+    if folder.name=='v11c':
+        print('V11-C samples ready.');return
     results = []
     for year in (2026, 2027):
         results.append({'year': year, 'result': call(f'/api/admin/calendars/{year}/verify-source', 'POST', token=tokens['admin'])})

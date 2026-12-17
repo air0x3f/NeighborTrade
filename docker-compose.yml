@@ -1,6 +1,6 @@
 name: neighbortrade
 x-backend-image: &backend-image
-  image: neighbortrade-backend:local
+  image: neighbortrade-backend:${NT_LOCAL_TAG:-local}
   build: ./backend
 services:
   db:
@@ -56,7 +56,7 @@ services:
     volumes:
       - product_images:/var/lib/neighbortrade/images
       - type: bind
-        source: ./.secrets/assistant
+        source: ./.secrets/${NT_SECRET_PREFIX:-}assistant
         target: /run/assistant
         read_only: true
     networks: [web, data]
@@ -73,7 +73,7 @@ services:
     cpus: 1.0
     restart: unless-stopped
   frontend:
-    image: neighbortrade-frontend:local
+    image: neighbortrade-frontend:${NT_LOCAL_TAG:-local}
     build: ./frontend
     ports: ["127.0.0.1:${FRONTEND_PORT:-18000}:8080"]
     networks: [web]
@@ -95,7 +95,7 @@ volumes:
   mysql_data: {}
   product_images: {}
 secrets:
-  mysql_root_password: {file: ./.secrets/mysql_root_password}
-  app_password: {file: ./.secrets/app_password}
-  migrator_password: {file: ./.secrets/migrator_password}
-  jwt_secret: {file: ./.secrets/jwt_secret}
+  mysql_root_password: {file: ./.secrets/${NT_SECRET_PREFIX:-}mysql_root_password}
+  app_password: {file: ./.secrets/${NT_SECRET_PREFIX:-}app_password}
+  migrator_password: {file: ./.secrets/${NT_SECRET_PREFIX:-}migrator_password}
+  jwt_secret: {file: ./.secrets/${NT_SECRET_PREFIX:-}jwt_secret}

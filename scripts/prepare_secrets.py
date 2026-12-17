@@ -3,11 +3,23 @@ import argparse,os,re,secrets
 from pathlib import Path
 
 NAMES={'mysql_root_password':32,'app_password':32,'migrator_password':32,'jwt_secret':48}
+def secret_folder(root: Path):
+    root=root.resolve()
+    base=root/'.secrets'
+    if base.resolve()!=base:raise ValueError('Refusing redirected secrets directory')
+    prefix=os.environ.get("NT_SECRET_PREFIX","")
+    if prefix and (prefix!="v11c/" or os.environ.get("COMPOSE_PROJECT_NAME")!="neighbortrade-v11c"):
+        raise ValueError('Invalid local variant')
+    if os.environ.get("COMPOSE_PROJECT_NAME")=="neighbortrade-v11c" and not prefix:
+        raise ValueError('Use python scripts/v11c.py up')
+    folder=base/prefix
+    if folder.resolve()!=folder:raise ValueError('Refusing redirected variant directory')
+    return folder
+
 def prepare(root:Path,check:bool=False):
     root=root.resolve()
     if not (root/'docker-compose.yml').is_file() or not (root/'backend/pom.xml').is_file():raise ValueError('Not a NeighborTrade deployment root')
-    folder=(root/'.secrets').resolve()
-    if folder.parent!=root:raise ValueError('Secret directory must remain inside this project')
+    folder=secret_folder(root)
     missing=[]
     for name,size in NAMES.items():
         file=folder/name
@@ -19,7 +31,7 @@ def prepare(root:Path,check:bool=False):
     if check:
         if missing:raise ValueError('Missing local secrets: '+', '.join(missing))
         return []
-    folder.mkdir(mode=0o700,exist_ok=True)
+    folder.mkdir(mode=0o700,parents=True,exist_ok=True)
     for name in missing:
         file=folder/name
         with file.open('x',encoding='ascii',newline='\n') as stream:stream.write(secrets.token_hex(NAMES[name]))
