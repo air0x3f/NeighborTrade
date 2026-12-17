@@ -130,7 +130,8 @@ public class NotificationRepository {
                                                    String status,
                                                    int page,
                                                    int size) {
-        String where = " FROM notifications WHERE recipient_id = ?";
+        String where = " FROM notifications WHERE recipient_id = ?"
+                + " AND (notification_type <> 'PRODUCT_PRICE_DROP' OR delivery_status='SENT')";
         List<Object> args = new ArrayList<>();
         args.add(recipientId);
         if (status != null && !status.isBlank()) {
