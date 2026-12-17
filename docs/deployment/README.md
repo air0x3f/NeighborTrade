@@ -1,5 +1,9 @@
 # 本地部署与验证
 
+本机 V11-B 已使用隔离项目 neighbortrade-v11b 与 http://127.0.0.1:18011 ，请按[交接步骤](../delivery/V11-B交接.md)设置进程环境变量后再执行命令。已有演示账号与商品的环境只需 up 和 status。下列默认端口和初始化命令仅适用于全新部署。不要把其他项目的卷关联到此检出目录。
+
+公开商品图片单独限流，每 IP 每秒 30 次，突发 60。其他 API 保留每秒 15 次、突发 30。登录注册保留每秒 2 次、突发 5。前端和二维码均经同源网关。上线前用 HTTPS 复测复制及系统分享。
+
 公网服务器部署（Caddy 自动 HTTPS、备份、巡检）见[服务器部署手册](服务器部署手册.md)和 `deploy/production/`；已在服务器上操作时，直接照[部署当天操作卡](部署当天操作卡.md)敲命令。本文只覆盖本机 Compose 演示。
 
 在本项目根目录使用Docker Desktop Linux容器模式和Python3.10+：
@@ -24,9 +28,9 @@ python scripts/run_stack.py status
 
 停止使用python scripts/run_stack.py stop，保留卷与原密钥。禁止用down -v修复启动失败。首次下载依赖需要网络，没有全新机器10分钟内启动的计时承诺。
 
-迁移目标为 V10，V1–V9 保持字节不变。V10 增加候补、交接事件、组合预约和案件分派的结构。运行账号获 47 张业务表的 DML 权限，迁移身份由独立的迁移容器使用。Shell 脚本使用 LF，换行规则由 `.gitattributes` 固定。
+本轮目标为 V11，V1–V10 保持字节不变。V11 新增八张商品互动表。V10 增加候补、交接事件、组合预约和案件分派的结构。运行账号获 55 张业务表的 DML 权限，迁移身份由独立的迁移容器使用。Shell 脚本使用 LF，换行规则由 `.gitattributes` 固定。
 
-2026-12-10 使用本项目 Docker Compose 验证 V10 迁移、健康检查、站内路由和普通用户、管理员的 API 权限。历史浏览器全流程录制证据对应 V9，当前 V10 验证记录见 `docs/quality`。
+2026-12-10 使用本项目 Docker Compose 验证 V10 迁移、健康检查、站内路由和普通用户、管理员的 API 权限。历史浏览器全流程录制证据对应 V9，历史 V10 验证记录见 `docs/quality`。
 
 原生3308测试只使用neighbortrade_backend_test及TEST_DB_*、TEST_FLYWAY_DB_*、JWT_SECRET；原生neighbortrade_dev仍是旧V7，未获准升级，不能用新后端直接启动它。主机MySQL80/3306不操作。
 
