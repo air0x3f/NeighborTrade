@@ -36,11 +36,13 @@ public class CompletionService {
     private final NotificationOutboxService outbox;
     private final TransactionTemplate write;
     private final TransactionTemplate read;
+    private final com.neighbortrade.common.contract.ReviewPeriodPort period;
     private final WaitlistService waitlist;
 
     public CompletionService(ReservationWriteRepository reservations, ProductWriteRepository products,
             TradeArrangementRepository arrangements, CompletionRepository receipts, SnowflakeIdGenerator ids,
-            NotificationOutboxService outbox, PlatformTransactionManager manager, com.neighbortrade.common.contract.ReservationGroupPort groups, WaitlistService waitlist) {
+            NotificationOutboxService outbox, PlatformTransactionManager manager, com.neighbortrade.common.contract.ReservationGroupPort groups, WaitlistService waitlist, com.neighbortrade.common.contract.ReviewPeriodPort period) {
+        this.period=period;
         this.groups=groups;
         this.reservations = reservations; this.products = products; this.arrangements = arrangements;
         this.receipts = receipts; this.ids = ids; this.outbox = outbox;
@@ -93,6 +95,7 @@ public class CompletionService {
                 reservations.complete(reservationId);
                 products.markSold(product.id());
                 groups.completePartner(reservationId);
+                period.open(reservationId);
                 waitlist.advanceLocked(reservation.productId());
                 receipts.audit(ids.nextId(), actor.id(), reservationId, "RESERVATION_COMPLETED", "context=" + expectedContext);
                 for (Long recipient : List.of(reservation.buyerId(), reservation.sellerId())) {

@@ -12,13 +12,15 @@ import java.util.Optional;
 
 @Repository
 public class ReviewRepository {
+    public static final String VISIBLE=" AND NOT EXISTS(SELECT 1 FROM review_windows w WHERE w.reservation_id=r.reservation_id AND w.unlocked_at IS NULL)";
     // The DDL cannot express these cross-table invariants; do not publish corrupt/imported ratings.
-    private static final String VALID_JOIN = """
+    public static final String SCORED = """
             FROM reviews r JOIN reservations rv ON rv.id=r.reservation_id AND rv.status='COMPLETED' AND r.created_at>=rv.closed_at
               AND ((r.reviewer_id=rv.buyer_id AND r.reviewee_id=rv.seller_id)
                 OR (r.reviewer_id=rv.seller_id AND r.reviewee_id=rv.buyer_id))
             JOIN products p ON p.id=rv.product_id AND p.listing_status='SOLD'
             """;
+    public static final String VALID_JOIN=SCORED+" AND NOT EXISTS(SELECT 1 FROM review_details d WHERE d.review_id=r.id AND d.hidden_at IS NOT NULL)";
     private static final String COLUMNS = "SELECT r.id,r.reservation_id,r.reviewer_id,r.reviewee_id,r.rating,r.content,r.created_at ";
     private final JdbcTemplate jdbc;
     public ReviewRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
@@ -40,7 +42,7 @@ public class ReviewRepository {
     }
 
     public PageResponse<Row> mine(Long userId, boolean received, int page, int size) {
-        String where = received ? " WHERE r.reviewee_id=?" : " WHERE r.reviewer_id=?";
+        String where = received ? " WHERE r.reviewee_id=?"+VISIBLE : " WHERE r.reviewer_id=?";
         Long total = jdbc.queryForObject("SELECT COUNT(*) " + VALID_JOIN + where, Long.class, userId);
         List<Row> rows = jdbc.query(COLUMNS + VALID_JOIN + where + " ORDER BY r.created_at DESC,r.id DESC LIMIT ? OFFSET ?",
                 this::map, userId, size, (long) page * size);
@@ -56,7 +58,7 @@ public class ReviewRepository {
                        COALESCE(SUM(CASE WHEN p.id IS NOT NULL AND r.rating=3 THEN 1 ELSE 0 END),0) AS star3,
                        COALESCE(SUM(CASE WHEN p.id IS NOT NULL AND r.rating=4 THEN 1 ELSE 0 END),0) AS star4,
                        COALESCE(SUM(CASE WHEN p.id IS NOT NULL AND r.rating=5 THEN 1 ELSE 0 END),0) AS star5
-                FROM users u LEFT JOIN reviews r ON r.reviewee_id=u.id
+                FROM users u LEFT JOIN reviews r ON r.reviewee_id=u.id AND NOT EXISTS(SELECT 1 FROM review_windows w WHERE w.reservation_id=r.reservation_id AND w.unlocked_at IS NULL)
                 LEFT JOIN reservations rv ON rv.id=r.reservation_id AND rv.status='COMPLETED' AND r.created_at>=rv.closed_at
                   AND ((r.reviewer_id=rv.buyer_id AND r.reviewee_id=rv.seller_id)
                     OR (r.reviewer_id=rv.seller_id AND r.reviewee_id=rv.buyer_id))

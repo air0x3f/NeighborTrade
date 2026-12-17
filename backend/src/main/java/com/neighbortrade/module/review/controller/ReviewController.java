@@ -22,7 +22,7 @@ public class ReviewController {
     @PreAuthorize("hasRole('USER')")
     public ApiResponse<ReviewResponse> create(@AuthenticationPrincipal AuthenticatedUser actor, @PathVariable Long reservationId,
             @Valid @RequestBody CreateReviewRequest request) {
-        return ApiResponse.success(service.create(actor, reservationId, request.rating(), request.content()));
+        return ApiResponse.success(service.create(actor, reservationId, request));
     }
     @GetMapping("/reservations/{reservationId}/reviews")
     @PreAuthorize("hasRole('USER')")

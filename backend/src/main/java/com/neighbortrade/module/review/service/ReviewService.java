@@ -27,6 +27,7 @@ import java.util.Objects;
 @Service
 public class ReviewService {
     private final com.neighbortrade.common.contract.ReservationGroupPort groups;
+    private final com.neighbortrade.module.review.community.ReviewPeriods periods;
     private final ReviewRepository reviews;
     private final ReservationWriteRepository reservations;
     private final ProductWriteRepository products;
@@ -36,7 +37,8 @@ public class ReviewService {
     private final TransactionTemplate read;
 
     public ReviewService(ReviewRepository reviews, ReservationWriteRepository reservations, ProductWriteRepository products,
-            SnowflakeIdGenerator ids, NotificationOutboxService outbox, PlatformTransactionManager manager, com.neighbortrade.common.contract.ReservationGroupPort groups) {
+            SnowflakeIdGenerator ids, NotificationOutboxService outbox, PlatformTransactionManager manager, com.neighbortrade.common.contract.ReservationGroupPort groups, com.neighbortrade.module.review.community.ReviewPeriods periods) {
+        this.periods=periods;
         this.groups=groups;
         this.reviews = reviews; this.reservations = reservations; this.products = products; this.ids = ids; this.outbox = outbox;
         write = new TransactionTemplate(manager); write.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -47,6 +49,13 @@ public class ReviewService {
 
     @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'TRADING')")
     public ReviewResponse create(AuthenticatedUser actor, Long reservationId, Integer rating, String content) {
+        return create(actor,reservationId,new com.neighbortrade.module.review.dto.CreateReviewRequest(rating,content));
+    }
+
+    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'TRADING')")
+    public ReviewResponse create(AuthenticatedUser actor,Long reservationId,com.neighbortrade.module.review.dto.CreateReviewRequest request){
+        Integer rating=request.rating();
+        String content=request.content();
         if (rating == null || rating < 1 || rating > 5 || (content != null && content.length() > 2000)) {
             throw new ApiException(ErrorCode.VALIDATION_ERROR, "Rating must be 1 to 5 and content at most 2000 characters");
         }
@@ -65,12 +74,16 @@ public class ReviewService {
                 if (!Objects.equals(existing.revieweeId(), reviewee)) throw new IllegalStateException("Existing review has an invalid recipient");
                 if (existing.createdAt().isBefore(reservation.closedAt())) throw new IllegalStateException("Existing review predates transaction completion");
                 if (existing.rating() != rating || !Objects.equals(existing.content(), normalized)) throw new ApiException(ErrorCode.REVIEW_ALREADY_EXISTS);
+                periods.retry(existing.id(),request);
                 return response(existing);
             }
+            groups.requirePrimary(reservationId);
+            boolean blind=periods.before(reservationId,actor.id(),request);
             long id = ids.nextId();
             reviews.insert(id, reservationId, actor.id(), reviewee, rating, normalized);
+            if(blind)periods.record(reservationId,id,request);
             reviews.audit(ids.nextId(), actor.id(), id);
-            outbox.publishBusiness("REVIEW", id, reviewee, "REVIEW_RECEIVED", "收到交易评价", "对方已留下交易评价，请查看。", "review:" + id + ":received:" + reviewee);
+            outbox.publishBusiness("REVIEW", id, reviewee, "REVIEW_RECEIVED", "收到交易评价", "对方已评价，请前往评价中心查看进度。", "review:" + id + ":received:" + reviewee);
             return response(reviews.findByReviewer(reservationId, actor.id()).orElseThrow());
         }));
     }
@@ -78,7 +91,8 @@ public class ReviewService {
     public List<ReviewResponse> forReservation(AuthenticatedUser actor, Long reservationId) {
         return read.execute(transaction -> {
             participant(actor, find(reservationId));
-            return reviews.forReservation(reservationId).stream().map(this::response).toList();
+            boolean visible=periods.visible(reservationId);
+            return reviews.forReservation(reservationId).stream().filter(row->visible||row.reviewerId().equals(actor.id())).map(this::response).toList();
         });
     }
 

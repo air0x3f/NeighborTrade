@@ -96,6 +96,7 @@ public abstract class CompletedTradeFixture {
         }
         jdbc.update("DELETE FROM trade_arrangements WHERE reservation_id=?", reservation);
         cleanNotices("RESERVATION", reservation);
+        jdbc.update("DELETE FROM scheduled_tasks WHERE task_type='REVIEW_UNLOCK' AND business_id=?",reservation);
         jdbc.update("DELETE FROM scheduled_tasks WHERE business_type='RESERVATION' AND business_id=?", reservation);
         jdbc.update("DELETE FROM audit_logs WHERE business_type='RESERVATION' AND business_id=?", reservation);
         jdbc.update("DELETE FROM reservation_snapshot_images WHERE snapshot_id IN (SELECT id FROM reservation_snapshots WHERE reservation_id=?)", reservation);

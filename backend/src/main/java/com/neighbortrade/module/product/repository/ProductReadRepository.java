@@ -53,7 +53,7 @@ public class ProductReadRepository {
             JOIN products sold ON sold.id = rv.product_id AND sold.listing_status = 'SOLD'
                               AND sold.seller_id = rv.seller_id
             LEFT JOIN reviews r ON r.reservation_id = rv.id AND r.reviewer_id = rv.buyer_id
-                               AND r.reviewee_id = rv.seller_id AND r.created_at >= rv.closed_at
+                               AND r.reviewee_id = rv.seller_id AND r.created_at >= rv.closed_at AND NOT EXISTS(SELECT 1 FROM review_windows w WHERE w.reservation_id=r.reservation_id AND w.unlocked_at IS NULL)
             WHERE rv.status = 'COMPLETED'
             """;
 

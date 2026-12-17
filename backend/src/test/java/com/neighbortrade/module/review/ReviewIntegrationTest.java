@@ -95,6 +95,8 @@ class ReviewIntegrationTest extends CompletedTradeFixture {
     }
     @Test void aggregateUsesValidReviewsAndStarBreakdown() {
         complete(); reviews.create(actor(buyer), reservation, 4, "great");
+        assertThat(reviews.summary(seller).totalCount()).isZero();
+        reviews.create(actor(seller),reservation,5,null);
         var summary = reviews.summary(seller);
         assertThat(summary.totalCount()).isEqualTo(1); assertThat(summary.averageRating()).isEqualByComparingTo("4.00");
         assertThat(summary.fourStarCount()).isEqualTo(1); assertThat(summary.fiveStarCount()).isZero();
@@ -167,6 +169,8 @@ class ReviewIntegrationTest extends CompletedTradeFixture {
     }
     @Test void apiSummaryIsPublicButReviewBodiesRequireOwnership() throws Exception {
         complete(); reviews.create(actor(buyer), reservation, 5, "private text");
+        assertThat(reviews.summary(seller).totalCount()).isZero();
+        reviews.create(actor(seller),reservation,5,null);
         mvc.perform(get("/api/users/" + seller + "/review-summary")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.totalCount").value(1)).andExpect(jsonPath("$.data.fiveStarCount").value(1))
                 .andExpect(jsonPath("$.data.content").doesNotExist());
