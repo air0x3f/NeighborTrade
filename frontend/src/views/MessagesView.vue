@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PersonLink from "../components/PersonLink.vue";
 import { noticeProduct } from "../core/engagement";
 import { readPage } from "../core/notices";
 import { ref, onMounted } from "vue";
@@ -67,7 +68,15 @@ async function open(n: Notice) {
       ACCOUNT_ASSOCIATION_REEXAMINATION: "association-reexaminations",
     };
     const product = noticeProduct(n);
-    if (product) {
+    if (n.notificationType === "FOLLOWED_PRODUCT")
+      await router.push("/products/" + n.businessId);
+    else if (n.notificationType === "NEW_FOLLOWER")
+      await router.push("/social?tab=fans");
+    else if (n.notificationType === "AVATAR_RESULT")
+      await router.push("/account");
+    else if (n.notificationType.startsWith("REVIEW_"))
+      await router.push("/reviews?tab=ALL");
+    else if (product) {
       await router.push(product);
     } else if (n.notificationType === "WAITLIST_OFFERED") {
       await router.push("/trade-coordination");
@@ -142,8 +151,28 @@ onMounted(load);
       <div class="grow">
         <h3>
           <el-tag v-if="noticeProduct(n)" type="success">降价提醒</el-tag>
+          <el-tag v-else>{{
+            n.notificationType.startsWith("REVIEW_")
+              ? "评价"
+              : n.businessType === "USER"
+                ? "互动"
+                : n.businessType === "SYSTEM"
+                  ? "系统"
+                  : [
+                        "RESERVATION",
+                        "TRADE_ARRANGEMENT",
+                        "CANCELLATION_REQUEST",
+                        "EXCHANGE",
+                      ].includes(n.businessType)
+                    ? "交易"
+                    : "平台处理"
+          }}</el-tag>
           {{ n.title }}
         </h3>
+        <PersonLink
+          v-if="n.notificationType === 'NEW_FOLLOWER' && n.businessId"
+          :id="n.businessId"
+        />
         <p class="prose">{{ n.content }}</p>
         <small class="muted"
           >{{ date(n.sentAt) }} · {{ n.readAt ? "已读" : "未读" }}</small

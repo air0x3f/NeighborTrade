@@ -95,7 +95,12 @@ function headers(body: unknown): Headers {
     h.set("Content-Type", "application/json");
   return h;
 }
-function expire(status: number, version: number, authorization: string | null, path: string) {
+function expire(
+  status: number,
+  version: number,
+  authorization: string | null,
+  path: string,
+) {
   if (
     status === 401 &&
     token &&
@@ -104,9 +109,11 @@ function expire(status: number, version: number, authorization: string | null, p
   ) {
     setAccessToken("");
     if (typeof window !== "undefined")
-      window.dispatchEvent(new CustomEvent("nt-session-expired", {
-        detail: { silent: path === "/api/my/notifications/unread-count" },
-      }));
+      window.dispatchEvent(
+        new CustomEvent("nt-session-expired", {
+          detail: { silent: path === "/api/my/notifications/unread-count" },
+        }),
+      );
   }
 }
 
@@ -227,6 +234,22 @@ export async function api<T>(
       if (!("data" in envelope)) throw httpError(response.status);
       return envelope.data as T;
     },
+  );
+}
+export async function pendingAvatar(
+  owner: string,
+  id: string,
+  signal: AbortSignal,
+) {
+  const path = "/api/avatars/" + asId(owner) + "/pending/" + asId(id);
+  return request(
+    path,
+    { headers: headers(null) },
+    async (response) => {
+      if (!response.ok) throw httpError(response.status);
+      return response.blob();
+    },
+    signal,
   );
 }
 export async function imageBlob(

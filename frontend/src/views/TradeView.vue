@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ReviewCenter from "../components/ReviewCenter.vue";
+import PersonLink from "../components/PersonLink.vue";
 import { ref, reactive, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -6,13 +8,18 @@ import { api } from "../core/api";
 import { useClock } from "../core/clock";
 import { eventWindow } from "../core/handover";
 import { auth } from "../core/auth";
-import { date, utcDate, tradePrice, errorText, intentLabel } from "../core/display";
+import {
+  date,
+  utcDate,
+  tradePrice,
+  errorText,
+  intentLabel,
+} from "../core/display";
 import type {
   ReservationDetail,
   Arrangement,
   Cancellation,
   Completion,
-  Review,
 } from "../core/models";
 import SecureImage from "../components/SecureImage.vue";
 import StateTag from "../components/StateTag.vue";
@@ -37,14 +44,11 @@ const route = useRoute(),
   arrangements = ref<Arrangement[]>([]),
   cancels = ref<Cancellation[]>([]),
   completion = ref<Completion | null>(null),
-  reviews = ref<Review[]>([]),
   busy = ref(false),
   loading = ref(false),
   error = ref(""),
   tab = ref("arrangements"),
-  proposalOpen = ref(false),
-  score = ref(0),
-  reviewText = ref("");
+  proposalOpen = ref(false);
 const form = reactive({
   tradeMethod: "IN_PERSON",
   handoverAt: null as Date | null,
@@ -61,9 +65,6 @@ const mineBuyer = computed(
   accepted = computed(() => detail.value?.summary.status === "ACCEPTED"),
   pending = computed(() =>
     arrangements.value.some((a) => a.status === "PENDING_CONFIRMATION"),
-  ),
-  ownReview = computed(() =>
-    reviews.value.find((r) => r.reviewerId === auth.user?.id),
   );
 const blockLabels: Record<string, string> = {
   RESERVATION_NOT_ACCEPTED: "当前预约状态不支持确认完成",
@@ -89,8 +90,8 @@ const effectiveSlot = computed(() =>
 );
 
 const now = useClock();
-const windowState = computed(() =>
-  effectiveSlot.value && eventWindow(effectiveSlot.value, now.value),
+const windowState = computed(
+  () => effectiveSlot.value && eventWindow(effectiveSlot.value, now.value),
 );
 
 async function handoverAction(type: "CHECK_IN" | "NO_SHOW") {
@@ -129,13 +130,11 @@ async function load() {
       arrangements.value,
       cancels.value,
       completion.value,
-      reviews.value,
       handoverEvents.value,
     ] = await Promise.all([
       api<Arrangement[]>(base + "/trade-arrangements"),
       api<Cancellation[]>(base + "/cancellation-requests"),
       api<Completion>(base + "/completion-confirmations"),
-      api<Review[]>(base + "/reviews"),
       api<HandoverEvent[]>(base + "/handover-events"),
     ]);
     error.value = "";
@@ -326,16 +325,6 @@ async function confirmCompletion() {
     });
   } catch {}
 }
-async function submitReview() {
-  if (score.value < 1) {
-    ElMessage.warning("请先选择评分");
-    return;
-  }
-  await mutate(base + "/reviews", {
-    rating: score.value,
-    content: reviewText.value.trim() || null,
-  });
-}
 async function dispute() {
   const note = await reason(
     "申请平台处理",
@@ -372,7 +361,8 @@ onMounted(load);
         class="section-gap"
       >
         <summary>
-          {{ item.snapshot.title }} · {{ tradePrice(item.snapshot.price, item.snapshot.intentType) }}
+          {{ item.snapshot.title }} ·
+          {{ tradePrice(item.snapshot.price, item.snapshot.intentType) }}
         </summary>
         <p class="muted">预约快照 · {{ date(item.snapshot.capturedAt) }}</p>
         <p class="prose">{{ item.snapshot.description }}</p>
@@ -416,11 +406,17 @@ onMounted(load);
         "
         class="button-row"
       >
-        <span class="muted">{{ windowState?.text }}（按本机时间提示，以服务器为准）</span>
-          <el-button :disabled="busy || windowState?.action !== 'CHECK_IN'" @click="handoverAction('CHECK_IN')"
+        <span class="muted"
+          >{{ windowState?.text }}（按本机时间提示，以服务器为准）</span
+        >
+        <el-button
+          :disabled="busy || windowState?.action !== 'CHECK_IN'"
+          @click="handoverAction('CHECK_IN')"
           >记录我的签到</el-button
         >
-        <el-button :disabled="busy || windowState?.action !== 'NO_SHOW'" @click="handoverAction('NO_SHOW')"
+        <el-button
+          :disabled="busy || windowState?.action !== 'NO_SHOW'"
+          @click="handoverAction('NO_SHOW')"
           >提交未到场说明</el-button
         >
       </div>
@@ -455,8 +451,17 @@ onMounted(load);
         }}</span>
         <h1>{{ detail.summary.productTitle }}</h1>
         <p>
-          {{ detail.summary.buyerDisplayName }} 与
-          {{ detail.summary.sellerDisplayName }} · {{
+          <PersonLink
+            :id="detail.summary.buyerId"
+            :fallback="detail.summary.buyerDisplayName"
+          />
+          与
+          <PersonLink
+            :id="detail.summary.sellerId"
+            :fallback="detail.summary.sellerDisplayName"
+          />
+          ·
+          {{
             tradePrice(detail.summary.productPrice, detail.snapshot.intentType)
           }}
         </p>
@@ -690,45 +695,11 @@ onMounted(load);
         </div>
         <div class="panel section-gap">
           <h2>交易评价</h2>
-          <div v-for="r in reviews" :key="r.id" class="review-item">
-            <div class="split-line">
-              <strong>{{
-                r.reviewerId === auth.user?.id ? "我留下的评价" : "对方的评价"
-              }}</strong><span>{{ r.rating }} 分</span>
-            </div>
-            <el-rate :model-value="r.rating" disabled />
-            <p class="prose">{{ r.content || "仅留下评分" }}</p>
-            <small>{{ date(r.createdAt) }}</small>
-          </div>
-          <el-form
-            v-if="detail.summary.status === 'COMPLETED' && !ownReview"
-            label-position="top"
-            @submit.prevent="submitReview"
-            ><el-form-item label="为这次交易评分" required
-              ><el-rate v-model="score" /></el-form-item
-            ><el-form-item label="评价内容（可选）"
-              ><el-input
-                v-model="reviewText"
-                type="textarea"
-                :rows="3"
-                maxlength="2000"
-                show-word-limit
-                placeholder="真实描述交接体验，请勿填写联系方式或私人地址"
-            /></el-form-item>
-            <p class="small-note">
-              每方只能提交一次，提交后不能直接改写。正文限交易双方及各自评价历史查看。
-            </p>
-            <el-button
-              type="primary"
-              native-type="submit"
-              :loading="busy"
-              :disabled="score < 1"
-              >提交评价</el-button
-            ></el-form
-          >
-          <p v-else-if="detail.summary.status !== 'COMPLETED'" class="muted">
-            双方完成交易后即可评价。
-          </p>
+          <ReviewCenter
+            v-if="detail.summary.status === 'COMPLETED'"
+            :reservation="id"
+          />
+          <p v-else class="muted">双方完成交易后即可评价。</p>
         </div></el-tab-pane
       >
       <el-tab-pane label="预约时物品快照" name="snapshot"

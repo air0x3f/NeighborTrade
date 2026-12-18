@@ -95,7 +95,7 @@ volumes:
   mysql_data: {}
   product_images: {}
 secrets:
-  mysql_root_password: {file: ./.secrets/${NT_SECRET_PREFIX:-}mysql_root_password}
-  app_password: {file: ./.secrets/${NT_SECRET_PREFIX:-}app_password}
-  migrator_password: {file: ./.secrets/${NT_SECRET_PREFIX:-}migrator_password}
-  jwt_secret: {file: ./.secrets/${NT_SECRET_PREFIX:-}jwt_secret}
+  mysql_root_password: {file: "./.secrets/${NT_SECRET_PREFIX:-}mysql_root_password"}
+  app_password: {file: "./.secrets/${NT_SECRET_PREFIX:-}app_password"}
+  migrator_password: {file: "./.secrets/${NT_SECRET_PREFIX:-}migrator_password"}
+  jwt_secret: {file: "./.secrets/${NT_SECRET_PREFIX:-}jwt_secret"}

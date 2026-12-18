@@ -4,6 +4,21 @@ export const router = createRouter({
   history: createWebHistory(),
   routes: [
     {
+      path: "/people/:id",
+      component: () => import("../views/PeopleView.vue"),
+      meta: { title: "公开主页" },
+    },
+    {
+      path: "/social",
+      component: () => import("../views/SocialView.vue"),
+      meta: { title: "关注与粉丝", roles: ["USER"] },
+    },
+    {
+      path: "/moderation",
+      component: () => import("../views/ModerationView.vue"),
+      meta: { title: "社区审核", roles: ["AUDITOR", "ADMIN"] },
+    },
+    {
       path: "/",
       component: () => import("../views/MarketView.vue"),
       meta: { title: "商品大厅" },

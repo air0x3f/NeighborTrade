@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PersonLink from "../components/PersonLink.vue";
 import SearchBox from "../components/SearchBox.vue";
 import FavoriteButton from "../components/FavoriteButton.vue";
 import { auth } from "../core/auth";
@@ -325,7 +326,7 @@ onMounted(async () => {
               }}</span>
             </div>
             <small v-if="counts[p.id]" class="activity"
-              >{{ counts[p.id].displayName }} · {{ counts[p.id].views }} 浏览 ·
+              >{{ counts[p.id].views }} 浏览 ·
               {{ counts[p.id].favorites }} 收藏</small
             >
             <small class="seller-trust">{{ sellerTrust(p, "card") }}</small>
@@ -336,6 +337,12 @@ onMounted(async () => {
             </div>
           </div></RouterLink
         >
+        <PersonLink
+          v-if="counts[p.id]"
+          :id="counts[p.id].sellerId"
+          :fallback="counts[p.id].displayName"
+          class="nt-by"
+        />
       </article>
     </div>
     <el-empty
@@ -362,7 +369,7 @@ onMounted(async () => {
 }
 .catalog-item .product-card {
   display: block;
-  height: 100%;
+  flex: 1;
 }
 .activity {
   display: block;

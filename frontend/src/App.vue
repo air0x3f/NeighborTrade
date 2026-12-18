@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PersonLink from "./components/PersonLink.vue";
 import { unreadCounter, unreadPolling } from "./core/unread";
 import { ref, watch, onMounted, onBeforeUnmount } from "vue";
 import { useRoute } from "vue-router";
@@ -99,12 +100,14 @@ onBeforeUnmount(() => {
               >{{ unread }}</span
             ></RouterLink
           >
+          <RouterLink to="/social" class="nav-item">关注动态</RouterLink>
           <RouterLink to="/reviews" class="nav-item"
             ><span class="nav-icon">☆</span>我的评价</RouterLink
           >
         </template>
         <template v-if="hasRole('AUDITOR', 'ADMIN')"
           ><p class="nav-caption">审核与管理</p>
+          <RouterLink to="/moderation" class="nav-item">社区审核</RouterLink>
           <RouterLink to="/audit" class="nav-item"
             ><span class="nav-icon">✓</span>商品审核</RouterLink
           ></template
@@ -157,10 +160,10 @@ onBeforeUnmount(() => {
           >
           <template v-if="auth.user"
             ><RouterLink to="/account" class="user-chip"
-              ><span class="avatar">{{
-                auth.user.displayName.slice(0, 1)
-              }}</span
-              ><span>{{ auth.user.displayName }}</span></RouterLink
+              ><PersonLink
+                :id="auth.user.id"
+                :fallback="auth.user.displayName"
+                only /></RouterLink
             ><button class="text-button" @click="signOut">
               退出
             </button></template

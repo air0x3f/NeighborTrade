@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PersonalHub from "../components/PersonalHub.vue";
+import PersonLink from "../components/PersonLink.vue";
 import { onMounted, ref, computed, reactive } from "vue";
 import { auth, hasRole } from "../core/auth";
 import { api } from "../core/api";
@@ -71,7 +73,12 @@ onMounted(async () => {
     <p>查看账户身份和交易评价。</p>
   </div>
   <section v-if="auth.user" class="panel profile-panel">
-    <span class="avatar large">{{ auth.user.displayName.slice(0, 1) }}</span>
+    <PersonLink
+      :id="auth.user.id"
+      :fallback="auth.user.displayName"
+      large
+      only
+    />
     <div>
       <h2>{{ auth.user.displayName }}</h2>
       <p class="muted">用户名：{{ auth.user.username }}</p>
@@ -82,6 +89,7 @@ onMounted(async () => {
       </div>
     </div>
   </section>
+  <PersonalHub v-if="hasRole('USER')" @saved="profile.displayName = $event" />
   <div v-if="summary" class="stat-grid">
     <section class="panel">
       <span class="muted">收到的交易评价</span
@@ -131,20 +139,20 @@ onMounted(async () => {
     >
   </section>
   <section class="panel section-gap">
-    <h2>个人资料</h2>
+    <h2>账户私人资料</h2>
     <el-form label-position="top" @submit.prevent="saveProfile"
-      ><el-form-item label="昵称"
+      ><el-form-item v-if="!hasRole('USER')" label="昵称"
         ><el-input
           v-model="profile.displayName"
           maxlength="100" /></el-form-item
-      ><el-form-item label="个人简介"
+      ><el-form-item label="私人简介（仅自己可见）"
         ><el-input
           v-model="profile.bio"
           type="textarea"
           maxlength="500"
           show-word-limit /></el-form-item
       ><el-button type="primary" native-type="submit" :loading="saving"
-        >保存资料</el-button
+        >保存私人资料</el-button
       >
       <p v-if="profileMessage">{{ profileMessage }}</p></el-form
     >

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import FollowButton from "../components/FollowButton.vue";
+import PersonLink from "../components/PersonLink.vue";
 import { ref, onMounted, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -212,7 +214,16 @@ async function delist() {
 onMounted(load);
 </script>
 <template>
-  <RouterLink :to="{ path: '/', query: route.query }" class="back-link"
+  <RouterLink
+    v-if="
+      typeof route.query.store === 'string' &&
+      /^\/people\/\d+(\?|$)/.test(route.query.store)
+    "
+    :to="route.query.store"
+    class="back-link"
+    >返回卖家主页</RouterLink
+  >
+  <RouterLink v-else :to="{ path: '/', query: route.query }" class="back-link"
     >返回商品大厅</RouterLink
   ><el-alert v-if="error" :title="error" type="error" :closable="false" />
   <div v-if="p" class="detail-layout">
@@ -285,11 +296,15 @@ onMounted(load);
       />
       <p class="location">{{ p.locationText }}</p>
       <div class="seller-card">
-        <span class="avatar">{{ p.seller?.displayName.slice(0, 1) }}</span>
         <div>
-          <strong>{{ p.seller?.displayName }}</strong>
+          <PersonLink
+            v-if="p.seller"
+            :id="p.seller.id"
+            :fallback="p.seller.displayName"
+          />
           <p class="seller-trust">{{ sellerTrust(p, "detail") }}</p>
         </div>
+        <FollowButton v-if="p.seller" :id="p.seller.id" />
       </div>
       <p v-if="p.intentType" class="small-note">
         {{ intentLabel(p.intentType)
