@@ -1,0 +1,24 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+title 公开主页权限与用例
+left to right direction
+actor "访客" as guest
+actor "登录用户" as member
+actor "资料本人" as owner
+actor "审核员" as auditor
+guest <|-- member
+member <|-- owner
+guest --> (查看公开字段)
+guest --> (浏览在售与公开评价)
+guest --> (分享主页)
+member --> (关注或取消关注)
+member --> (收藏商品)
+owner --> (预览公开范围)
+owner --> (提交头像)
+auditor --> (审核待审头像)
+@enduml

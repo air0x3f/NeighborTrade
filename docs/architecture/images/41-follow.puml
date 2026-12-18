@@ -1,0 +1,25 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+title 关注、重试与取关
+actor 关注者 as A
+participant CommunityService as C
+database MySQL as D
+participant Outbox as O
+A -> C : PUT following
+C -> D : 按用户 ID 升序加锁
+C -> D : 创建关系或重新激活
+alt 首次激活且允许通知
+C -> D : 核对 24 小时冷却
+C -> O : NEW_FOLLOWER
+else 重试
+C --> A : 返回当前状态
+end
+A -> C : DELETE following
+C -> D : 关闭关系与上新提醒
+C --> A : 保留商品收藏
+@enduml

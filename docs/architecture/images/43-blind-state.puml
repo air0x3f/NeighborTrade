@@ -1,0 +1,22 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+title 交易评价的可见性
+state "未评价" as empty
+state "仅作者可读" as waiting
+state "双方已解锁" as both
+state "单方已解锁" as single
+state "无评价截止" as closed
+[*] --> empty : 成交开启窗口
+empty --> waiting : 首评
+empty --> closed : 到期
+waiting --> both : 截止前另一方评价
+waiting --> single : 到期
+single --> [*] : 禁止补评
+both --> [*] : 保留原分
+closed --> [*]
+@enduml

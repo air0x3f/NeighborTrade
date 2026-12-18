@@ -1,0 +1,34 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+title V11-C 运行结构
+node "浏览器" {
+[Vue 3 + Element Plus] as vue
+}
+node "独立 Compose / neighbortrade-v11c" {
+[Nginx] as web
+[迁移入口] as fly
+node "Spring Boot 模块化单体" {
+[权限与 REST 控制器] as api
+[用户、商品、预约、评价] as core
+[管理、争议和助手] as manage
+[通知与任务执行器] as worker
+}
+database "MySQL 8.4.13" as db
+folder "独立图片卷" as images
+}
+vue --> web : 18012
+web --> api : /api
+api --> core
+api --> manage
+core --> worker : Outbox
+core --> db
+core --> images
+manage --> db
+worker --> db
+fly --> db : V1 至 V12
+@enduml

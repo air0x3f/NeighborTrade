@@ -1,0 +1,30 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+title 上新事务和有界通知投递
+participant ProductLifecycleService as L
+database MySQL as D
+participant SocialNotices as S
+participant Outbox as O
+participant Worker as W
+L -> S : listed
+S -> D : 仅首次插入发布事实与 FAN_OUT
+L --> L : 提交
+W -> S : 租约领取后执行
+loop 每批至多 50 名符合条件的关注者
+S -> D : 按游标查询偏好与有效关系
+S -> O : 每商品和接收人唯一键
+S -> D : 前移游标，必要时续批，检查租约
+end
+W -> S : SEND_NOTIFICATION
+S -> D : 再查公开状态、提醒、关系
+alt 条件仍成立
+S -> D : SENT 和成功记录
+else 已失效
+S -> D : 受控抑制
+end
+@enduml

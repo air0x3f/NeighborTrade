@@ -1,5 +1,9 @@
 # NeighborTrade 数据库说明
 
+## 当前交付 V11-C
+
+最新版本 V12 的七张新增表及旧数据语义见[迁移、授权与恢复](../docs/database/v11c-migration.md)。[当前 SHA-256](MIGRATION-SHA256-current.txt)覆盖两处同步副本。下文旧版本规模及操作为历史记录。
+
 当前 V11-B 对应 V1–V11，55 张业务表共 591 列。DDL 镜像与后端 Flyway 资源一致，核验见 [哈希](MIGRATION-SHA256-current.txt)、[当前字典](../docs/architecture/数据字典-全部55表.md)、[迁移与授权](../docs/database/database-migration-notes.md)。只通过隔离项目迁移服务执行。不要连接本机 MySQL80/3306。
 
 ## V9 及更早历史记录

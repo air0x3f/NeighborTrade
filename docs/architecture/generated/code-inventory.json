@@ -83,14 +83,21 @@
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\RejectAuditRequest.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\ReorderImagesRequest.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\dto\\UpdateProductRequest.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\AvatarController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\AvatarService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\Community.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\CommunityController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\CommunityService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\DiscoveryController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\DiscoveryService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\Engagement.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementRepository.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\PeopleController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\ProductPriceAlerts.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\SellerAnalyticsService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\SocialNotices.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\entity\\AuditDecision.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\entity\\AuditStatus.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\entity\\Availability.java",
@@ -166,6 +173,12 @@
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\WaitlistService.java"
     ],
     "review": [
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\community\\PublicCredit.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\community\\PublicCreditController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\community\\ReviewCenterController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\community\\ReviewDiscussion.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\community\\ReviewPeriods.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\community\\ReviewRead.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\controller\\ReviewController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\dto\\CreateReviewRequest.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\dto\\ReviewRatingDeserializer.java",
@@ -251,6 +264,10 @@
     [
       "review",
       "reservation"
+    ],
+    [
+      "review",
+      "user"
     ]
   ],
   "routeCandidates": [
@@ -670,6 +687,76 @@
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\SellerProductWorkflowController.java"
     },
     {
+      "method": "POST",
+      "path": "/api/my/avatars",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\AvatarController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/my/avatars",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\AvatarController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/avatars",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\AvatarController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/moderation/avatars",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\AvatarController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/moderation/avatars/{id}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\AvatarController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/people/{owner}/avatar/{id}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\AvatarController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/avatars/{owner}/pending/{id}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\AvatarController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/community",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\CommunityController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/my/community",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\CommunityController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/my/community/following/{target}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\CommunityController.java"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/my/community/following/{target}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\CommunityController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/my/community/unfollow",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\CommunityController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/my/community/following/{target}/alerts",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\CommunityController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/community/feed",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\CommunityController.java"
+    },
+    {
       "method": "GET",
       "path": "/api/products/engagement",
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\DiscoveryController.java"
@@ -768,6 +855,26 @@
       "method": "GET",
       "path": "/api/my/analytics/items",
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\EngagementController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/people/identities",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\PeopleController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/people/{userId}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\PeopleController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/people/{userId}/members",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\PeopleController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/people/{userId}/products",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\PeopleController.java"
     },
     {
       "method": "POST",
@@ -958,6 +1065,41 @@
       "method": "POST",
       "path": "/api/reservations/{reservation}/handover-events",
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\TradeCoordinationController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/people/{userId}/credit",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\community\\PublicCreditController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/people/{userId}/reviews",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\community\\PublicCreditController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/review-center",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\community\\ReviewCenterController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reviews/{id}/reply",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\community\\ReviewCenterController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reviews/{id}/addendum",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\community\\ReviewCenterController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/reviews",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\community\\ReviewCenterController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/reviews/{id}/hide",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\review\\community\\ReviewCenterController.java"
     },
     {
       "method": "POST",

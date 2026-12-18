@@ -1,0 +1,19 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+title 头像版本状态与可见性
+[*] --> PENDING : 上传
+PENDING --> APPROVED : 通过
+PENDING --> REJECTED : 驳回并写理由
+PENDING --> REPLACED : 再次上传
+PENDING --> REMOVED : 恢复默认
+APPROVED --> REMOVED : 恢复默认
+APPROVED --> REPLACED : 新版本通过
+REJECTED --> [*] : 清理
+REMOVED --> [*] : 清理
+REPLACED --> [*] : 清理
+@enduml

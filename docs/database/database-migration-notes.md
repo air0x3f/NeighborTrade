@@ -1,5 +1,9 @@
 # NeighborTrade 数据库迁移设计说明
 
+## V11-C · 2026-12-18
+
+[当前迁移与恢复手册](v11c-migration.md)覆盖 62 张表。V12 迁移与产品版本号独立。仅在隔离测试库和本版独立 Compose 库验证。下面保留各历史版本记录，不沿用旧版授权数量。
+
 ## V11-B 当前迁移与权限
 
 首次部署从 V1 顺序运行到 V11，V10 升级只应用 V11__product_engagement.sql。两组文件按字节一致，见 [SHA-256](../../database/MIGRATION-SHA256-current.txt)。历史文件不改。旧版说明按各自记录时间阅读。

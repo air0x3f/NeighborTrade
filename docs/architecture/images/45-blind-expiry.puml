@@ -1,0 +1,24 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+title 评价到期的租约处理
+participant Worker as W
+participant ReviewPeriods as P
+database MySQL as D
+participant Outbox as O
+W -> D : 领取 REVIEW_UNLOCK
+W -> P : 携带租约
+P -> D : 锁定主预约窗口
+P -> D : 检查到期、任务身份和租约
+alt 未解锁且到期
+P -> D : unlocked_at = due_at
+P -> O : 仅通知实际评价的接收人
+else 已解锁
+P --> W : 无重复写入
+end
+W -> D : 标记完成
+@enduml

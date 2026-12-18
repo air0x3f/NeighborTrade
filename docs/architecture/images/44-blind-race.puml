@@ -1,0 +1,23 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+title 并发提交 · 同一主预约
+actor 买家 as B
+participant ReviewService as S
+database MySQL as D
+actor 卖家 as V
+B -> S : 提交评价
+S -> D : 组、商品、预约、评价窗口依次加锁
+V -> S : 并发评价
+S -> D : 等待同一组和预约
+S -> D : 写买家评分和授权，提交
+S -> D : 获锁后重新校验参与者和期限
+S -> D : 写卖家评分和授权
+S -> D : 仅当未解锁时更新，发布两条解锁通知
+S --> V : 提交成功
+B -> S : 查看已解锁评价
+@enduml

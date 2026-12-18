@@ -1,0 +1,26 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+title 业务模块直接依赖 · 实线为源码引用
+[admin] --> [product]
+[admin] --> [user]
+[dispute] --> [reservation]
+[dispute] --> [notification]
+[dispute] --> [product]
+[product] --> [notification]
+[product] --> [user]
+[reservation] --> [notification]
+[reservation] --> [product]
+[reservation] --> [user]
+[review] --> [reservation]
+[review] --> [notification]
+[review] --> [user]
+[review] --> [product]
+[assistant]
+[reservation] ..> [ReviewPeriodPort]
+[review] ..|> [ReviewPeriodPort]
+@enduml

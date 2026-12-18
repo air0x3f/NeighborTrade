@@ -1,0 +1,22 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+title 用户社区功能结构
+rectangle "邻里易物" as site
+rectangle "个人中心" as me
+rectangle "公开主页" as home
+rectangle "关注动态" as feed
+rectangle "交易评价" as rating
+site --> me
+site --> home
+site --> feed
+site --> rating
+me --> [资料 / 头像 / 隐私]
+home --> [商品 / 评价 / 二维码]
+feed --> [粉丝 / 回关 / 上新提醒]
+rating --> [双盲 / 多维 / 回复与追加]
+@enduml

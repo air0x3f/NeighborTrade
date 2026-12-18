@@ -8,9 +8,9 @@
 | assistant | 4 |
 | dispute | 15 |
 | notification | 11 |
-| product | 74 |
+| product | 81 |
 | reservation | 38 |
-| review | 7 |
+| review | 13 |
 | user | 22 |
 
 ## 业务模块依赖
@@ -28,6 +28,7 @@
 - review → notification
 - review → product
 - review → reservation
+- review → user
 
 ## 路由候选
 
@@ -116,6 +117,20 @@
 | GET | /api/my/products/{productId}/audit-history | backend\src\main\java\com\neighbortrade\module\product\controller\SellerProductWorkflowController.java |
 | POST | /api/my/products/{productId}/list | backend\src\main\java\com\neighbortrade\module\product\controller\SellerProductWorkflowController.java |
 | POST | /api/my/products/{productId}/delist | backend\src\main\java\com\neighbortrade\module\product\controller\SellerProductWorkflowController.java |
+| POST | /api/my/avatars | backend\src\main\java\com\neighbortrade\module\product\engagement\AvatarController.java |
+| DELETE | /api/my/avatars | backend\src\main\java\com\neighbortrade\module\product\engagement\AvatarController.java |
+| GET | /api/my/avatars | backend\src\main\java\com\neighbortrade\module\product\engagement\AvatarController.java |
+| GET | /api/moderation/avatars | backend\src\main\java\com\neighbortrade\module\product\engagement\AvatarController.java |
+| PUT | /api/moderation/avatars/{id} | backend\src\main\java\com\neighbortrade\module\product\engagement\AvatarController.java |
+| GET | /api/people/{owner}/avatar/{id} | backend\src\main\java\com\neighbortrade\module\product\engagement\AvatarController.java |
+| GET | /api/avatars/{owner}/pending/{id} | backend\src\main\java\com\neighbortrade\module\product\engagement\AvatarController.java |
+| GET | /api/my/community | backend\src\main\java\com\neighbortrade\module\product\engagement\CommunityController.java |
+| PUT | /api/my/community | backend\src\main\java\com\neighbortrade\module\product\engagement\CommunityController.java |
+| PUT | /api/my/community/following/{target} | backend\src\main\java\com\neighbortrade\module\product\engagement\CommunityController.java |
+| DELETE | /api/my/community/following/{target} | backend\src\main\java\com\neighbortrade\module\product\engagement\CommunityController.java |
+| POST | /api/my/community/unfollow | backend\src\main\java\com\neighbortrade\module\product\engagement\CommunityController.java |
+| PUT | /api/my/community/following/{target}/alerts | backend\src\main\java\com\neighbortrade\module\product\engagement\CommunityController.java |
+| GET | /api/my/community/feed | backend\src\main\java\com\neighbortrade\module\product\engagement\CommunityController.java |
 | GET | /api/products/engagement | backend\src\main\java\com\neighbortrade\module\product\engagement\DiscoveryController.java |
 | POST | /api/products/{productId}/views | backend\src\main\java\com\neighbortrade\module\product\engagement\DiscoveryController.java |
 | GET | /api/products/hot | backend\src\main\java\com\neighbortrade\module\product\engagement\DiscoveryController.java |
@@ -136,6 +151,10 @@
 | DELETE | /api/my/searches | backend\src\main\java\com\neighbortrade\module\product\engagement\EngagementController.java |
 | GET | /api/my/analytics | backend\src\main\java\com\neighbortrade\module\product\engagement\EngagementController.java |
 | GET | /api/my/analytics/items | backend\src\main\java\com\neighbortrade\module\product\engagement\EngagementController.java |
+| GET | /api/people/identities | backend\src\main\java\com\neighbortrade\module\product\engagement\PeopleController.java |
+| GET | /api/people/{userId} | backend\src\main\java\com\neighbortrade\module\product\engagement\PeopleController.java |
+| GET | /api/people/{userId}/members | backend\src\main\java\com\neighbortrade\module\product\engagement\PeopleController.java |
+| GET | /api/people/{userId}/products | backend\src\main\java\com\neighbortrade\module\product\engagement\PeopleController.java |
 | POST | /api/reservations/{reservationId}/cancellation-requests | backend\src\main\java\com\neighbortrade\module\reservation\controller\CancellationController.java |
 | GET | /api/reservations/{reservationId}/cancellation-requests | backend\src\main\java\com\neighbortrade\module\reservation\controller\CancellationController.java |
 | GET | /api/cancellation-requests/{id} | backend\src\main\java\com\neighbortrade\module\reservation\controller\CancellationController.java |
@@ -174,6 +193,13 @@
 | GET | /api/my/handover-schedule | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeCoordinationController.java |
 | GET | /api/reservations/{reservation}/handover-events | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeCoordinationController.java |
 | POST | /api/reservations/{reservation}/handover-events | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeCoordinationController.java |
+| GET | /api/people/{userId}/credit | backend\src\main\java\com\neighbortrade\module\review\community\PublicCreditController.java |
+| GET | /api/people/{userId}/reviews | backend\src\main\java\com\neighbortrade\module\review\community\PublicCreditController.java |
+| GET | /api/my/review-center | backend\src\main\java\com\neighbortrade\module\review\community\ReviewCenterController.java |
+| POST | /api/reviews/{id}/reply | backend\src\main\java\com\neighbortrade\module\review\community\ReviewCenterController.java |
+| POST | /api/reviews/{id}/addendum | backend\src\main\java\com\neighbortrade\module\review\community\ReviewCenterController.java |
+| GET | /api/admin/reviews | backend\src\main\java\com\neighbortrade\module\review\community\ReviewCenterController.java |
+| PUT | /api/admin/reviews/{id}/hide | backend\src\main\java\com\neighbortrade\module\review\community\ReviewCenterController.java |
 | POST | /api/reservations/{reservationId}/reviews | backend\src\main\java\com\neighbortrade\module\review\controller\ReviewController.java |
 | GET | /api/reservations/{reservationId}/reviews | backend\src\main\java\com\neighbortrade\module\review\controller\ReviewController.java |
 | GET | /api/my/reviews | backend\src\main\java\com\neighbortrade\module\review\controller\ReviewController.java |

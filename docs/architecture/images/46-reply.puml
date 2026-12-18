@@ -1,0 +1,24 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+title 回复、追加与治理互斥
+actor 参与者 as U
+participant ReviewDiscussion as S
+database MySQL as D
+actor 管理员 as A
+U -> S : 提交回复或追加
+S -> D : 锁原评价并核对双方、解锁和治理状态
+alt 回复
+S -> D : 被评价人写 REPLY
+else 追加
+S -> D : 作者在解锁后 30 天内写 ADDENDUM
+end
+S -> D : 写审计及通知，提交
+A -> S : 隐藏并给出理由
+S -> D : 锁原评价，记录管理员、时间和理由
+S --> A : 正文与互动一起隐藏，评分保留
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+title 公开信用统计口径
+start
+:检查账号公开可用;
+:完成且商品 SOLD 的有效交易;
+:排除换物第二腿和组合次预约;
+:统计完成、出售、购买、换物与赠送;
+:仅计历史有效分和已解锁评分;
+if (有实际评分?) then (有)
+:综合均分、星级分布、4 星以上占比;
+:各维度独立忽略空值;
+else (无)
+:显示暂无足够评价;
+endif
+:仅从公开未隐藏正文汇总正向标签;
+:按样本数及比例授予信用标签;
+stop
+@enduml

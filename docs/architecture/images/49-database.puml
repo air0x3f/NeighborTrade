@@ -1,0 +1,68 @@
+@startsalt
+skinparam defaultFontName Microsoft YaHei
+{#
+<b>子表      |      <b>引用的父表及对应外键数      |      <b>外键约束数
+account_association_appeals      |      users ×2, account_association_cases      |      3
+account_association_cases      |      users ×5      |      5
+account_association_reexaminations      |      account_association_appeals, users ×2, account_association_cases      |      4
+appeals      |      users ×2, case_decisions      |      3
+audit_logs      |      users      |      1
+avatar_versions      |      users ×2      |      2
+browsing_preferences      |      users      |      1
+business_calendar_dates      |      business_calendar_releases      |      1
+business_calendar_releases      |      —      |      0
+cancellation_case_links      |      cancellation_requests, dispute_cases      |      2
+cancellation_requests      |      notifications, users ×2, reservations      |      4
+case_contact_records      |      dispute_cases, users ×2      |      3
+case_deadlines      |      notifications      |      1
+case_decisions      |      dispute_cases, users ×2      |      3
+case_statements      |      dispute_cases, users      |      2
+categories      |      categories      |      1
+community_profiles      |      users      |      1
+community_publications      |      products, users      |      2
+dispute_cases      |      users ×2, reservations      |      3
+evidence_links      |      evidences, users      |      2
+evidences      |      account_association_cases, dispute_cases, users      |      3
+exchange_proposals      |      users ×2, products ×2, reservations ×2      |      6
+exchange_snapshot_images      |      exchange_snapshots      |      1
+exchange_snapshots      |      products, exchange_proposals, users      |      3
+governance_outcomes      |      case_decisions ×2, users      |      3
+governance_window_events      |      governance_windows, users      |      2
+governance_windows      |      notifications, users, business_calendar_releases      |      3
+notification_delivery_attempts      |      notifications      |      1
+notifications      |      users      |      1
+product_activity_daily      |      products      |      1
+product_audits      |      users, products      |      2
+product_favorites      |      users, products      |      2
+product_footprints      |      users, products      |      2
+product_images      |      products      |      1
+product_price_events      |      products      |      1
+product_view_guards      |      products      |      1
+products      |      categories, users      |      2
+punishment_action_logs      |      users, punishments, punishment_suspension_requests      |      3
+punishment_approvals      |      users ×2, punishments      |      3
+punishment_suspension_requests      |      users ×3, punishments      |      4
+punishments      |      users ×2, case_decisions      |      3
+reexaminations      |      appeals, users ×2, case_decisions ×2      |      5
+reservation_bundle_items      |      reservations, reservation_bundles      |      2
+reservation_bundles      |      reservations, users      |      2
+reservation_resolutions      |      dispute_cases, users      |      2
+reservation_snapshot_images      |      reservation_snapshots      |      1
+reservation_snapshots      |      products, reservations, users      |      3
+reservation_waitlist      |      products, users, reservations      |      3
+reservations      |      users ×2, products      |      3
+review_details      |      reviews, users      |      2
+review_messages      |      reviews, users      |      2
+review_windows      |      reservations      |      1
+reviews      |      reservations, users ×2      |      3
+roles      |      —      |      0
+scheduled_tasks      |      —      |      0
+search_history      |      users      |      1
+search_samples      |      —      |      0
+trade_arrangements      |      users, reservations      |      2
+trade_handover_events      |      trade_arrangements, users, trade_handover_events      |      3
+user_follows      |      users ×2      |      2
+user_roles      |      users ×2, roles      |      3
+users      |      —      |      0
+}
+@endsalt

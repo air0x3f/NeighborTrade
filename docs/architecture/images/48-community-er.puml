@@ -1,0 +1,37 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+hide circle
+hide empty members
+title 社区和评价 · 外键从子表指向父表
+class "avatar_versions" as tavatar_versions #DBEEE1
+class "community_profiles" as tcommunity_profiles #DBEEE1
+class "community_publications" as tcommunity_publications #DBEEE1
+class "review_details" as treview_details #DBEEE1
+class "review_messages" as treview_messages #DBEEE1
+class "review_windows" as treview_windows #DBEEE1
+class "user_follows" as tuser_follows #DBEEE1
+class "users" as tusers
+class "reviews" as treviews
+class "reservations" as treservations
+class "products" as tproducts
+tavatar_versions --> tusers : 2 FK
+tcommunity_profiles --> tusers
+tcommunity_publications --> tproducts
+tcommunity_publications --> tusers
+tproducts --> tusers
+treservations --> tusers : 2 FK
+treservations --> tproducts
+treview_details --> treviews
+treview_details --> tusers
+treview_messages --> treviews
+treview_messages --> tusers
+treview_windows --> treservations
+treviews --> treservations
+treviews --> tusers : 2 FK
+tuser_follows --> tusers : 2 FK
+@enduml

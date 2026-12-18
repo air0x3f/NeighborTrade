@@ -1,0 +1,32 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #265943
+skinparam backgroundColor #FAFCFA
+title 头像提交、复核与资源回收
+actor 用户 as U
+participant AvatarService as A
+participant ProductImageStorage as S
+database MySQL as D
+actor 审核员 as R
+U -> A : 裁剪后上传
+A -> A : 格式、尺寸、解码校验
+A -> D : 锁定用户
+A -> S : 保存 320 和 80 像素 PNG
+A -> D : 替换旧待审版本，插入 PENDING
+alt 事务回滚
+A -> S : 回收本次写入
+else 提交成功
+R -> A : 决定和版本号
+A -> D : 同一用户锁，检查 PENDING
+alt 通过
+A -> D : 替换原公开版本，新头像 APPROVED
+else 驳回
+A -> D : REJECTED 和理由，旧头像继续公开
+end
+A -> D : 同事务记录审计和通知
+end
+A -> S : 周期清理终态文件
+@enduml
