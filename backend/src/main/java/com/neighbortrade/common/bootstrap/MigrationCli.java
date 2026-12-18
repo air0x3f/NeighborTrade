@@ -30,7 +30,7 @@ public final class MigrationCli {
             }
         }
         Flyway.configure().dataSource(url,"neighbortrade_migrator",migrator).locations("classpath:db/migration")
-                .target("12").baselineOnMigrate(false).cleanDisabled(true).load().migrate();
+                .target("13").baselineOnMigrate(false).cleanDisabled(true).load().migrate();
         String root=readSecret(System.getenv("BOOTSTRAP_ROOT_PASSWORD_FILE"));
         try(Connection connection=DriverManager.getConnection(url,"root",root)) {
             verifyServer(connection,url);
@@ -40,7 +40,7 @@ public final class MigrationCli {
                 applyRuntimeGrants(connection,new String(input.readAllBytes(),StandardCharsets.UTF_8),host);
             }
         }
-        System.out.println("V1-V12 validated/applied; runtime DML grants installed on 62 business tables. No migration credential is needed by the web runtime.");
+        System.out.println("V1-V13 validated/applied; runtime DML grants installed on 72 business tables. No migration credential is needed by the web runtime.");
     }
     static void validateTarget(String url) {
         if(url==null || !url.startsWith("jdbc:mysql://"))throw new IllegalArgumentException("Missing isolated JDBC target");
@@ -77,7 +77,7 @@ public final class MigrationCli {
             var match=pattern.matcher(line);if(!match.matches())throw new IllegalArgumentException("Unexpected statement in runtime grants");
             tables.add(match.group(1));
         }
-        if(tables.size()!=62 || tables.contains("flyway_schema_history"))throw new IllegalArgumentException("Expected exactly 62 business table grants");
+        if(tables.size()!=72 || tables.contains("flyway_schema_history"))throw new IllegalArgumentException("Expected exactly 72 business table grants");
         String grantee="'neighbortrade_app'@'"+host+"'";
         Set<String> dml=Set.of("SELECT","INSERT","UPDATE","DELETE");
         try(var statement=connection.prepareStatement("SELECT PRIVILEGE_TYPE FROM information_schema.USER_PRIVILEGES WHERE GRANTEE=? AND PRIVILEGE_TYPE<>'USAGE'")) {

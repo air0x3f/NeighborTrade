@@ -63,3 +63,13 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`community_publication
 GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`review_windows` TO 'neighbortrade_app'@'127.0.0.1';
 GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`review_details` TO 'neighbortrade_app'@'127.0.0.1';
 GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`review_messages` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`chat_threads` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`chat_members` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`chat_messages` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`chat_media` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`chat_settings` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`chat_blocks` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`chat_events` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`chat_reports` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`chat_records` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`chat_audit` TO 'neighbortrade_app'@'127.0.0.1';

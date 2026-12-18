@@ -52,8 +52,8 @@ def main():
                 call('/api/auditor/products/' + pid + '/approve', 'POST', {'note': '明确标注的本地演示样例，仅验证流程'}, tokens['auditor']); item['approved'] = True; save()
             if not item['listed']:
                 call('/api/my/products/' + pid + '/list', 'POST', token=token); item['listed'] = True; save()
-    if folder.name=='v11c':
-        print('V11-C samples ready.');return
+    if folder.name in ('v11c','v12'):
+        print('Variant samples ready.');return
     results = []
     for year in (2026, 2027):
         results.append({'year': year, 'result': call(f'/api/admin/calendars/{year}/verify-source', 'POST', token=tokens['admin'])})

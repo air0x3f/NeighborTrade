@@ -69,6 +69,12 @@ public class SnowflakeHighWaterMarkInitializer {
                 UNION ALL SELECT MAX(id) FROM notification_delivery_attempts
                 UNION ALL SELECT MAX(id) FROM case_deadlines
                 UNION ALL SELECT MAX(id) FROM scheduled_tasks
+                UNION ALL SELECT MAX(id) FROM chat_threads
+                UNION ALL SELECT MAX(id) FROM chat_messages
+                UNION ALL SELECT MAX(id) FROM chat_events
+                UNION ALL SELECT MAX(id) FROM chat_reports
+                UNION ALL SELECT MAX(id) FROM chat_records
+                UNION ALL SELECT MAX(id) FROM chat_audit
             ) all_snowflake_ids
             """;
 
