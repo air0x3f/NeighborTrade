@@ -18,6 +18,10 @@ import java.time.ZoneOffset;
 @Service
 public class NotificationOutboxService {
 
+    public record Published(String business,Long id,String type,String key) {}
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.context.ApplicationEventPublisher events;
+
     public static final String SEND_TASK = "SEND_NOTIFICATION";
 
     private final NotificationRepository notificationRepository;
@@ -71,6 +75,7 @@ public class NotificationOutboxService {
                 notificationId,
                 utcNow(),
                 "send-notification:" + notificationId);
+        if(events!=null)events.publishEvent(new Published(businessType,businessId,notificationType,dedupeKey));
         return notificationId;
     }
 

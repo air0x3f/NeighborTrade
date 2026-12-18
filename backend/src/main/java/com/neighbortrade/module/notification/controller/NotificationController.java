@@ -43,7 +43,7 @@ public class NotificationController {
             @AuthenticationPrincipal AuthenticatedUser principal,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
-            @RequestParam(required = false) String status) {
+            @RequestParam(required = false) String status,@RequestParam(required=false) String group) {
         if (page < 0) {
             throw new ApiException(ErrorCode.VALIDATION_ERROR, "page must not be negative");
         }
@@ -51,6 +51,6 @@ public class NotificationController {
             throw new ApiException(ErrorCode.VALIDATION_ERROR, "size must be between 1 and 100");
         }
         return ApiResponse.success(notificationService.myNotifications(
-                principal.id(), status, page, size));
+                principal.id(), status, page, size,group));
     }
 }

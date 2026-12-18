@@ -130,10 +130,25 @@ public class NotificationRepository {
                                                    String status,
                                                    int page,
                                                    int size) {
+        return findMyPage(recipientId,status,page,size,null);
+    }
+    public record NoticeChange(long recipient){}
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.context.ApplicationEventPublisher events;
+    public void changed(Long user){if(events!=null)events.publishEvent(new NoticeChange(user));}
+    public static final String GROUP_SQL="""
+        CASE WHEN notification_type LIKE 'REVIEW%' THEN 'review'
+        WHEN notification_type='PRODUCT_PRICE_DROP' THEN 'price'
+        WHEN notification_type IN ('NEW_FOLLOWER','FOLLOWED_PRODUCT') THEN 'social'
+        WHEN business_type IN ('RESERVATION','EXCHANGE','TRADE_ARRANGEMENT','CANCELLATION_REQUEST') THEN 'trade'
+        ELSE 'system' END
+        """;
+    public PageResponse<NotificationRow> findMyPage(Long recipientId,String status,int page,int size,String group) {
         String where = " FROM notifications WHERE recipient_id = ?"
                 + " AND (notification_type <> 'PRODUCT_PRICE_DROP' OR delivery_status='SENT')";
         List<Object> args = new ArrayList<>();
         args.add(recipientId);
+        if(group!=null && !group.isBlank()){where+=" AND ("+GROUP_SQL+")=?";args.add(group);}
         if (status != null && !status.isBlank()) {
             where += " AND delivery_status = ?";
             args.add(status);

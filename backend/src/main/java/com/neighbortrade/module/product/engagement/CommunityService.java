@@ -127,6 +127,8 @@ public class CommunityService {
             db.update("UPDATE user_follows SET active=0,notify_items=0 WHERE follower_id=? AND target_id=?",me,target);
         }else{
             active(target);active(me);
+            if(db.queryForObject("SELECT COUNT(*) FROM chat_blocks WHERE (owner=? AND peer=?) OR (owner=? AND peer=?)",
+                Integer.class,me,target,target,me)>0)throw new ApiException(ErrorCode.FORBIDDEN);
             int changed=db.update("""
                 UPDATE user_follows SET active=1,followed_at=UTC_TIMESTAMP(3)
                 WHERE follower_id=? AND target_id=? AND NOT active

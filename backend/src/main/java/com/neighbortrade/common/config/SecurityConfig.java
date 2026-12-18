@@ -60,6 +60,7 @@ public class SecurityConfig {
                                 "/api/auth/register",
                                 "/api/auth/login",
                                 "/api/health",
+                                "/api/chat/socket",
                                 "/actuator/health",
                                 "/actuator/info"
                         ).permitAll()

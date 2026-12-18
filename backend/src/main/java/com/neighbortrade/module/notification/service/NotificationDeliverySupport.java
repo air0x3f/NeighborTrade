@@ -35,6 +35,7 @@ public class NotificationDeliverySupport {
         if ("FAILED".equals(row.deliveryStatus())) return row;
         if (!"PENDING".equals(row.deliveryStatus())) throw new InvariantFailure("Unknown notification status");
         if (!notifications.markSent(row.id())) throw new InvariantFailure("Notification transition failed");
+        notifications.changed(row.recipientId());
         notifications.insertAttempt(ids.nextId(), row.id(), notifications.nextAttemptNo(row.id()), "SUCCESS", null, null);
         return notifications.findById(row.id()).orElseThrow();
     }

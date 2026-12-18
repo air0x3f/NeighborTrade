@@ -52,13 +52,16 @@ public class NotificationService {
                                                               String status,
                                                               int page,
                                                               int size) {
+        return myNotifications(recipientId,status,page,size,null);
+    }
+    public PageResponse<NotificationResponse> myNotifications(Long recipientId,String status,int page,int size,String group) {
         String normalizedStatus = status == null ? null : status.trim().toUpperCase(Locale.ROOT);
         if (normalizedStatus != null && (normalizedStatus.isBlank()
                 || (!normalizedStatus.equals("PENDING") && !normalizedStatus.equals("SENT") && !normalizedStatus.equals("FAILED")))) {
             throw new ApiException(ErrorCode.VALIDATION_ERROR, "status must be PENDING, SENT or FAILED");
         }
         PageResponse<NotificationRepository.NotificationRow> result =
-                notificationRepository.findMyPage(recipientId, normalizedStatus, page, size);
+                notificationRepository.findMyPage(recipientId, normalizedStatus, page, size,group);
         List<NotificationResponse> content = result.content().stream()
                 .map(row -> new NotificationResponse(
                         row.id(),
@@ -89,6 +92,7 @@ public class NotificationService {
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         if (!"SENT".equals(row.deliveryStatus())) throw new ApiException(ErrorCode.CONFLICT, "Only delivered notifications can be marked read");
         notificationRepository.markRead(notificationId, recipient);
+        notificationRepository.changed(recipient);
     }
 
     /** Called only by the persistent worker; all effects roll back if its claim is stale. */
