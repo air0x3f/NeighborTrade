@@ -222,8 +222,9 @@ onMounted(load);
             >
             <small v-if="owner">{{ sellerTrust(p as Product, "card") }}</small>
             <div class="product-card-bottom">
-              <strong>{{ tradePrice(p.price, p.intentType) }}</strong
-              ><span>查看详情</span>
+              <strong>{{ tradePrice(p.price, p.intentType) }}</strong><span
+                >查看详情</span
+              >
             </div>
           </div> </RouterLink
         ><PersonLink v-if="p.sellerId" class="nt-by" :id="p.sellerId" />
