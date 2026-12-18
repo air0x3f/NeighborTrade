@@ -89,8 +89,11 @@ public class EvidenceService {
             cases.audit(actor,"CASE_EVIDENCE_SUBMITTED","EVIDENCE",id,"owner="+owner+"; association="+association+"; sha256="+hash);return id;
         } catch(java.io.IOException|java.security.NoSuchAlgorithmException e) { throw new ApiException(ErrorCode.SERVICE_UNAVAILABLE,"Evidence storage unavailable"); }
     }
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.neighbortrade.common.contract.ChatEvidencePort chat;
     public Content download(AuthenticatedUser actor,long id) {
         var row=cases.store().one("SELECT * FROM evidences WHERE id=?",id);
+        if("CHAT".equals(row.get("storage_provider")))return new Content(chat.export(actor,id), "application/x-ndjson");
         if(row.get("dispute_case_id")!=null)cases.detail(actor,id(row,"dispute_case_id"));
         else {
             var parent=cases.store().one("SELECT * FROM account_association_cases WHERE id=?",id(row,"account_association_case_id"));
