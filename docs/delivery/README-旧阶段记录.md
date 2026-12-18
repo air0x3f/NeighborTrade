@@ -104,7 +104,7 @@ NeighborTrade/
 3. 按顺序执行 `database/migration/` 下的 V1 至 V7，或使用 Flyway `migrate`。
 4. 用 `database/README.md` 中的 SQL 检查 31 张表和关键索引。
 
-详细步骤、备份恢复、常见错误见 [database/README.md](database/README.md)。
+详细步骤、备份恢复、常见错误见 [database/README.md](../../database/README.md)。
 
 ## 后端工程骨架
 
@@ -132,7 +132,7 @@ mvn clean test
 mvn spring-boot:run
 ```
 
-详细配置、测试和 Flyway 版本限制见 [backend/README.md](backend/README.md)。
+详细配置、测试和 Flyway 版本限制见 [backend/README.md](../../backend/README.md)。
 
 ## 设计要点
 
@@ -166,10 +166,10 @@ mvn spring-boot:run
 
 详细记录：
 
-- [MySQL 8.4 + Flyway 专项报告](docs/database/mysql84-flyway-validation.md)
-- [跨版本验证结果](docs/database/validation-results.md)
-- [Flyway 命令输出](docs/database/mysql84-flyway-command-output.txt)
-- [MySQL 8.4 测试日志](docs/database/functional-test-log.txt)
+- [MySQL 8.4 + Flyway 专项报告](../database/mysql84-flyway-validation.md)
+- [跨版本验证结果](../database/validation-results.md)
+- [Flyway 命令输出](../database/mysql84-flyway-command-output.txt)
+- [MySQL 8.4 测试日志](../database/functional-test-log.txt)
 
 ## 下一步
 

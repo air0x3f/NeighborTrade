@@ -1,5 +1,9 @@
 # NeighborTrade 版本管理与核验
 
+## V11-C 版本范围
+
+开发分支 feature/v11c-user-community-credit，基线 v11.2.0 对应 956bbc1a087ce5d5d42797bb7088317a68af663e。用 git merge-base --is-ancestor v11.2.0 HEAD 验证继承，git log --reverse --oneline v11.2.0..HEAD 查看本轮记录。最终哈希及远端结果见本机 09-V11-C 的 03-Git与变更清单.md。不据迁移时间或源码时间推定提交周期。
+
 本项目于 2026-12-13 把已有 V10 工程首次纳入 Git。主分支为 `main`，带说明的标签 `v10-import` 标记导入基线。V1–V10 是数据库迁移序号，不能用来计算 Git 提交次数。12 月 19 日截止前，由本次导入开始的记录不足课程要求的六周。
 
 ## 在仓库根目录核对

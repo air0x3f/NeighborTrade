@@ -1,5 +1,21 @@
 # 本地部署与验证
 
+## V11-C 本机启动
+
+启动 Docker Desktop 的 Linux 引擎，在项目根目录执行以下命令。
+
+```powershell
+python scripts/v11c.py up
+python scripts/v11c.py status
+curl.exe -I http://127.0.0.1:18012/
+```
+
+项目名 neighbortrade-v11c，独立卷、镜像标签与 .secrets/v11c/。db、backend、frontend 均应 healthy，migrate 为一次性任务，正常结束即可。全新环境首次需要样例时运行 python scripts/v11c.py demo，本机已有样例，重启不必重复。停止仅运行 python scripts/v11c.py stop。端口占用先查进程归属，不切换到其他实例。升级前先读[备份与恢复](../database/v11c-migration.md)。
+
+## 历史环境与通用说明
+
+下文的 V11-B 环境仅适用于 v11.2.0 源码。
+
 本机 V11-B 已使用隔离项目 neighbortrade-v11b 与 http://127.0.0.1:18011 ，请按[交接步骤](../delivery/V11-B交接.md)设置进程环境变量后再执行命令。已有演示账号与商品的环境只需 up 和 status。下列默认端口和初始化命令仅适用于全新部署。不要把其他项目的卷关联到此检出目录。
 
 公开商品图片单独限流，每 IP 每秒 30 次，突发 60。其他 API 保留每秒 15 次、突发 30。登录注册保留每秒 2 次、突发 5。前端和二维码均经同源网关。上线前用 HTTPS 复测复制及系统分享。
