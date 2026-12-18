@@ -84,6 +84,7 @@ public class AuthService {
         user.setEmail(email);
         user.setPhone(phone);
         user.setPasswordHash(passwordEncoder.encode(request.password()));
+        com.neighbortrade.common.contract.PublicText.safe(request.displayName());
         user.setDisplayName(request.displayName().trim());
         // Registration can only create an ACTIVE USER. Status and roles are never
         // accepted from the client.

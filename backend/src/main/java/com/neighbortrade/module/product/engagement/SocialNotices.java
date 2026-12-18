@@ -24,7 +24,12 @@ public class SocialNotices implements BusinessTaskHandler,BusinessNotificationDe
         LEFT JOIN community_profiles c ON c.user_id=u.id
         WHERE v.product_id=? AND f.active AND f.notify_items AND f.followed_at<=v.published_at
         AND COALESCE(c.notify_items,1) AND COALESCE(c.preference,'ALL') IN ('ALL',p.intent_type)
-        AND """+" "+CommunityService.ACTIVE;
+        AND
+        """+CommunityService.ACTIVE+"""
+         AND NOT EXISTS(SELECT 1 FROM punishments ban WHERE ban.user_id=u.id AND ban.status='ACTIVE'
+             AND ban.scope_code='COMMUNICATION' AND ban.start_at<=UTC_TIMESTAMP(3)
+             AND (ban.is_permanent=1 OR ban.end_at>UTC_TIMESTAMP(3)))
+        """;
     private final JdbcTemplate db;
     private final SnowflakeIdGenerator ids;
     private final ScheduledTaskRepository tasks;

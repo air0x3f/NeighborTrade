@@ -101,4 +101,75 @@ class CommunityIntegrationTest extends CompletedTradeFixture {
             new MockMultipartFile("file","a.png","image/png",new byte[]{1,2}),new MockMultipartFile("file",new byte[0])))
             assertThatThrownBy(()->avatars.upload(buyer,file)).isInstanceOf(ApiException.class);
     }
+
+    @Test void concurrentUploadsOnlyOneCanBeApproved()throws Exception{
+        var result=race(()->avatars.upload(buyer,png()),()->avatars.upload(buyer,png()));
+        assertThat(result).allMatch(AvatarService.Version.class::isInstance);
+        var versions=avatars.list(buyer,0,10).content();
+        assertThat(versions).extracting(AvatarService.Version::state).containsExactly("PENDING","REPLACED");
+        long id=versions.get(0).id();
+        var decisions=race(()->{avatars.audit(seller,id,true,null);return true;},
+                           ()->{avatars.audit(outsider,id,false,"拒绝");return true;});
+        assertThat(decisions.stream().filter(ApiException.class::isInstance)).hasSize(1);
+        avatars.remove(buyer);avatars.clean();
+        assertThat(count("SELECT COUNT(*) FROM avatar_versions WHERE cleaned_at IS NOT NULL AND user_id=?",buyer)).isEqualTo(2);
+    }
+    @Test void oversizedAndExcessiveDimensionsCannotCreatePendingVersions()throws Exception{
+        var out=new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(4097,10,1),"png",out);
+        for(byte[] bytes:List.of(out.toByteArray(),new byte[4194305]))
+            assertThatThrownBy(()->avatars.upload(buyer,new MockMultipartFile("file","x.png","image/png",bytes))).isInstanceOf(ApiException.class);
+        assertThat(avatars.list(buyer,0,10).totalElements()).isZero();
+    }
+    @Test void suspendedMemberGoneAndLimitedEndpointsGuarded()throws Exception{
+        service.follow(buyer,seller,true);
+        jdbc.update("UPDATE users SET status='SUSPENDED' WHERE id=?",seller);
+        assertThat(service.mine(buyer).followingCount()).isZero();
+        assertThatThrownBy(()->service.profile(buyer,seller)).isInstanceOf(ApiException.class);
+        mvc.perform(get("/api/moderation/avatars").header("Authorization",token(buyer))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/admin/reviews").header("Authorization",token(buyer))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/people/"+seller)).andExpect(status().isNotFound());
+    }
+    @Test void unsubscribeBeforeDeliverySuppressesOldNotice(){
+        service.follow(buyer,seller,true);service.alerts(buyer,seller,true);runDue();
+        tx.executeWithoutResult(s->social.listed(product));
+        assertThat(executor.runOne()).isTrue();
+        assertThat(count("SELECT COUNT(*) FROM notifications WHERE notification_type='FOLLOWED_PRODUCT' AND delivery_status='PENDING' AND business_id=?",product)).isOne();
+        service.follow(buyer,seller,false);runDue();
+        assertThat(count("SELECT COUNT(*) FROM notifications WHERE notification_type='FOLLOWED_PRODUCT' AND delivery_status='FAILED' AND business_id=?",product)).isOne();
+    }
+    @Test void disabledAlertsDoNotPreventFeed(){
+        service.follow(buyer,seller,true);
+        tx.executeWithoutResult(s->social.listed(product));runDue();
+        assertThat(count("SELECT COUNT(*) FROM notifications WHERE notification_type='FOLLOWED_PRODUCT' AND business_id=?",product)).isZero();
+        assertThat(service.feed(buyer,seller,"SALE",0,10).totalElements()).isOne();
+        assertThat(service.feed(buyer,seller,"GIFT",0,10).totalElements()).isZero();
+    }
+
+    @Test void legacyNameCannotBypassPublicTextRules()throws Exception{
+        mvc.perform(put("/api/auth/profile").header("Authorization",token(buyer)).contentType("application/json")
+            .content("{\"displayName\":\"联系 13812345678\"}")).andExpect(status().isBadRequest());
+        assertThat(service.profile(seller,buyer).user().displayName()).isEqualTo("Completion tester");
+    }
+    @Test void storefrontPagesBeyondSixAndLegacyRailStaysShort()throws Exception{
+        var added=new ArrayList<Long>();
+        try{
+            for(int i=0;i<9;i++){
+                long pid=ids.nextId();added.add(pid);
+                jdbc.update("""
+                    INSERT INTO products(id,seller_id,category_id,title,description,price,condition_code,
+                        province_code,city_code,district_code,location_text,audit_status,listing_status,published_at)
+                    VALUES (?,?,?,?,'test description',20,'GOOD','310000','310100','310101','Shanghai','APPROVED','LISTED',UTC_TIMESTAMP(3))
+                    """,pid,seller,category,"Extra fixture "+i);
+            }
+            mvc.perform(get("/api/people/"+seller+"/products?size=8&page=0&availability=FREE"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.content.length()").value(8));
+            mvc.perform(get("/api/people/"+seller+"/products?size=8&page=1&availability=FREE"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.content.length()").value(1));
+            mvc.perform(get("/api/products?sellerId="+seller+"&size=8"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.content.length()").value(6));
+        }finally{
+            for(long pid:added)jdbc.update("DELETE FROM products WHERE id=? AND seller_id=?",pid,seller);
+        }
+    }
 }

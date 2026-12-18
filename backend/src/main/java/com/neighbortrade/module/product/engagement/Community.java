@@ -33,10 +33,7 @@ public final class Community {
     public record Post(long productId,long sellerId,String title,String coverImageUrl,java.math.BigDecimal price,
                        String intentType,String conditionCode,String locationText,Instant publishedAt) {}
     public static void page(int page,int size) {check(page>=0 && page<=100000 && size>=1 && size<=50);}
-    public static void safe(String text) {
-        check(text==null || (!text.matches("(?is).*(?:[<>]|[\\w.+-]+@[\\w.-]+|(?:\\d[ -]*){8}|(?:微信|电话|住址|qq)[:：\\s]*[a-z0-9]+).*")
-                && text.chars().noneMatch(i->Character.isISOControl(i)&&i!='\n'&&i!='\r')));
-    }
+    public static void safe(String text){com.neighbortrade.common.contract.PublicText.safe(text);}
     public static Instant instant(java.sql.ResultSet rs,String col) throws java.sql.SQLException {
         var t=rs.getObject(col,LocalDateTime.class);return t==null?null:t.toInstant(ZoneOffset.UTC);
     }

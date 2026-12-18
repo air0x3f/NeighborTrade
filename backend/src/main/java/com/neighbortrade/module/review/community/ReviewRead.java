@@ -24,13 +24,13 @@ public class ReviewRead {
     private final CommunityService people;
     public ReviewRead(JdbcTemplate db,CommunityService people){this.db=db;this.people=people;}
     public record Text(String body,Instant createdAt){}
-    public record Detail(int rating,String content,Instant createdAt,Integer accuracy,Integer conditionMatch,
+    public record ReviewDetail(int rating,String content,Instant createdAt,Integer accuracy,Integer conditionMatch,
                          Integer communication,Integer punctuality,Integer fulfillment,List<String> tags,
                          Text reply,Text addendum){}
-    public record Published(Long authorId,String tradeType,String role,Detail detail){}
-    public record Moderation(long reviewId,long revieweeId,Detail detail){}
+    public record Published(Long authorId,String tradeType,String role,ReviewDetail detail){}
+    public record Moderation(long reviewId,long revieweeId,ReviewDetail detail){}
     public record PrivateReview(long id,boolean anonymous,boolean publicBody,boolean hidden,boolean canReply,
-            boolean canAdd,Detail detail){}
+            boolean canAdd,ReviewDetail detail){}
     public record Trade(long reservationId,long partnerId,String title,String tradeType,boolean buyer,boolean mail,
             Instant dueAt,Instant unlockedAt,boolean canWrite,boolean waiting,PrivateReview sent,PrivateReview received){}
     private static String cols(String a){
@@ -41,16 +41,18 @@ public class ReviewRead {
         return " LEFT JOIN review_details d ON d.review_id="+a+".id LEFT JOIN review_messages l ON l.review_id="+a+
             ".id AND l.kind='REPLY' LEFT JOIN review_messages h ON h.review_id="+a+".id AND h.kind='ADDENDUM' ";
     }
-    private Detail detail(ResultSet s)throws SQLException{
+    private ReviewDetail detail(ResultSet s)throws SQLException{
         String tags=s.getString("tags");
-        return new Detail(s.getInt("rating"),s.getString("content"),instant(s,"created_at"),
+        return new ReviewDetail(s.getInt("rating"),s.getString("content"),instant(s,"created_at"),
             s.getObject("accuracy",Integer.class),s.getObject("condition_match",Integer.class),s.getObject("communication",Integer.class),
             s.getObject("punctuality",Integer.class),s.getObject("fulfillment",Integer.class),
             tags==null||tags.isEmpty()?List.of():List.of(tags.split(",")),
             s.getString("reply")==null?null:new Text(s.getString("reply"),instant(s,"replied_at")),
             s.getString("addition")==null?null:new Text(s.getString("addition"),instant(s,"added_at")));
     }
-    private static final String SHARED=VALID_JOIN+messages("r")+PRIMARY+" WHERE d.public_body AND "+UNIQUE+VISIBLE;
+    private static final String SHARED=VALID_JOIN+messages("r")+PRIMARY+
+            " JOIN review_windows published_window ON published_window.reservation_id=rv.id"+
+            " WHERE d.public_body AND published_window.unlocked_at IS NOT NULL AND "+UNIQUE;
     public PageResponse<Published> published(long uid,String filter,int page,int size){
         page(page,size);people.active(uid);
         String where=SHARED+" AND r.reviewee_id=? AND "+switch(filter){

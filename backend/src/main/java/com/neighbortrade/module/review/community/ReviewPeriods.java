@@ -106,6 +106,8 @@ public class ReviewPeriods implements ReviewPeriodPort,BusinessTaskHandler {
     public void execute(ClaimedTask claim){
         long id=claim.businessId();
         if(!lock(id))return;
+        if(db.queryForObject("SELECT COUNT(*) FROM review_windows WHERE reservation_id=? AND unlocked_at IS NULL AND due_at>UTC_TIMESTAMP(3)",Integer.class,id)>0)
+            throw new IllegalStateException("Review task is not due");
         var task=tasks.lockById(claim.id()).orElseThrow();
         if(!tasks.ownsLease(task,claim))throw new NotificationDeliverySupport.StaleLease();
         if(!"REVIEW".equals(task.businessType())||!Objects.equals(task.businessId(),id)||!supports(task.taskType())

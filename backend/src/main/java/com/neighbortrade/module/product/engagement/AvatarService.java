@@ -77,6 +77,7 @@ public class AvatarService {
         });
     }
     public Version upload(long me,MultipartFile file){
+        if(file==null)throw new ApiException(ErrorCode.VALIDATION_ERROR);
         var image=decode(file);
         service.lock(me);
         long id=ids.nextId();

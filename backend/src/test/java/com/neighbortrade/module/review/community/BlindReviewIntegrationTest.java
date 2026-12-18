@@ -106,4 +106,32 @@ class BlindReviewIntegrationTest extends CompletedTradeFixture {
         assertThat(PublicCredit.badges(trades,new PublicCredit.Ratings(null,null,null,null,null,20,95L,19,0))).hasSize(5);
         assertThat(PublicCredit.badges(trades,new PublicCredit.Ratings(null,null,null,null,null,9,100L,9,0))).doesNotContain("好评卖家");
     }
+
+    @Test void oldOrderHasPrivateTextNoNewRatingOrWindow(){
+        jdbc.update("UPDATE reservations SET status='COMPLETED',closed_at=UTC_TIMESTAMP(3) WHERE id=?",reservation);
+        jdbc.update("UPDATE products SET listing_status='SOLD' WHERE id=?",product);
+        reviews.create(actor(buyer),reservation,4,"历史正文");
+        assertThat(row(seller).received().detail().content()).isEqualTo("历史正文");
+        assertThat(row(seller).dueAt()).isNull();
+        assertThat(credit.report(seller).summary().fourStarCount()).isOne();
+        assertThat(credit.report(seller).ratings().accuracy()).isNull();
+        assertThat(read.published(seller,"ALL",0,12).content()).isEmpty();
+    }
+    @Test void deadlineAndLateWriterRaceDoNotDoubleNotify()throws Exception{
+        complete();rate();runDue();
+        jdbc.update("UPDATE review_windows SET due_at=UTC_TIMESTAMP(3) WHERE reservation_id=?",reservation);
+        jdbc.update("UPDATE scheduled_tasks SET scheduled_at=UTC_TIMESTAMP(3) WHERE task_type='REVIEW_UNLOCK' AND business_id=?",reservation);
+        var raceResult=race(()->{unlock();return true;},executor::runOne);runDue();
+        assertThat(raceResult).anyMatch(ApiException.class::isInstance);
+        assertThat(count("SELECT COUNT(*) FROM reviews WHERE reservation_id=?",reservation)).isOne();
+        assertThat(count("SELECT COUNT(*) FROM notifications WHERE business_id=? AND notification_type='REVIEW_UNLOCKED'",reservation)).isOne();
+        assertThat(row(seller).canWrite()).isFalse();
+    }
+    @Test void expiredAddendumAndChangedConsentRejected(){
+        complete();long id=rate();unlock();
+        assertThatThrownBy(()->reviews.create(actor(buyer),reservation,2,"演示评价")).isInstanceOf(ApiException.class);
+        jdbc.update("UPDATE review_windows SET unlocked_at=UTC_TIMESTAMP(3)-INTERVAL 31 DAY WHERE reservation_id=?",reservation);
+        assertThat(row(buyer).sent().canAdd()).isFalse();
+        assertThatThrownBy(()->messages.post(actor(buyer),id,false,"补充")).isInstanceOf(ApiException.class);
+    }
 }

@@ -28,6 +28,7 @@ public class SnowflakeHighWaterMarkInitializer {
             SELECT COALESCE(MAX(high_water), 0)
             FROM (
                 SELECT MAX(id) AS high_water FROM users
+                UNION ALL SELECT MAX(id) FROM avatar_versions
                 UNION ALL SELECT MAX(id) FROM products
                 UNION ALL SELECT MAX(id) FROM product_images
                 UNION ALL SELECT MAX(id) FROM product_audits

@@ -18,7 +18,7 @@ import com.neighbortrade.module.product.engagement.AvatarService.Version;
 public class AvatarController {
     private final AvatarService service;
     public AvatarController(AvatarService service){this.service=service;}
-    public record Decision(@NotNull Boolean approved,String reason){}
+    public record AvatarDecision(@NotNull Boolean approved,String reason){}
     @PostMapping(value="/my/avatars",consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('USER') and @accountAccessService.requireCapability(#p0, 'COMMUNICATION')")
     public ApiResponse<Version> upload(@AuthenticationPrincipal AuthenticatedUser actor,@RequestPart MultipartFile file){
@@ -41,7 +41,7 @@ public class AvatarController {
     }
     @PutMapping("/moderation/avatars/{id}")
     @PreAuthorize("hasAnyRole('AUDITOR','ADMIN')")
-    public ApiResponse<Boolean> decide(@AuthenticationPrincipal AuthenticatedUser actor,@PathVariable long id,@Valid @RequestBody Decision request){
+    public ApiResponse<Boolean> decide(@AuthenticationPrincipal AuthenticatedUser actor,@PathVariable long id,@Valid @RequestBody AvatarDecision request){
         service.audit(actor.id(),id,request.approved(),request.reason());return ApiResponse.success(true);
     }
     private ResponseEntity<byte[]> png(byte[] bytes){

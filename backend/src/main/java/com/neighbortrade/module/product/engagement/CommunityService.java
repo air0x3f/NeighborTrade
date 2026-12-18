@@ -18,13 +18,15 @@ import static com.neighbortrade.module.product.engagement.EngagementRepository.*
 @Service
 @Transactional(isolation=Isolation.READ_COMMITTED)
 public class CommunityService {
+    private final com.neighbortrade.module.user.service.AccountAccessService access;
     final JdbcTemplate db;
     final NamedParameterJdbcTemplate sql;
     final EngagementRepository products;
     final SnowflakeIdGenerator ids;
     final NotificationOutboxService notices;
     public CommunityService(JdbcTemplate db,NamedParameterJdbcTemplate sql,EngagementRepository products,
-                            SnowflakeIdGenerator ids,NotificationOutboxService notices){
+                            SnowflakeIdGenerator ids,NotificationOutboxService notices,com.neighbortrade.module.user.service.AccountAccessService access){
+        this.access=access;
         this.db=db;this.sql=sql;this.products=products;this.ids=ids;this.notices=notices;
     }
 
@@ -71,6 +73,12 @@ public class CommunityService {
         if(!interests.isEmpty())check(sql.queryForObject("SELECT COUNT(DISTINCT name) FROM categories WHERE id IN (:cats) AND name IN (:names)",
                 products.params().addValue("names",interests),Integer.class)==interests.size());
         lock(id);
+        // A restricted account retains its privacy controls but cannot change public copy.
+        if(!access.access(id).canCommunicate()){
+            Settings old=mine(id).settings();
+            if(!s.displayName().equals(old.displayName())||!s.bio().equals(old.bio())||!s.signature().equals(old.signature())
+                    ||!s.city().equals(old.city()))throw new ApiException(ErrorCode.ACCOUNT_RESTRICTED);
+        }
         db.update("UPDATE users SET display_name=? WHERE id=?",s.displayName().strip(),id);
         db.update("INSERT INTO community_profiles(user_id) VALUES (?) ON DUPLICATE KEY UPDATE user_id=user_id",id);
         db.update("""
