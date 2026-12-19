@@ -1,13 +1,7 @@
 package com.neighbortrade.module.chat;
 
 import com.neighbortrade.common.api.*;
-import com.neighbortrade.common.exception.ApiException;
-import com.neighbortrade.common.id.SnowflakeIdGenerator;
 import com.neighbortrade.security.authentication.AuthenticatedUser;
-import com.neighbortrade.module.user.service.AccountAccessService;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 import java.time.*;
 import java.util.*;
@@ -40,7 +34,7 @@ public class ChatController {
     }
     @GetMapping("/blocks")
     public ApiResponse<List<Map<String,Object>>> blocks(@AuthenticationPrincipal AuthenticatedUser a){
-        return success(store.rows("SELECT peer AS peerId,since FROM chat_blocks WHERE owner=? ORDER BY since DESC",a.id()));
+        return success(store.blocks(a.id()));
     }
     @PutMapping("/blocks/{peer}")
     public ApiResponse<Void> block(@AuthenticationPrincipal AuthenticatedUser a,@PathVariable long peer,@RequestParam boolean on){
@@ -48,13 +42,7 @@ public class ChatController {
     }
     @GetMapping("/unread")
     public ApiResponse<Map<String,Long>> unread(@AuthenticationPrincipal AuthenticatedUser a){
-        var result=new LinkedHashMap<String,Long>();
-        result.put("chat",messages.unread(a.id()));
-        store.db().query("SELECT "+com.neighbortrade.module.notification.repository.NotificationRepository.GROUP_SQL+"""
-            k,COUNT(*) n FROM notifications
-            WHERE recipient_id=? AND delivery_status='SENT' AND read_at IS NULL GROUP BY k
-            """,rs->{result.put(rs.getString(1),rs.getLong(2));},a.id());
-        return success(result);
+        return success(messages.summary(a.id()));
     }
     @GetMapping("/inbox")
     public ApiResponse<List<Map<String,Object>>> inbox(@AuthenticationPrincipal AuthenticatedUser a,
@@ -76,10 +64,7 @@ public class ChatController {
     }
     @PostMapping("/read-all")
     public ApiResponse<Void> markAll(@AuthenticationPrincipal AuthenticatedUser a){
-        var snapshot=store.db().query("""
-            SELECT IF(t.a=h.user_id,t.b,t.a),t.last_seq FROM chat_members h JOIN chat_threads t ON h.thread_id=t.id
-            WHERE h.user_id=? AND h.read_seq<t.last_seq
-            """,(rs,n)->new ChatStore.Cursor(rs.getLong(1),rs.getLong(2),true),a.id());
+        var snapshot=store.unreadCursors(a.id());
         for(int i=0;i<snapshot.size();i+=100)store.mark(a.id(),snapshot.subList(i,Math.min(i+100,snapshot.size())));
         return success(null);
     }

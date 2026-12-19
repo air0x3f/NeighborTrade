@@ -239,4 +239,55 @@ class ChatIntegrationTest extends CompletedTradeFixture {
         assertThat(all().get(0).get("kind")).isEqualTo("SYSTEM");
         denied(()->chat.recall(buyer,seller,num(all().get(0),"seq")));
     }
+
+    private boolean markMyChatsRead() throws Exception {
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/chat/read-all")
+                .header("Authorization",token(seller))).andExpect(status().isOk());
+        return true;
+    }
+
+    @Test void markAllRacingSendNeverHidesFutureMessages() throws Exception {
+        send("first");
+        var outcomes=race(()->markMyChatsRead(),()->send("racing"));
+        assertThat(outcomes).noneMatch(Throwable.class::isInstance);
+        long seen=num(chat.state(seller,buyer),"seen");
+        assertThat(seen).isBetween(1L,2L);
+        send("after");
+        assertThat(chat.unread(seller)).isEqualTo(3-seen);
+        markMyChatsRead();
+        assertThat(chat.unread(seller)).isZero();
+    }
+
+    @Test void recallCollectsOnlyUnprotectedMedia() throws Exception {
+        var buf=new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(9,10,1),"png",buf);
+        var media=chat.prepare(new MockMultipartFile("file",buf.toByteArray()));
+        var draft=draft(null);
+        long id=num(chat.send(actor(buyer),seller,draft,media),"id");
+        chat.recall(buyer,seller,1);
+        assertThat(s.count("SELECT COUNT(*) FROM chat_media WHERE message_id=?",id)).isZero();
+        assertThat(num(chat.send(actor(buyer),seller,draft,media),"id")).isEqualTo(id);
+        denied(()->chat.file(buyer,id,false));
+        denied(()->chat.prepare(new MockMultipartFile("file",new byte[4194305])));
+    }
+
+    @Test void delistedProductSnapshotHiddenAcrossHistorySearchAndInbox() {
+        s.save(seller,new Preferences("ALL",false,true,true,false,true,List.of(),0));
+        chat.send(actor(buyer),seller,new ChatMessages.Draft("withdraw-item",null,product,null,null,true),null);
+        assertThat(chat.inbox(seller,"",false,0,false).get(0).get("productId")).isNotNull();
+        jdbc.update("UPDATE products SET listing_status='DELISTED' WHERE id=?",product);
+        assertThat(all().get(0).get("card")).isNull();
+        assertThat(chat.inbox(seller,"",false,0,false).get(0).get("productId")).isNull();
+        assertThat(chat.search(seller,buyer,"","PRODUCT",null,null,0).get(0).get("body")).isNull();
+    }
+    @Test void onlyRecipientGetsNewMessageAlertAndDoubleBlockIsSafe() {
+        send("hello");
+        assertThat(s.count("SELECT COUNT(*) FROM chat_events WHERE recipient=? AND event_type='MESSAGE_CREATED'",buyer)).isZero();
+        assertThat(s.count("SELECT COUNT(*) FROM chat_events WHERE recipient=? AND event_type='MESSAGE_CREATED'",seller)).isOne();
+        s.block(buyer,seller,true);
+        s.block(buyer,seller,true);
+        denied(()->send("blocked"));
+        denied(()->chat.send(actor(seller),buyer,draft("blocked"),null));
+        assertThat(size()).isOne();
+    }
 }

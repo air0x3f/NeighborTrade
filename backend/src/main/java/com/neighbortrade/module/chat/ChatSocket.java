@@ -1,13 +1,7 @@
 package com.neighbortrade.module.chat;
 
 import com.neighbortrade.common.api.*;
-import com.neighbortrade.common.exception.ApiException;
-import com.neighbortrade.common.id.SnowflakeIdGenerator;
 import com.neighbortrade.security.authentication.AuthenticatedUser;
-import com.neighbortrade.module.user.service.AccountAccessService;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 import java.time.*;
 import java.util.*;
@@ -21,7 +15,6 @@ import org.springframework.web.socket.server.HandshakeInterceptor;
 import org.springframework.web.socket.config.annotation.*;
 import org.springframework.web.socket.handler.*;
 import java.util.concurrent.*;
-import java.net.URI;
 
 @Configuration
 @EnableWebSocket
@@ -122,6 +115,7 @@ public class ChatSocket extends TextWebSocketHandler implements WebSocketConfigu
             String data=s.encode(payload);
             for(var ws:online.values())if(auth(ws).uid==to){
                 if(!valid(auth(ws))){close(ws);continue;}
+                if("MESSAGE_CREATED".equals(event.get("event_type")) && s.count("SELECT COUNT(*) FROM chat_messages WHERE thread_id=? AND seq=? AND recalled IS NOT NULL",event.get("thread_id"),event.get("seq"))>0)continue;
                 if("MESSAGE_READ".equals(event.get("event_type")) && s.count("""
                     SELECT COUNT(*) FROM chat_members h JOIN chat_settings p ON p.user_id=h.user_id
                     WHERE h.thread_id=? AND h.user_id<>? AND p.receipts=0

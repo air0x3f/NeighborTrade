@@ -2,11 +2,7 @@ package com.neighbortrade.module.chat;
 
 import com.neighbortrade.common.api.*;
 import com.neighbortrade.common.exception.ApiException;
-import com.neighbortrade.common.id.SnowflakeIdGenerator;
 import com.neighbortrade.security.authentication.AuthenticatedUser;
-import com.neighbortrade.module.user.service.AccountAccessService;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 import java.time.*;
@@ -102,7 +98,8 @@ public class ChatMessages {
             VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
             """,id,thread,seq,me,key,hash,kind,body,d.quote,d.productId,d.tradeId,snapshot);
         if(media!=null)s.db().update("INSERT INTO chat_media VALUES(?,?,?,?)",id,media.thumb,media.full,sha(media.full));
-        s.both(me,peer,"MESSAGE_CREATED",thread,seq);
+        s.emit(me,"CONVERSATION_UPDATED",thread,seq);
+        s.emit(peer,"MESSAGE_CREATED",thread,seq);
         return Map.of("id",id,"seq",seq);
     }
     long advance(long thread,boolean ordinary){
@@ -114,18 +111,32 @@ public class ChatMessages {
     public void recall(long me,long peer,long seq){
         s.pair(me,peer);
         Long thread=s.thread(me,peer,true);allow(thread!=null);
-        var m=s.one("SELECT author,recalled FROM chat_messages WHERE thread_id=? AND seq=? FOR UPDATE",thread,seq);
+        var m=s.one("SELECT id,author,recalled FROM chat_messages WHERE thread_id=? AND seq=? FOR UPDATE",thread,seq);
         allow(m.get("author")!=null && num(m,"author")==me);
         if(m.get("recalled")!=null)return;
         conflict(s.db().update("""
             UPDATE chat_messages SET recalled=UTC_TIMESTAMP(3) WHERE thread_id=? AND seq=? AND sent>UTC_TIMESTAMP(3)-INTERVAL 2 MINUTE
             """,thread,seq)==1);
+        // freeze() and recall() serialize on the same thread. Never drop a protected original.
+        s.db().update("""
+            DELETE FROM chat_media WHERE message_id=? AND NOT EXISTS(
+              SELECT 1 FROM chat_records WHERE message_id=?)
+            """,m.get("id"),m.get("id"));
         s.both(me,peer,"MESSAGE_RECALLED",thread,seq);
     }
     static final String UNREAD="""
         (SELECT COUNT(*) FROM chat_messages u WHERE u.thread_id=h.thread_id
         AND u.seq>h.read_seq AND u.author<>h.user_id AND u.recalled IS NULL)
         """;
+    Map<String,Long> summary(long user){
+        var result=new LinkedHashMap<String,Long>();
+        result.put("chat",unread(user));
+        s.db().query("SELECT "+com.neighbortrade.module.notification.repository.NotificationRepository.GROUP_SQL+"""
+            k,COUNT(*) n FROM notifications
+            WHERE recipient_id=? AND delivery_status='SENT' AND read_at IS NULL GROUP BY k
+            """,rs->{result.put(rs.getString(1),rs.getLong(2));},user);
+        return result;
+    }
     long unread(long me){
         return s.count("SELECT COALESCE(SUM("+UNREAD+"),0) FROM chat_members h WHERE user_id=? AND NOT hidden",me);
     }
@@ -138,12 +149,17 @@ public class ChatMessages {
         require(page>=0 && page<=10000 && q.length()<=60);
         return s.rows("""
             SELECT t.id,t.last_seq AS latest,t.bumped,h.read_seq AS seen,h.pinned+0 AS pinned,h.muted+0 AS muted,
-            u.display_name AS name,u.id AS peerId,m.product_id AS productId,
+            u.display_name AS name,u.id AS peerId,p.id AS productId,
+            (SELECT i.id FROM product_images i WHERE i.product_id=p.id ORDER BY i.is_cover DESC,i.sort_order,i.id LIMIT 1) AS coverId,
             """+UNREAD+" AS unread,IF(COALESCE(pref.preview,0),"+SUMMARY+",'私聊消息') AS summary "+"""
             FROM chat_members h JOIN chat_threads t ON h.thread_id=t.id
             JOIN users u ON u.id=IF(t.a=h.user_id,t.b,t.a)
             JOIN chat_messages m ON m.thread_id=t.id AND m.seq=t.last_seq
             LEFT JOIN chat_settings pref ON pref.user_id=h.user_id
+            LEFT JOIN (products p JOIN users s ON s.id=p.seller_id JOIN categories c ON c.id=p.category_id)
+            ON p.id=m.product_id AND m.recalled IS NULL AND COALESCE(pref.preview,0)=1 AND
+            """+PUBLIC_VISIBILITY_SQL+"""
+
             WHERE h.user_id=? AND h.hidden=? AND LOCATE(?,u.display_name)>0
             HAVING unread>=? ORDER BY pinned DESC,t.bumped DESC,t.id DESC LIMIT 40 OFFSET ?
             """,me,hidden,q,unread?1:0,page*40);
@@ -152,7 +168,7 @@ public class ChatMessages {
         SELECT m.id,m.thread_id AS threadId,m.seq,m.author AS authorId,m.kind,m.sent,m.recalled,
         IF(m.recalled IS NULL,m.body,NULL) AS body,IF(m.recalled IS NULL,m.quote_seq,NULL) AS quote,
         IF(m.recalled IS NULL,m.product_id,NULL) AS productId,IF(m.recalled IS NULL,m.trade_id,NULL) AS tradeId,
-        IF(m.recalled IS NULL,m.card,NULL) AS card,
+        IF(p.id IS NOT NULL,m.card,NULL) AS card,
         IF(m.recalled IS NULL,q.author,NULL) AS quotedById,
         CASE WHEN m.recalled IS NOT NULL OR q.id IS NULL THEN NULL WHEN q.recalled IS NOT NULL THEN '原消息已撤回'
         WHEN q.kind='IMAGE' THEN '[图片]' WHEN q.kind='PRODUCT' THEN '[商品]' ELSE LEFT(q.body,60) END AS quoted,
@@ -188,10 +204,14 @@ public class ChatMessages {
         require(page>=0 && page<=1000 && q.length()<=100 && Set.of("","TEXT","PRODUCT","IMAGE","SYSTEM").contains(kind));
         return s.rows("""
             SELECT m.id, m.seq,m.kind,m.sent,IF(t.a=h.user_id,t.b,t.a) AS peerId,
-            IF(m.kind='TEXT',m.body,IF(m.kind='PRODUCT',JSON_UNQUOTE(JSON_EXTRACT(m.card,'$.title')),m.body)) AS body
+            IF(m.kind='TEXT',m.body,IF(m.kind='PRODUCT',IF(p.id IS NULL,NULL,JSON_UNQUOTE(JSON_EXTRACT(m.card,'$.title'))),m.body)) AS body
             FROM chat_members h JOIN chat_threads t ON t.id=h.thread_id JOIN chat_messages m ON m.thread_id=t.id
+            LEFT JOIN (products p JOIN users s ON s.id=p.seller_id JOIN categories c ON c.id=p.category_id)
+            ON p.id=m.product_id AND
+            """+PUBLIC_VISIBILITY_SQL+"""
+
             WHERE h.user_id=? AND m.recalled IS NULL AND (?='' OR m.kind=?) AND (?='' OR LOCATE(?,m.body)>0
-            OR LOCATE(?,JSON_UNQUOTE(JSON_EXTRACT(m.card,'$.title')))>0) AND m.sent>=? AND m.sent<?
+            OR (p.id IS NOT NULL AND LOCATE(?,JSON_UNQUOTE(JSON_EXTRACT(m.card,'$.title')))>0)) AND m.sent>=? AND m.sent<?
             HAVING (? IS NULL OR peerId=?) ORDER BY m.sent DESC,m.id DESC LIMIT 30 OFFSET ?
             """,me,kind,kind,q,q,q,from==null?LocalDate.of(2000,1,1):from,to==null?LocalDate.of(2100,1,1):to.plusDays(1),peer,peer,page*30);
     }

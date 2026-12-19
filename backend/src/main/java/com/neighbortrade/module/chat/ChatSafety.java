@@ -1,12 +1,7 @@
 package com.neighbortrade.module.chat;
 
 import com.neighbortrade.common.api.*;
-import com.neighbortrade.common.exception.ApiException;
-import com.neighbortrade.common.id.SnowflakeIdGenerator;
 import com.neighbortrade.security.authentication.AuthenticatedUser;
-import com.neighbortrade.module.user.service.AccountAccessService;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 import java.time.*;
@@ -101,7 +96,7 @@ public class ChatSafety implements ChatEvidencePort {
     }
     public long report(AuthenticatedUser a,Selection form){
         long me=a.id();s.pair(me,form.peer);
-        require(form.category!=null && Set.of("SPAM","ABUSE","FRAUD","PRIVACY","ILLEGAL","OTHER").contains(form.category));
+        require(form.category!=null && Set.of("SPAM","ABUSE","OFFSITE","MISLEADING","FLOOD","FRAUD","PRIVACY","ILLEGAL","OTHER").contains(form.category));
         var thread=s.thread(me,form.peer,true);allow(thread!=null);
         var records=freeze(me,thread,form,null);
         String key=s.hash(List.of(me,thread,form.sequences.stream().sorted().toList()));
@@ -119,7 +114,7 @@ public class ChatSafety implements ChatEvidencePort {
         require(page>=0 && page<=10000);
         if(admin)GovernanceCaseService.admin(a);
         return s.rows("""
-            SELECT id,category,state,created,version,(assigned=?) AS mine
+            SELECT id,category,state,created,version,(assigned=?) AS mine,CHAR_LENGTH(reason)<=390 AS canRequestMore
             """+(admin?"":",accused AS peerId,decision,reason")+" FROM chat_reports WHERE "+
             (admin?"reporter<>? AND accused<>?":"reporter=? AND reporter=?")+
             " AND (?='' OR state=?) AND (?='' OR category=?) ORDER BY created DESC,id DESC LIMIT 20 OFFSET ?",
@@ -139,6 +134,7 @@ public class ChatSafety implements ChatEvidencePort {
         else{
             require(action.result!=null && Set.of("RESOLVED","DISMISSED","DUPLICATE","MORE").contains(action.result));
             allow(row.get("assigned")!=null && num(row,"assigned")==a.id());
+            if("MORE".equals(action.result))conflict(row.get("reason").toString().codePoints().count()<=390);
             conflict("PROCESSING".equals(row.get("state")));
         }
         s.db().update("UPDATE chat_reports SET state=?,assigned=?,decision=?,version=version+1 WHERE id=?",action.result,a.id(),claim?null:text(action.note,800),id);
@@ -148,7 +144,7 @@ public class ChatSafety implements ChatEvidencePort {
     public void supplement(AuthenticatedUser a,long id,String note){
         var row=s.one("SELECT reporter,state,reason FROM chat_reports WHERE id=? FOR UPDATE",id);
         allow(num(row,"reporter")==a.id());conflict("MORE".equals(row.get("state")));
-        require(row.get("reason").toString().length()+text(note,400).length()<=790);
+        require(row.get("reason").toString().codePoints().count()+text(note,400).codePoints().count()<=790);
         s.db().update("UPDATE chat_reports SET state='PROCESSING',reason=CONCAT(reason,' / 补充 ',?),version=version+1 WHERE id=?",text(note,400),id);
         audit(a.id(),"SUPPLEMENT",id,null);
     }

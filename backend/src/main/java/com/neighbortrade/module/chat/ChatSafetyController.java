@@ -1,13 +1,7 @@
 package com.neighbortrade.module.chat;
 
 import com.neighbortrade.common.api.*;
-import com.neighbortrade.common.exception.ApiException;
-import com.neighbortrade.common.id.SnowflakeIdGenerator;
 import com.neighbortrade.security.authentication.AuthenticatedUser;
-import com.neighbortrade.module.user.service.AccountAccessService;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 import java.time.*;
 import java.util.*;

@@ -3,7 +3,6 @@ package com.neighbortrade.module.chat;
 import com.neighbortrade.common.api.*;
 import com.neighbortrade.common.exception.ApiException;
 import com.neighbortrade.common.id.SnowflakeIdGenerator;
-import com.neighbortrade.security.authentication.AuthenticatedUser;
 import com.neighbortrade.module.user.service.AccountAccessService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -134,6 +133,8 @@ public class ChatStore {
             db.update("INSERT INTO chat_blocks(owner,peer) VALUES (?,?) ON DUPLICATE KEY UPDATE owner=owner",me,peer);
             db.update("UPDATE user_follows SET active=0,notify_items=0 WHERE (follower_id=? AND target_id=?) OR (follower_id=? AND target_id=?)",me,peer,peer,me);
         }else db.update("DELETE FROM chat_blocks WHERE owner=? AND peer=?",me,peer);
+        Long conversation=thread(me,peer,false);
+        if(conversation!=null)emit(peer,"CONVERSATION_UPDATED",conversation,null);
         emit(me,"PREFERENCES_CHANGED",null,null);
     }
     @Transactional
@@ -143,6 +144,15 @@ public class ChatStore {
         Long id=thread(me,peer,true);allow(id!=null);
         db.update("UPDATE chat_members SET "+flag+"=? WHERE user_id=? AND thread_id=?",on,me,id);
         emit(me,"CONVERSATION_UPDATED",id,null);
+    }
+    List<Map<String,Object>> blocks(long user){
+        return rows("SELECT peer AS peerId,since FROM chat_blocks WHERE owner=? ORDER BY since DESC",user);
+    }
+    List<Cursor> unreadCursors(long user){
+        return db.query("""
+            SELECT IF(t.a=h.user_id,t.b,t.a),t.last_seq FROM chat_members h JOIN chat_threads t ON h.thread_id=t.id
+            WHERE h.user_id=? AND h.read_seq<t.last_seq
+            """,(rs,n)->new ChatStore.Cursor(rs.getLong(1),rs.getLong(2),true),user);
     }
     record Cursor(long peer,long seq,boolean read){}
     @Transactional(isolation=Isolation.READ_COMMITTED)
