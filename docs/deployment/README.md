@@ -1,5 +1,11 @@
 # 本地部署与验证
 
+## V12 · 2026-12-19
+
+运行 python scripts/v12.py up，再运行 python scripts/v12.py status。入口 http://127.0.0.1:18013/ 。[配置、排错和恢复](websocket-deployment.md)。
+
+---
+
 ## V11-C 本机启动
 
 启动 Docker Desktop 的 Linux 引擎，在项目根目录执行以下命令。
