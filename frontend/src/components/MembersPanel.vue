@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ContactLink from "../components/ContactLink.vue";
+
 import { ref, onMounted, onBeforeUnmount } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { auth } from "../core/auth";
@@ -138,7 +140,10 @@ async function remove() {
           :aria-label="'选择' + user.displayName"
         />
         <div class="nt-grow">
-          <PersonLink :id="user.userId" :fallback="user.displayName" />
+          <ContactLink :peer="user.userId" block label="私聊" /><PersonLink
+            :id="user.userId"
+            :fallback="user.displayName"
+          />
           <el-tag v-for="b in user.badges" :key="b">{{ b }}</el-tag>
           <p v-if="user.signature">{{ user.signature }}</p>
           <small

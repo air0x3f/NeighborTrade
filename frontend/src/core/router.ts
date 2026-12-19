@@ -79,6 +79,16 @@ export const router = createRouter({
       meta: { title: "商品数据分析", roles: ["USER"] },
     },
     {
+      path: "/chat",
+      component: () => import("../views/ChatView.vue"),
+      meta: { title: "私聊消息", roles: ["USER"] },
+    },
+    {
+      path: "/chat-reports",
+      component: () => import("../views/ChatReports.vue"),
+      meta: { title: "聊天举报", roles: ["ADMIN"] },
+    },
+    {
       path: "/messages",
       component: () => import("../views/MessagesView.vue"),
       meta: { title: "消息中心", roles: ["USER"] },

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import ContactLink from "../components/ContactLink.vue";
+import { auth } from "../core/auth";
+
 import { ref, onMounted, reactive } from "vue";
 import { api, query } from "../core/api";
 import { date, errorText, money, statuses } from "../core/display";
@@ -81,6 +84,11 @@ onMounted(load);
       class="trade-row"
       ><div class="trade-row-symbol">物</div>
       <div class="trade-row-content">
+        <ContactLink
+          :peer="row.buyerId === auth.user?.id ? row.sellerId : row.buyerId"
+          :trade="row.id"
+          label="联系对方"
+        />
         <h3>{{ row.productTitle }}</h3>
         <p>
           {{ row.buyerDisplayName }} 与 {{ row.sellerDisplayName }} ·

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ContactLink from "../components/ContactLink.vue";
+
 import { ref, reactive, computed, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -212,7 +214,15 @@ watch(
   </section>
   <template v-else-if="record">
     <section class="panel">
-      <StateTag :value="record.status" />
+      <ContactLink
+        :peer="
+          record.proposerId === auth.user?.id
+            ? record.counterpartyId
+            : record.proposerId
+        "
+        :trade="record.firstReservationId || undefined"
+        label="联系换物方"
+      /><StateTag :value="record.status" />
       <p>{{ record.offerMessage }}</p>
       <p class="muted">提案响应截止：{{ date(record.expiresAt) }}</p>
       <div v-if="record.status === 'OFFERED'" class="button-row">

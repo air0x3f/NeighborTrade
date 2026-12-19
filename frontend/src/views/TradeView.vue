@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ContactLink from "../components/ContactLink.vue";
+
 import ReviewCenter from "../components/ReviewCenter.vue";
 import PersonLink from "../components/PersonLink.vue";
 import { ref, reactive, computed, onMounted } from "vue";
@@ -449,6 +451,15 @@ onMounted(load);
         <span class="eyebrow">{{
           mineBuyer ? "我预约的物品" : "我发布的物品"
         }}</span>
+        <ContactLink
+          :peer="
+            detail.summary.buyerId === auth.user?.id
+              ? detail.summary.sellerId
+              : detail.summary.buyerId
+          "
+          :trade="detail.summary.id"
+          label="联系对方"
+        />
         <h1>{{ detail.summary.productTitle }}</h1>
         <p>
           <PersonLink

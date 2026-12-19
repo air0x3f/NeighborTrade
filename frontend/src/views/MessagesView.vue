@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import ChatNav from "../components/ChatNav.vue";
+import { useRoute } from "vue-router";
+const group = useRoute().query.group;
 import PersonLink from "../components/PersonLink.vue";
 import { noticeProduct } from "../core/engagement";
 import { readPage } from "../core/notices";
@@ -23,7 +26,7 @@ async function load() {
   try {
     const r = await api<Page<Notice>>(
       "/api/my/notifications" +
-        query({ page: page.value - 1, size: 15, status: "SENT" }),
+        query({ page: page.value - 1, size: 15, status: "SENT", group }),
     );
     if (!current()) return;
     items.value = r.content;
@@ -58,6 +61,10 @@ async function open(n: Notice) {
   busy.value = n.id;
   try {
     await read(n);
+    if (n.notificationType === "CHAT_REPORT_RESULT") {
+      await router.push("/chat?tab=reports");
+      return;
+    }
     const routes: Record<string, string> = {
       DISPUTE_CASE: "cases",
       APPEAL: "appeals",
@@ -122,6 +129,7 @@ async function open(n: Notice) {
 onMounted(load);
 </script>
 <template>
+  <ChatNav />
   <div class="page-heading">
     <span class="eyebrow">消息与进展</span>
     <h1>消息中心</h1>

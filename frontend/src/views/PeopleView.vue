@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ContactLink from "../components/ContactLink.vue";
+
 import { ref, onMounted, onBeforeUnmount } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { api, asId, query } from "../core/api";
@@ -116,7 +118,9 @@ onBeforeUnmount(() => {
           {{ profile.user.signature }}
         </div>
         <div class="nt-line">
-          <FollowButton :id="id" /><ProfileShare :id="id" />
+          <ContactLink :peer="id" block label="私聊" /><FollowButton
+            :id="id"
+          /><ProfileShare :id="id" />
         </div>
       </div>
       <p v-if="profile.bio" class="prose">{{ profile.bio }}</p>

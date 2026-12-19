@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ContactLink from "../components/ContactLink.vue";
+
 import FollowButton from "../components/FollowButton.vue";
 import PersonLink from "../components/PersonLink.vue";
 import { ref, onMounted, computed } from "vue";
@@ -304,7 +306,11 @@ onMounted(load);
           />
           <p class="seller-trust">{{ sellerTrust(p, "detail") }}</p>
         </div>
-        <FollowButton v-if="p.seller" :id="p.seller.id" />
+        <ContactLink
+          v-if="p.seller"
+          :peer="p.seller.id"
+          :product="p.id"
+        /><FollowButton v-if="p.seller" :id="p.seller.id" />
       </div>
       <p v-if="p.intentType" class="small-note">
         {{ intentLabel(p.intentType)
@@ -401,6 +407,12 @@ onMounted(load);
         </div>
         <div class="product-card-body">
           <h3>{{ item.title }}</h3>
+          <ContactLink
+            v-if="p?.seller"
+            :peer="p.seller.id"
+            :product="item.id"
+            label="咨询"
+          />
           <strong>{{ tradePrice(item.price, item.intentType) }}</strong>
         </div>
       </RouterLink>
@@ -436,6 +448,7 @@ onMounted(load);
           </div>
           <div class="product-card-body">
             <h3>{{ item.title }}</h3>
+            <ContactLink :product="item.productId" label="咨询" />
             <strong>{{ tradePrice(item.price, item.intentType) }}</strong>
           </div>
         </RouterLink>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ChatEvidence from "../components/ChatEvidence.vue";
+import ChatRecords from "../components/ChatRecords.vue";
 import { ref, reactive, computed, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -618,6 +620,11 @@ watch(
           >上传私人材料</el-button
         >
       </el-form>
+      <ChatEvidence
+        v-if="kind === 'cases' && participant"
+        :id="id"
+        @done="load"
+      />
       <article v-for="e in record.evidences" :key="e.id" class="record-row">
         <div>
           <strong>{{ e.originalFilename || "用户陈述" }}</strong>
@@ -627,7 +634,12 @@ watch(
           </p>
         </div>
         <div>
-          <StateTag :value="e.status" /><el-button text @click="download(e.id)"
+          <ChatRecords
+            v-if="e.sourceType === 'PLATFORM_RECORD'"
+            :evidence="e.id"
+          /><StateTag :value="e.status" /><el-button
+            text
+            @click="download(e.id)"
             >下载查看</el-button
           ><el-button
             v-if="caseHandler && e.status === 'SUBMITTED'"

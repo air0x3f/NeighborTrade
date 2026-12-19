@@ -73,6 +73,7 @@ export interface GovernanceRecord {
   ownerType?: string;
   extensionCount?: number;
   reexaminationRound?: number;
+  sourceType?: string;
   originalFilename?: string;
   mimeType?: string;
   fileSizeBytes?: number;

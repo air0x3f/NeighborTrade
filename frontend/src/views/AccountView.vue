@@ -89,7 +89,12 @@ onMounted(async () => {
       </div>
     </div>
   </section>
-  <PersonalHub v-if="hasRole('USER')" @saved="profile.displayName = $event" />
+  <RouterLink
+    v-if="auth.user?.roles.includes('USER')"
+    class="button-link"
+    to="/chat?tab=settings"
+    >消息隐私、黑名单与快捷回复</RouterLink
+  ><PersonalHub v-if="hasRole('USER')" @saved="profile.displayName = $event" />
   <div v-if="summary" class="stat-grid">
     <section class="panel">
       <span class="muted">收到的交易评价</span

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ContactLink from "../components/ContactLink.vue";
+
 import PersonLink from "../components/PersonLink.vue";
 import SearchBox from "../components/SearchBox.vue";
 import FavoriteButton from "../components/FavoriteButton.vue";
@@ -337,6 +339,12 @@ onMounted(async () => {
             </div>
           </div></RouterLink
         >
+        <ContactLink
+          v-if="counts[p.id]"
+          :peer="counts[p.id].sellerId"
+          :product="p.id"
+          label="我想要"
+        />
         <PersonLink
           v-if="counts[p.id]"
           :id="counts[p.id].sellerId"

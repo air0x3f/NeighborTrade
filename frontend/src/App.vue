@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { connect, counts, myPrefs } from "./core/chat";
+import "./chat.css";
 import PersonLink from "./components/PersonLink.vue";
 import { unreadCounter, unreadPolling } from "./core/unread";
 import { ref, watch, onMounted, onBeforeUnmount } from "vue";
@@ -10,8 +12,47 @@ import { router } from "./core/router";
 const route = useRoute(),
   menu = ref(false),
   unread = ref(0);
+let unreadRequest = 0;
+function alertPrivate(e: Event) {
+  if (!auth.user || !myPrefs.value?.alerts) return;
+  ElMessage.info({
+    message: (e as CustomEvent<string>).detail,
+    grouping: true,
+  });
+  if (myPrefs.value.sound && typeof AudioContext !== "undefined") {
+    const ctx = new AudioContext(),
+      oscillator = ctx.createOscillator(),
+      gain = ctx.createGain();
+    oscillator.frequency.value = 540;
+    gain.gain.value = 0.05;
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+    oscillator.start();
+    oscillator.stop(ctx.currentTime + 0.11);
+    window.setTimeout(() => void ctx.close(), 500);
+  }
+}
 const syncUnread = unreadCounter(
-  () => api<number>("/api/my/notifications/unread-count"),
+  async () => {
+    const user = auth.user?.id,
+      request = ++unreadRequest;
+    try {
+      const summary = await api<Record<string, number>>("/api/chat/unread");
+      if (request === unreadRequest && user === auth.user?.id)
+        counts.value = {
+          ...summary,
+          all:
+            Object.values(summary).reduce((sum, n) => sum + n, 0) -
+            summary.chat!,
+        };
+      return Object.values(summary).reduce((sum, n) => sum + n, 0);
+    } catch {
+      return (
+        (await api<number>("/api/my/notifications/unread-count")) +
+        (counts.value.chat || 0)
+      );
+    }
+  },
   (total) => {
     unread.value = total;
   },
@@ -21,6 +62,11 @@ function refreshUnread() {
   polling.refresh(hasRole("USER"), document.hidden);
 }
 watch(() => hasRole("USER") && auth.user?.id, refreshUnread, { flush: "sync" });
+watch(
+  () => (hasRole("USER") ? auth.user?.id : undefined),
+  (id, _, cleanup) => cleanup(connect(id)),
+  { immediate: true, flush: "sync" },
+);
 const after = router.afterEach(() => {
   menu.value = false;
   refreshUnread();
@@ -42,6 +88,7 @@ onMounted(() => {
   document.addEventListener("visibilitychange", refreshUnread);
   window.addEventListener("nt-session-expired", expired);
   window.addEventListener("nt-notice-read", refreshUnread);
+  window.addEventListener("nt-chat-alert", alertPrivate);
   refreshUnread();
 });
 onBeforeUnmount(() => {
@@ -51,6 +98,7 @@ onBeforeUnmount(() => {
   void syncUnread(false);
   window.removeEventListener("nt-session-expired", expired);
   window.removeEventListener("nt-notice-read", refreshUnread);
+  window.removeEventListener("nt-chat-alert", alertPrivate);
 });
 </script>
 <template>
@@ -93,7 +141,7 @@ onBeforeUnmount(() => {
             ><span class="nav-icon" aria-hidden="true">▥</span
             >候补与交接</RouterLink
           >
-          <RouterLink to="/messages" class="nav-item"
+          <RouterLink to="/chat" class="nav-item"
             ><span class="nav-icon">✉</span>消息中心<span
               v-if="unread"
               class="count-badge"
@@ -107,6 +155,12 @@ onBeforeUnmount(() => {
         </template>
         <template v-if="hasRole('AUDITOR', 'ADMIN')"
           ><p class="nav-caption">审核与管理</p>
+          <RouterLink
+            v-if="hasRole('ADMIN')"
+            to="/chat-reports"
+            class="nav-item"
+            >聊天举报</RouterLink
+          >
           <RouterLink to="/moderation" class="nav-item">社区审核</RouterLink>
           <RouterLink to="/audit" class="nav-item"
             ><span class="nav-icon">✓</span>商品审核</RouterLink

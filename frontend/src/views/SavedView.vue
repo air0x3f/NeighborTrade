@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ContactLink from "../components/ContactLink.vue";
+
 import { ref, computed, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -237,7 +239,10 @@ onMounted(() => load());
             :model-value="item.alert"
             @change="act(() => setAlert(item.productId, !item.alert))"
           />
-          <FavoriteButton
+          <ContactLink
+            v-if="available(item)"
+            :product="item.productId"
+          /><FavoriteButton
             v-if="!favorite && available(item)"
             :id="item.productId"
             :saved="item.favorite"

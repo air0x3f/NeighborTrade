@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ContactLink from "../components/ContactLink.vue";
+
 import { ref, onMounted, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { auth } from "../core/auth";
@@ -227,7 +229,11 @@ onMounted(load);
               >
             </div>
           </div> </RouterLink
-        ><PersonLink v-if="p.sellerId" class="nt-by" :id="p.sellerId" />
+        ><ContactLink :product="p.id" :peer="p.sellerId" /><PersonLink
+          v-if="p.sellerId"
+          class="nt-by"
+          :id="p.sellerId"
+        />
       </article>
     </div>
     <el-pagination
