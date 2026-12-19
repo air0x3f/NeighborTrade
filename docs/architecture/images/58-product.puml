@@ -1,0 +1,26 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam backgroundColor #FAFCFA
+skinparam shadowing false
+skinparam ArrowColor #236448
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #DEEEE8
+skinparam roundcorner 10
+title NeighborTrade  V12   /   商品卡片快照
+
+participant "页面" as p0
+participant "消息服务" as p1
+participant "商品表" as p2
+participant "消息表" as p3
+autonumber
+p0 -> p1 : 仅上传商品 ID 和请求号
+p1 -> p2 : 锁定商品与公开可见性检查
+p2 -> p1 : 标题、价格、成色、地区及封面
+p1 -> p3 : 记录发送时快照
+p1 -> p0 : 返回序号
+p0 -> p1 : 打开历史会话
+p1 -> p3 : 查询快照
+p1 -> p2 : 关联公开条件与占用状态
+p1 -> p0 : 同屏返回历史价与现价或失效状态
+@enduml

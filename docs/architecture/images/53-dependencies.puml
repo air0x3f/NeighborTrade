@@ -1,0 +1,20 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam backgroundColor #FAFCFA
+skinparam shadowing false
+skinparam ArrowColor #236448
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #DEEEE8
+skinparam roundcorner 10
+title NeighborTrade  V12   /   聊天模块的编译依赖
+
+[chat] --> [user] : 账号能力
+[chat] --> [notification] : 交易发布事件
+[chat] --> [product] : 图片校验与展示策略
+[chat] --> [dispute] : 案件与举证窗口
+[chat] ..|> [ChatEvidencePort]
+[dispute] ..> [ChatEvidencePort] : 按接口读取
+[reservation] --> [notification] : 写通知
+@enduml

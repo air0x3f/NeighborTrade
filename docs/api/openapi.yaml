@@ -437,6 +437,264 @@ paths:
           description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
       security:
       - bearerAuth: []
+  /api/chat/settings:
+    get:
+      tags:
+      - chat-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Chat_settings
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePreferences'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    put:
+      tags:
+      - chat-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Chat_save
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Preferences'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/receipts:
+    put:
+      tags:
+      - chat-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Chat_mark
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Cursor'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/peers/{peer}:
+    get:
+      tags:
+      - chat-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Chat_state
+      parameters:
+      - name: peer
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseMapStringObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    put:
+      tags:
+      - chat-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Chat_flags
+      parameters:
+      - name: peer
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: flag
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: 'on'
+        in: query
+        required: true
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/peers/{peer}/recall/{seq}:
+    put:
+      tags:
+      - chat-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Chat_recall
+      parameters:
+      - name: peer
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: seq
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/blocks/{peer}:
+    put:
+      tags:
+      - chat-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Chat_block
+      parameters:
+      - name: peer
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: 'on'
+        in: query
+        required: true
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/admin/reports/{id}:
+    put:
+      tags:
+      - chat-safety-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: ChatSafety_process
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resolution'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
   /api/auth/profile:
     get:
       tags:
@@ -2063,6 +2321,374 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Reason'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/ticket:
+    post:
+      tags:
+      - chat-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Chat_ticket
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseString'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/reports:
+    get:
+      tags:
+      - chat-safety-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: ChatSafety_mine
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListMapStringObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - chat-safety-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: ChatSafety_report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Selection'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/reports/{id}/note:
+    post:
+      tags:
+      - chat-safety-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: ChatSafety_supplement
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdditionalNote'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/read-all:
+    post:
+      tags:
+      - chat-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Chat_markAll
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/peers/{peer}/messages:
+    get:
+      tags:
+      - chat-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Chat_history
+      parameters:
+      - name: peer
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: before
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 9223372036854775807
+      - name: after
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListMapStringObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - chat-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Chat_send
+      parameters:
+      - name: peer
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Draft'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseMapStringObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/peers/{peer}/images:
+    post:
+      tags:
+      - chat-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Chat_upload
+      parameters:
+      - name: peer
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: request
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: productId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: tradeId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: quote
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              required:
+              - file
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseMapStringObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/cases/{id}:
+    get:
+      tags:
+      - chat-safety-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: ChatSafety_candidates
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+      - name: day
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: before
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 9223372036854775807
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseMapStringObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - chat-safety-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: ChatSafety_submit
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Selection'
         required: true
       responses:
         '200':
@@ -4683,6 +5309,11 @@ paths:
         required: false
         schema:
           type: string
+      - name: group
+        in: query
+        required: false
+        schema:
+          type: string
       responses:
         '200':
           description: OK
@@ -5167,6 +5798,317 @@ paths:
               schema:
                 type: string
                 format: binary
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/unread:
+    get:
+      tags:
+      - chat-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Chat_unread
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseMapStringLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/search:
+    get:
+      tags:
+      - chat-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Chat_search
+      parameters:
+      - name: peer
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+      - name: kind
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListMapStringObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/records:
+    get:
+      tags:
+      - chat-safety-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: ChatSafety_records
+      parameters:
+      - name: report
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: evidence
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseMapStringObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/records/{id}/image:
+    get:
+      tags:
+      - chat-safety-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: ChatSafety_image
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: 受状态与权限约束的商品图片
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/inbox:
+    get:
+      tags:
+      - chat-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Chat_inbox
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+      - name: unread
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: hidden
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListMapStringObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/images/{id}:
+    get:
+      tags:
+      - chat-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Chat_image
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: small
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: true
+      responses:
+        '200':
+          description: 受状态与权限约束的商品图片
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/blocks:
+    get:
+      tags:
+      - chat-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Chat_blocks
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListMapStringObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/chat/admin/reports:
+    get:
+      tags:
+      - chat-safety-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: ChatSafety_queue
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+      - name: state
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListMapStringObject'
         '401':
           description: 未认证或登录失效
         '403':
@@ -6445,6 +7387,49 @@ components:
           type: boolean
         reason:
           type: string
+    Preferences:
+      type: object
+      properties:
+        audience:
+          type: string
+        images:
+          type: boolean
+        alerts:
+          type: boolean
+        preview:
+          type: boolean
+        sound:
+          type: boolean
+        receipts:
+          type: boolean
+        phrases:
+          type: array
+          items:
+            type: string
+        version:
+          type: integer
+          format: int32
+    Cursor:
+      type: object
+      properties:
+        peer:
+          type: integer
+          format: int64
+        seq:
+          type: integer
+          format: int64
+        read:
+          type: boolean
+    Resolution:
+      type: object
+      properties:
+        version:
+          type: integer
+          format: int32
+        result:
+          type: string
+        note:
+          type: string
     Profile:
       required:
       - displayName
@@ -7286,6 +8271,72 @@ components:
           maxLength: 10000
           minLength: 0
           type: string
+    ApiResponseString:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    Selection:
+      type: object
+      properties:
+        peer:
+          type: integer
+          format: int64
+        sequences:
+          type: array
+          items:
+            type: integer
+            format: int64
+        reason:
+          type: string
+        category:
+          type: string
+        block:
+          type: boolean
+    AdditionalNote:
+      type: object
+      properties:
+        note:
+          type: string
+    Draft:
+      type: object
+      properties:
+        request:
+          type: string
+        body:
+          type: string
+        productId:
+          type: integer
+          format: int64
+        tradeId:
+          type: integer
+          format: int64
+        quote:
+          type: integer
+          format: int64
+        card:
+          type: boolean
+    ApiResponseMapStringObject:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: object
+          additionalProperties:
+            type: object
+        timestamp:
+          type: string
+          format: date-time
     OpenCase:
       required:
       - reason
@@ -7304,13 +8355,6 @@ components:
           type: string
         reason:
           maxLength: 10000
-          minLength: 0
-          type: string
-    Resolution:
-      type: object
-      properties:
-        note:
-          maxLength: 1000
           minLength: 0
           type: string
     RegisterRequest:
@@ -7954,18 +8998,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CancellationResponse'
-        timestamp:
-          type: string
-          format: date-time
-    ApiResponseString:
-      type: object
-      properties:
-        code:
-          type: string
-        message:
-          type: string
-        data:
-          type: string
         timestamp:
           type: string
           format: date-time
@@ -9017,6 +10049,49 @@ components:
           type: string
         apiVersion:
           type: string
+    ApiResponseMapStringLong:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int64
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponsePreferences:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Preferences'
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseListMapStringObject:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: object
+        timestamp:
+          type: string
+          format: date-time
     ApiResponseListCategoryNodeResponse:
       type: object
       properties:

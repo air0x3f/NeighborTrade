@@ -1,0 +1,27 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam backgroundColor #FAFCFA
+skinparam shadowing false
+skinparam ArrowColor #236448
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #DEEEE8
+skinparam roundcorner 10
+title NeighborTrade  V12   /   掉线补拉
+
+participant "客户端" as p0
+participant "网关" as p1
+participant "后端" as p2
+participant "历史库" as p3
+autonumber
+p0 -> p1 : 心跳超时关闭旧连接
+p0 -> p0 : 按 1 至 30 秒退避
+p0 -> p2 : HTTP 降级刷新
+p0 -> p2 : 重新签发票据
+p0 -> p1 : 建立新连接
+p2 -> p0 : CONNECTION_READY
+p0 -> p2 : 拉取最新页和已加载范围
+p2 -> p3 : 按序号稳定分页
+p2 -> p0 : 返回最新状态
+p0 -> p0 : 去重并重算未读
+@enduml

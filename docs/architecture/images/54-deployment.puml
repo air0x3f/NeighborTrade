@@ -1,0 +1,28 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam backgroundColor #FAFCFA
+skinparam shadowing false
+skinparam ArrowColor #236448
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #DEEEE8
+skinparam roundcorner 10
+title NeighborTrade  V12   /   本地部署与网关
+
+node "用户设备" {
+[Chrome 买家] as a
+[Chrome 卖家] as b
+}
+node "neighbortrade-v12" {
+[前端 Nginx 8080] as nginx
+[后端 Tomcat 8080] as java
+[一次性迁移程序] as migrate
+database "MySQL 8.4.13" as db
+}
+a --> nginx : HTTP / WS  18013
+b --> nginx : 同源代理
+nginx --> java : /api/ 与 Upgrade
+java --> db : 业务账号
+migrate --> db : 迁移授权
+@enduml

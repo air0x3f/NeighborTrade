@@ -19,6 +19,15 @@
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\AssistantModelClient.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\AssistantService.java"
     ],
+    "chat": [
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatMessages.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatSafety.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatSafetyController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatSocket.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatStore.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\TradeTimeline.java"
+    ],
     "dispute": [
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\dispute\\controller\\GovernanceController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\dispute\\repository\\GovernanceRepository.java",
@@ -222,6 +231,22 @@
       "user"
     ],
     [
+      "chat",
+      "dispute"
+    ],
+    [
+      "chat",
+      "notification"
+    ],
+    [
+      "chat",
+      "product"
+    ],
+    [
+      "chat",
+      "user"
+    ],
+    [
       "dispute",
       "notification"
     ],
@@ -350,6 +375,136 @@
       "method": "POST",
       "path": "/api/assistant/chat",
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\AssistantController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat/ticket",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat/settings",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/chat/settings",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat/blocks",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/chat/blocks/{peer}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat/unread",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat/inbox",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat/peers/{peer}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/chat/peers/{peer}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/chat/receipts",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat/read-all",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat/peers/{peer}/messages",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat/peers/{peer}/messages",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat/peers/{peer}/images",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat/images/{id}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/chat/peers/{peer}/recall/{seq}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat/search",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat/reports",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatSafetyController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat/reports",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatSafetyController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat/reports/{id}/note",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatSafetyController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat/admin/reports",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatSafetyController.java"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/chat/admin/reports/{id}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatSafetyController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat/cases/{id}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatSafetyController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat/cases/{id}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatSafetyController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat/records",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatSafetyController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat/records/{id}/image",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatSafetyController.java"
     },
     {
       "method": "GET",

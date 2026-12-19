@@ -1,6 +1,10 @@
 # NeighborTrade 数据库说明
 
-## 当前交付 V11-C
+## 当前交付 V12
+
+Flyway V13 追加十张聊天表。两套脚本与 MIGRATION-SHA256-current.txt 同步。[字典](../docs/architecture/数据字典-全部72表.md) · [迁移说明](../docs/database/v12-messaging-migration.md)。
+
+## 历史交付 V11-C
 
 最新版本 V12 的七张新增表及旧数据语义见[迁移、授权与恢复](../docs/database/v11c-migration.md)。[当前 SHA-256](MIGRATION-SHA256-current.txt)覆盖两处同步副本。下文旧版本规模及操作为历史记录。
 

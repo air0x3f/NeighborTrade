@@ -6,6 +6,7 @@
 |---|---|
 | admin | 11 |
 | assistant | 4 |
+| chat | 7 |
 | dispute | 15 |
 | notification | 11 |
 | product | 81 |
@@ -17,6 +18,10 @@
 
 - admin → product
 - admin → user
+- chat → dispute
+- chat → notification
+- chat → product
+- chat → user
 - dispute → notification
 - dispute → product
 - dispute → reservation
@@ -50,6 +55,32 @@
 | GET | /api/admin/cancellation-reviews/{id} | backend\src\main\java\com\neighbortrade\module\admin\controller\CancellationReviewController.java |
 | GET | /api/assistant/status | backend\src\main\java\com\neighbortrade\module\assistant\AssistantController.java |
 | POST | /api/assistant/chat | backend\src\main\java\com\neighbortrade\module\assistant\AssistantController.java |
+| POST | /api/chat/ticket | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
+| GET | /api/chat/settings | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
+| PUT | /api/chat/settings | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
+| GET | /api/chat/blocks | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
+| PUT | /api/chat/blocks/{peer} | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
+| GET | /api/chat/unread | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
+| GET | /api/chat/inbox | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
+| GET | /api/chat/peers/{peer} | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
+| PUT | /api/chat/peers/{peer} | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
+| PUT | /api/chat/receipts | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
+| POST | /api/chat/read-all | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
+| GET | /api/chat/peers/{peer}/messages | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
+| POST | /api/chat/peers/{peer}/messages | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
+| POST | /api/chat/peers/{peer}/images | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
+| GET | /api/chat/images/{id} | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
+| PUT | /api/chat/peers/{peer}/recall/{seq} | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
+| GET | /api/chat/search | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
+| POST | /api/chat/reports | backend\src\main\java\com\neighbortrade\module\chat\ChatSafetyController.java |
+| GET | /api/chat/reports | backend\src\main\java\com\neighbortrade\module\chat\ChatSafetyController.java |
+| POST | /api/chat/reports/{id}/note | backend\src\main\java\com\neighbortrade\module\chat\ChatSafetyController.java |
+| GET | /api/chat/admin/reports | backend\src\main\java\com\neighbortrade\module\chat\ChatSafetyController.java |
+| PUT | /api/chat/admin/reports/{id} | backend\src\main\java\com\neighbortrade\module\chat\ChatSafetyController.java |
+| GET | /api/chat/cases/{id} | backend\src\main\java\com\neighbortrade\module\chat\ChatSafetyController.java |
+| POST | /api/chat/cases/{id} | backend\src\main\java\com\neighbortrade\module\chat\ChatSafetyController.java |
+| GET | /api/chat/records | backend\src\main\java\com\neighbortrade\module\chat\ChatSafetyController.java |
+| GET | /api/chat/records/{id}/image | backend\src\main\java\com\neighbortrade\module\chat\ChatSafetyController.java |
 | GET | /api/cases | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
 | GET | /api/cases/{id} | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
 | POST | /api/cases | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
