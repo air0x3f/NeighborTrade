@@ -24,7 +24,7 @@ public final class MigrationCli {
             verifyServer(connection,url);
             try(var probe=connection.createStatement();var tables=probe.executeQuery("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='flyway_schema_history'")) {
                 tables.next();
-                if(tables.getInt(1)>0)try(var statement=connection.createStatement();var versions=statement.executeQuery("SELECT COUNT(*) FROM flyway_schema_history WHERE success=1 AND version NOT IN ('1','2','3','4','5','6','7','8','9','10','11','12')")) {
+                if(tables.getInt(1)>0)try(var statement=connection.createStatement();var versions=statement.executeQuery("SELECT COUNT(*) FROM flyway_schema_history WHERE success=1 AND version NOT IN ('1','2','3','4','5','6','7','8','9','10','11','12','13')")) {
                     versions.next();if(versions.getInt(1)>0)throw new IllegalStateException("Unexpected migration history; refusing provisioning");
                 }
             }

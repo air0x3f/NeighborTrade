@@ -23,7 +23,10 @@
 	}
 
 	# 不在这里暴露 /actuator：健康检查仍留在容器网络内部。
-	reverse_proxy frontend:8080
+	# Preserve the original authority for same-site WebSocket handshakes.
+	reverse_proxy frontend:8080 {
+		header_up Host {http.request.hostport}
+	}
 
 	log {
 		output stdout

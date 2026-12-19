@@ -4,6 +4,7 @@ const proxy = {
   "/api": {
     target: process.env.NEIGHBORTRADE_API || "http://127.0.0.1:18080",
     changeOrigin: false,
+    ws: true,
   },
 };
 export default defineConfig({
