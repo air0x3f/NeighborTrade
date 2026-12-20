@@ -26,6 +26,16 @@ export interface Photo {
   sortOrder: number;
 }
 export interface Product {
+  pricing?: {
+    negotiable: boolean;
+    bundleOffer: boolean;
+    minOffer?: number;
+    offerNote?: string;
+    tradeVersion: number;
+  };
+  negotiable?: boolean;
+  bundleOffer?: boolean;
+  tradeVersion?: number;
   id: Id;
   title: string;
   description?: string;

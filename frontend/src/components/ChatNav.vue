@@ -6,6 +6,7 @@ const tabs = {
   chat: "私聊",
   all: "全部通知",
   trade: "交易",
+  offer: "议价与需求",
   social: "互动",
   price: "降价",
   review: "评价",

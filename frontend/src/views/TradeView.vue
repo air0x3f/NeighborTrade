@@ -24,6 +24,7 @@ import type {
   Completion,
 } from "../core/models";
 import SecureImage from "../components/SecureImage.vue";
+import TradeProof from "../components/TradeProof.vue";
 import StateTag from "../components/StateTag.vue";
 const props = defineProps<{ reservationId?: string }>();
 type HandoverEvent = {
@@ -479,6 +480,10 @@ onMounted(load);
       </div>
       <StateTag :value="detail.summary.status" />
     </div>
+    <TradeProof
+      :key="detail.summary.id + detail.summary.status"
+      :id="detail.summary.id"
+    />
     <div
       v-if="detail.summary.status === 'PENDING'"
       class="panel decision-banner"

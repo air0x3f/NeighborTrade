@@ -498,7 +498,16 @@ watch(
       </div>
       <div class="button-row section-gap">
         <RouterLink
-          v-if="record.reservationId"
+          v-if="
+            record.reservationId &&
+            record.assignedAuditorId === auth.user?.id &&
+            kind === 'cases'
+          "
+          :to="'/confirmation/' + record.reservationId"
+          class="button-link secondary"
+          >核对交易凭证</RouterLink
+        ><RouterLink
+          v-else-if="record.reservationId"
           :to="'/trades/' + record.reservationId"
           class="button-link secondary"
           >查看关联交易</RouterLink

@@ -44,6 +44,21 @@ export interface Peer extends Thread {
   trades: { id: string; status: string; productId: string }[];
 }
 export interface Msg {
+  dealId?: string;
+  dealTurn?: number;
+  demandId?: string;
+  offerOriginal?: number;
+  dealRevision?: number;
+  dealTrade?: string;
+  offerAmount?: number;
+  offerState?: string;
+  offerExpires?: string;
+  offerAuthor?: string;
+  offerTitle?: string;
+  negotiable?: boolean;
+  tradeVersion?: number;
+  offerNote?: string;
+  offerItems?: number;
   id: string;
   seq: number;
   authorId?: string;

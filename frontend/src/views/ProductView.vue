@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import OfferDialog from "../components/OfferDialog.vue";
+import type { Part } from "../core/trading";
 import ContactLink from "../components/ContactLink.vue";
 
 import FollowButton from "../components/FollowButton.vue";
@@ -86,12 +88,34 @@ type BundleOption = {
   title: string;
   price: number;
   intentType: string;
+  tradeVersion: number;
+  negotiable?: boolean;
+  bundleOffer?: boolean;
 };
 const bundleOpen = ref(false);
 const options = ref<BundleOption[]>([]);
 const selected = ref<string[]>([]);
 const bundle = computed(() =>
   bundleSummary(p.value, options.value, selected.value),
+);
+const pricePart = computed<Part | undefined>(() =>
+  p.value?.pricing
+    ? {
+        id: p.value.id,
+        title: p.value.title,
+        price: p.value.price,
+        ...p.value.pricing,
+        coverImageUrl: p.value.images?.[0]?.imageUrl,
+      }
+    : undefined,
+);
+const groupParts = computed<Part[]>(() =>
+  pricePart.value
+    ? [
+        pricePart.value,
+        ...options.value.filter((o) => selected.value.includes(o.id)),
+      ]
+    : [],
 );
 let bundleRequest: { signature: string; key: string } | undefined;
 
@@ -261,6 +285,26 @@ onMounted(load);
       <span class="eyebrow">{{ p.category?.name }}</span>
       <h1>{{ p.title }}</h1>
       <div class="price">{{ tradePrice(p.price, p.intentType) }}</div>
+      <div v-if="p.intentType === 'SALE'" class="deal-actions">
+        <span class="deal-tag">{{
+          p.pricing?.negotiable ? "支持议价" : "一口价"
+        }}</span
+        ><OfferDialog
+          v-if="
+            pricePart &&
+            p.pricing?.negotiable &&
+            p.availability === 'FREE' &&
+            !mine &&
+            hasRole('USER')
+          "
+          :parts="[pricePart]"
+          :seller="p.seller?.displayName"
+          :quality="p.conditionCode"
+        />
+      </div>
+      <p class="deal-caption" v-if="p.pricing?.offerNote">
+        {{ p.pricing.offerNote }}
+      </p>
       <div class="tag-row">
         <span class="plain-tag">{{
           conditions[p.conditionCode]
@@ -344,7 +388,9 @@ onMounted(load);
           >{{
             p.availability === "FREE"
               ? auth.user
-                ? "发起预约"
+                ? p.pricing?.negotiable
+                  ? "原价预约"
+                  : "发起预约"
                 : "登录后预约"
               : "已被预约"
           }}</el-button
@@ -480,6 +526,11 @@ onMounted(load);
       }}。提交后整组一起预约、取消和完成。
     </p>
     <template #footer>
+      <OfferDialog
+        v-if="bundle && groupParts.some((p) => p.bundleOffer)"
+        :parts="groupParts"
+        label="打包议价"
+      />
       <el-button @click="bundleOpen = false">取消</el-button>
       <el-button
         type="primary"

@@ -21,6 +21,10 @@ const form = reactive({
   description: "",
   categoryId: "",
   price: 0,
+  negotiable: false,
+  bundleOffer: false,
+  minOffer: "",
+  offerNote: "",
   intentType: "SALE",
   exchangeTerms: "",
   conditionCode: "GOOD",
@@ -49,6 +53,10 @@ async function initialize() {
         description: p.description,
         categoryId: p.category?.id,
         price: p.price,
+        negotiable: !!p.pricing?.negotiable,
+        bundleOffer: !!p.pricing?.bundleOffer,
+        minOffer: String(p.pricing?.minOffer ?? ""),
+        offerNote: p.pricing?.offerNote || "",
         intentType: p.intentType || "SALE",
         exchangeTerms: p.exchangeTerms || "",
         conditionCode: p.conditionCode,
@@ -88,6 +96,15 @@ async function save() {
   try {
     const body = {
       ...form,
+      negotiable: form.intentType === "SALE" && form.negotiable,
+      bundleOffer:
+        form.intentType === "SALE" && form.negotiable && form.bundleOffer,
+      offerNote:
+        form.intentType === "SALE" && form.negotiable ? form.offerNote : null,
+      minOffer:
+        form.intentType === "SALE" && form.negotiable && form.minOffer
+          ? form.minOffer
+          : null,
       ...activeIntent(form.intentType, form.price, form.exchangeTerms),
       provinceCode: area.value[0],
       cityCode: area.value[1],
@@ -175,8 +192,32 @@ async function save() {
             :min="0"
             :max="99999999.99"
             :precision="2"
-            :controls="false" /></el-form-item
-        ><el-form-item label="所在地区" required
+            :controls="false"
+        /></el-form-item>
+        <div v-if="form.intentType === 'SALE'" class="deal-band">
+          <label
+            >接受议价
+            <el-switch v-model="form.negotiable" aria-label="接受议价"
+          /></label>
+          <template v-if="form.negotiable">
+            <el-form-item label="最低接受价（仅本人可见）"
+              ><el-input
+                v-model="form.minOffer"
+                inputmode="decimal"
+                placeholder="可不填写"
+            /></el-form-item>
+            <el-form-item label="公开报价说明"
+              ><el-input
+                v-model="form.offerNote"
+                maxlength="240"
+                placeholder="请勿填写底价或联系方式"
+            /></el-form-item>
+            <el-checkbox v-model="form.bundleOffer"
+              >允许组合优惠</el-checkbox
+            > </template
+          ><span v-else class="deal-caption">　一口价</span>
+        </div>
+        <el-form-item label="所在地区" required
           ><el-cascader
             v-model="area"
             :options="regions"

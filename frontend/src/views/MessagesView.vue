@@ -61,6 +61,13 @@ async function open(n: Notice) {
   busy.value = n.id;
   try {
     await read(n);
+    if (n.businessType === "NEGOTIATION" || n.businessType === "DEMAND") {
+      await router.push(
+        (n.businessType === "NEGOTIATION" ? "/negotiations/" : "/demands/") +
+          n.businessId,
+      );
+      return;
+    }
     if (n.notificationType === "CHAT_REPORT_RESULT") {
       await router.push("/chat?tab=reports");
       return;

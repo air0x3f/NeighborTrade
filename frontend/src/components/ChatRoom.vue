@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import OfferCard from "./OfferCard.vue";
+import OfferDialog from "./OfferDialog.vue";
 import { ref, computed, onMounted, onBeforeUnmount, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
@@ -556,6 +558,12 @@ onBeforeUnmount(() => {
           <div v-if="m.recalled" class="im-center">
             {{ m.authorId === me ? "你" : "对方" }}撤回了一条消息
           </div>
+          <OfferCard v-else-if="m.dealId" :m="m" :peer="peer" />
+          <div v-else-if="m.demandId" class="im-center">
+            <RouterLink :to="'/demands/' + m.demandId"
+              >求购与求换 · 查看响应 ›</RouterLink
+            >
+          </div>
           <div v-else-if="m.kind === 'SYSTEM'" class="im-center">
             <RouterLink :to="m.tradeId ? '/trades/' + m.tradeId : '/exchanges'"
               >交易进度 · {{ summary(m) }} ›</RouterLink
@@ -608,6 +616,24 @@ onBeforeUnmount(() => {
                       ›
                     </div></RouterLink
                   >
+                  <OfferDialog
+                    v-if="
+                      m.available &&
+                      m.negotiable &&
+                      String(card(m).sellerId) === peer &&
+                      m.currentPrice &&
+                      m.tradeVersion
+                    "
+                    :parts="[
+                      {
+                        id: m.liveId,
+                        title: card(m).title,
+                        price: m.currentPrice,
+                        tradeVersion: m.tradeVersion,
+                        negotiable: true,
+                      },
+                    ]"
+                  />
                   <RouterLink
                     v-if="m.available && card(m).sellerId !== me"
                     :to="'/exchanges/new?target=' + m.liveId"

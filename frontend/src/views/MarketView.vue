@@ -187,6 +187,13 @@ onMounted(async () => {
           label="价格从高到低"
           value="price_desc" /></el-select
       ><el-select
+        v-model="filters.negotiable"
+        aria-label="议价方式"
+        placeholder="全部价格方式"
+        ><el-option label="全部价格方式" value="" /><el-option
+          label="支持议价"
+          value="true" /></el-select
+      ><el-select
         v-model="filters.intentType"
         aria-label="交易意向"
         placeholder="全部意向"
@@ -333,9 +340,12 @@ onMounted(async () => {
             >
             <small class="seller-trust">{{ sellerTrust(p, "card") }}</small>
             <div class="product-card-bottom">
-              <strong>{{ tradePrice(p.price, p.intentType) }}</strong><span
-                >查看详情</span
-              >
+              <strong
+                >{{ tradePrice(p.price, p.intentType) }}
+                <small v-if="p.negotiable" class="deal-tag"
+                  >可议价</small
+                ></strong
+              ><span>查看详情</span>
             </div>
           </div></RouterLink
         >

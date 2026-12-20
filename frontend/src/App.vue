@@ -12,6 +12,8 @@ import { router } from "./core/router";
 const route = useRoute(),
   menu = ref(false),
   unread = ref(0);
+import "./trading.css";
+const pendingDeals = ref(0);
 let unreadRequest = 0;
 function alertPrivate(e: Event) {
   if (!auth.user || !myPrefs.value?.alerts) return;
@@ -37,6 +39,12 @@ const syncUnread = unreadCounter(
     const user = auth.user?.id,
       request = ++unreadRequest;
     try {
+      void api<number>("/api/negotiations/pending")
+        .then((n) => {
+          if (request === unreadRequest && user === auth.user?.id)
+            pendingDeals.value = n;
+        })
+        .catch(() => {});
       const summary = await api<Record<string, number>>("/api/chat/unread");
       if (request === unreadRequest && user === auth.user?.id)
         counts.value = {
@@ -59,6 +67,7 @@ const syncUnread = unreadCounter(
 );
 const polling = unreadPolling(syncUnread);
 function refreshUnread() {
+  if (!hasRole("USER")) pendingDeals.value = 0;
   polling.refresh(hasRole("USER"), document.hidden);
 }
 watch(() => hasRole("USER") && auth.user?.id, refreshUnread, { flush: "sync" });
@@ -88,6 +97,7 @@ onMounted(() => {
   document.addEventListener("visibilitychange", refreshUnread);
   window.addEventListener("nt-session-expired", expired);
   window.addEventListener("nt-notice-read", refreshUnread);
+  window.addEventListener("nt-chat", refreshUnread);
   window.addEventListener("nt-chat-alert", alertPrivate);
   refreshUnread();
 });
@@ -98,6 +108,7 @@ onBeforeUnmount(() => {
   void syncUnread(false);
   window.removeEventListener("nt-session-expired", expired);
   window.removeEventListener("nt-notice-read", refreshUnread);
+  window.removeEventListener("nt-chat", refreshUnread);
   window.removeEventListener("nt-chat-alert", alertPrivate);
 });
 </script>
@@ -118,10 +129,19 @@ onBeforeUnmount(() => {
       >
       <p class="nav-caption">发现与流转</p>
       <nav aria-label="主导航">
+        <RouterLink class="nav-item" to="/demands"
+          ><span class="nav-icon">◎</span>求购与求换</RouterLink
+        >
         <RouterLink to="/" class="nav-item"
           ><span class="nav-icon">▦</span>商品大厅</RouterLink
         >
         <template v-if="hasRole('USER')">
+          <RouterLink class="nav-item" to="/negotiations"
+            ><span class="nav-icon">⇄</span>议价中心
+            <small v-if="pendingDeals" class="deal-tag">{{
+              pendingDeals
+            }}</small></RouterLink
+          >
           <RouterLink to="/my/products" class="nav-item"
             ><span class="nav-icon">▤</span>我的发布</RouterLink
           >

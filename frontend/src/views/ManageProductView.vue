@@ -142,6 +142,16 @@ onMounted(load);
       <div>
         <span class="eyebrow">管理物品</span>
         <h1>{{ p.title }}</h1>
+        <div v-if="p.intentType === 'SALE'" class="deal-caption">
+          {{ p.pricing?.negotiable ? "支持议价" : "一口价" }}
+          {{ p.pricing?.bundleOffer ? " · 允许组合优惠" : "" }}
+          {{ p.pricing?.minOffer ? " · 私人底价 ¥" + p.pricing.minOffer : "" }}
+        </div>
+        <RouterLink
+          :to="'/negotiations?tab=received&product=' + p.id"
+          class="deal-link"
+          >商品报价和价格历史</RouterLink
+        >
         <div class="tag-row">
           <StateTag :value="p.listingStatus" /><StateTag
             :value="p.auditStatus"
@@ -204,7 +214,11 @@ onMounted(load);
             @change="upload"
         /></label>
       </div>
-      <div v-if="retryUpload && !busy && editable" class="button-row" role="status">
+      <div
+        v-if="retryUpload && !busy && editable"
+        class="button-row"
+        role="status"
+      >
         上次上传结果未确认。重试原图会沿用同一次上传编号。
         <el-button @click="sendImage">重试原图</el-button>
         <el-button text @click="retryUpload = undefined">放弃重试</el-button>

@@ -26,13 +26,20 @@ export function asId(value: unknown): string {
   if (!/^[1-9]\d*$/.test(text)) throw new Error("Invalid identifier");
   return text;
 }
-function normalize(value: unknown, key = ""): unknown {
+function normalize(value: unknown, key = "", trading = false): unknown {
   if (value == null) return value;
-  if (Array.isArray(value)) return value.map((item) => normalize(item));
+  if (Array.isArray(value))
+    return value.map((item) => normalize(item, "", trading));
   if (typeof value === "object")
     return Object.fromEntries(
-      Object.entries(value).map(([k, v]) => [k, normalize(v, k)]),
+      Object.entries(value).map(([k, v]) => [k, normalize(v, k, trading)]),
     );
+  if (
+    trading &&
+    (/_id$/.test(key) ||
+      ["buyer", "seller", "recipient", "author", "responder"].includes(key))
+  )
+    return asId(value);
   return key === "id" || key.endsWith("Id") ? asId(value) : value;
 }
 export function parseResponse(text: string): unknown {
@@ -212,7 +219,9 @@ export async function api<T>(
     async (response) => {
       let envelope: unknown;
       try {
-        envelope = parseResponse(await response.text());
+        envelope = /^\/api\/(demands|negotiations)(\/|\?|$)/.test(path)
+          ? normalize(lossless.parse(await response.text()), "", true)
+          : parseResponse(await response.text());
       } catch {
         throw httpError(response.status);
       }
@@ -298,4 +307,17 @@ export async function downloadEvidence(id: string): Promise<void> {
   link.download = "evidence-" + id;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function privateDocument(kind: "receipt" | "photo", id: string) {
+  const path =
+    kind === "receipt"
+      ? "/api/trading/" + asId(id) + "/receipt.pdf"
+      : "/api/demands/" + asId(id) + "/photo";
+  const binary = headers(null);
+  binary.set("Accept", kind === "receipt" ? "application/pdf, application/json" : "image/*, application/json");
+  return request(path, { headers: binary }, async (response) => {
+    if (!response.ok) throw httpError(response.status);
+    return response.blob();
+  });
 }
