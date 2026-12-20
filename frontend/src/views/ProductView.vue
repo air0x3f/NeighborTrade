@@ -288,8 +288,7 @@ onMounted(load);
       <div v-if="p.intentType === 'SALE'" class="deal-actions">
         <span class="deal-tag">{{
           p.pricing?.negotiable ? "支持议价" : "一口价"
-        }}</span
-        ><OfferDialog
+        }}</span><OfferDialog
           v-if="
             pricePart &&
             p.pricing?.negotiable &&

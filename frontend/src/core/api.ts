@@ -315,7 +315,12 @@ export function privateDocument(kind: "receipt" | "photo", id: string) {
       ? "/api/trading/" + asId(id) + "/receipt.pdf"
       : "/api/demands/" + asId(id) + "/photo";
   const binary = headers(null);
-  binary.set("Accept", kind === "receipt" ? "application/pdf, application/json" : "image/*, application/json");
+  binary.set(
+    "Accept",
+    kind === "receipt"
+      ? "application/pdf, application/json"
+      : "image/*, application/json",
+  );
   return request(path, { headers: binary }, async (response) => {
     if (!response.ok) throw httpError(response.status);
     return response.blob();

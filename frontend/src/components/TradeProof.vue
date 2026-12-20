@@ -83,8 +83,9 @@ function printPage() {
       </p>
       <div class="deal-band" v-if="value.lines.length">
         <div class="deal-bar">
-          <strong>{{ value.source }}</strong
-          ><span class="deal-amount">{{ yuan(value.amount) }}</span>
+          <strong>{{ value.source }}</strong><span class="deal-amount">{{
+            yuan(value.amount)
+          }}</span>
         </div>
         <div class="deal-caption">
           原标价 {{ yuan(value.original) }} · 优惠 ¥{{ saving }} ·
@@ -99,8 +100,7 @@ function printPage() {
       </div>
       <p v-else>暂无可核验的历史金额</p>
       <div class="deal-bar" v-for="l in value.lines" :key="l.reservation">
-        <strong>{{ l.title }}</strong
-        ><span
+        <strong>{{ l.title }}</strong><span
           >{{ l.intent === "GIFT" ? "赠送" : yuan(l.agreed) }}
           <del v-if="l.agreed !== l.price">{{ yuan(l.price) }}</del></span
         >

@@ -220,8 +220,10 @@ onMounted(() => load());
       </div>
       <div class="deal-band">
         <div class="deal-bar">
-          <b class="deal-amount">{{ yuan(d.latest) }}</b
-          ><span v-if="d.actionable">剩余 {{ remaining(d.expires, now) }}</span>
+          <b class="deal-amount">{{ yuan(d.latest) }}</b><span
+            v-if="d.actionable"
+            >剩余 {{ remaining(d.expires, now) }}</span
+          >
         </div>
         <div class="deal-caption">
           第 {{ d.turn }} 轮 · 原价 {{ yuan(d.original) }} · 优惠 ¥{{

@@ -312,8 +312,9 @@ async function act(action: string, title: string, r?: Reply) {
             {{ area(d) }} · {{ methods[d.delivery] }} · 需要 {{ d.quantity }} 件
           </p>
           <div class="deal-bar">
-            <small>{{ d.ownerName }}</small
-            ><small>{{ stamp(d.expires) }} 到期</small>
+            <small>{{ d.ownerName }}</small><small
+              >{{ stamp(d.expires) }} 到期</small
+            >
           </div>
         </RouterLink>
       </div>

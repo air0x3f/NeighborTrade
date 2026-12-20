@@ -62,8 +62,10 @@ const d = computed<Deal>(() => {
       /><strong>{{ d.title }}</strong>
     </div>
     <div class="deal-bar">
-      <span class="deal-amount">{{ yuan(d.latest) }}</span
-      ><span class="deal-caption">标价 {{ yuan(d.original) }}</span>
+      <span class="deal-amount">{{ yuan(d.latest) }}</span><span
+        class="deal-caption"
+        >标价 {{ yuan(d.original) }}</span
+      >
     </div>
     <p v-if="m.offerNote" class="deal-note">{{ m.offerNote }}</p>
     <p v-if="d.actionable" class="deal-caption">
