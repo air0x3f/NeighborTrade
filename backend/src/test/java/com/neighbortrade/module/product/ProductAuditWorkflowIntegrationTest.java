@@ -118,6 +118,7 @@ class ProductAuditWorkflowIntegrationTest {
             jdbcTemplate.update("DELETE FROM scheduled_tasks WHERE task_type='FAN_OUT' AND business_id=?",productId);
             jdbcTemplate.update("DELETE FROM community_publications WHERE product_id=?",productId);
             jdbcTemplate.update("DELETE FROM product_price_events WHERE product_id=?", productId);
+            jdbcTemplate.update("DELETE FROM listing_prices WHERE product_id=?", productId);
             jdbcTemplate.update("DELETE FROM products WHERE id=?", productId);
         }
         for (Long categoryId : categoryIds) {
