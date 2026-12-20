@@ -52,6 +52,7 @@ const route = useRoute(),
   error = ref(""),
   tab = ref("arrangements"),
   proposalOpen = ref(false);
+const constraint = ref<string>();
 const form = reactive({
   tradeMethod: "IN_PERSON",
   handoverAt: null as Date | null,
@@ -203,7 +204,9 @@ async function pendingAction(action: string) {
 function openProposal() {
   const current = arrangements.value.find((a) => a.status === "CONFIRMED");
   Object.assign(form, {
-    tradeMethod: current?.tradeMethod || "IN_PERSON",
+    tradeMethod:
+      current?.tradeMethod ||
+      (constraint.value === "MAIL" ? "MAIL" : "IN_PERSON"),
     handoverAt: utcDate(current?.handoverAt),
     handoverEndAt: utcDate(current?.handoverEndAt),
     handoverLocation: current?.handoverLocation || "",
@@ -481,6 +484,7 @@ onMounted(load);
       <StateTag :value="detail.summary.status" />
     </div>
     <TradeProof
+      @constraint="constraint = $event"
       :key="detail.summary.id + detail.summary.status"
       :id="detail.summary.id"
     />
@@ -753,8 +757,12 @@ onMounted(load);
       <el-form label-position="top" @submit.prevent="submitProposal"
         ><el-form-item label="交接方式"
           ><el-select v-model="form.tradeMethod" @change="methodChanged"
-            ><el-option label="线下交接" value="IN_PERSON" /><el-option
+            ><el-option
+              label="线下交接"
+              :disabled="constraint === 'MAIL'"
+              value="IN_PERSON" /><el-option
               label="自行邮寄"
+              :disabled="constraint === 'MEET'"
               value="MAIL" /></el-select></el-form-item
         ><el-form-item
           :label="

@@ -22,6 +22,7 @@ export function marketSearch(q: Record<string, unknown>) {
         BigInt(id) <= BigInt("9223372036854775807")
           ? id
           : "",
+      deliveryMode: pick("deliveryMode", ["MEET", "MAIL", "ANY"]),
       negotiable: pick("negotiable", ["true"]),
       intentType: pick("intentType", ["SALE", "GIFT", "EXCHANGE"]),
       availability: pick("availability", ["FREE", "RESERVED", "ALL"], "FREE"),

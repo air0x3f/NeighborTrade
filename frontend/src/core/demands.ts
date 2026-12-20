@@ -1,6 +1,7 @@
 import { regionName } from "./regions";
 import { yuan } from "./trading";
 export interface Reply {
+  delivery_mode?: string;
   id: string;
   product_id: string;
   title: string;
@@ -49,9 +50,13 @@ export interface Demand {
   processing: number;
   completed: number;
   replies?: Reply[];
+  replyCursor?: string;
+  replyTotal?: number;
   reports?: { note: string; happened: string }[];
 }
 export interface Option {
+  delivery_mode?: string;
+  unknownMode?: boolean;
   id: string;
   title: string;
   price: number;
@@ -78,6 +83,11 @@ export function budget(d: Demand) {
 export function matches(o: Option) {
   return (
     [
+      o.unknownMode
+        ? "交付方式待双方确认"
+        : o.delivery_mode
+          ? "✓ 交付方式相符"
+          : "",
       o.sameCategory && "同分类",
       o.keywordMatch && "关键词相关",
       o.sameQuality && "成色相同",

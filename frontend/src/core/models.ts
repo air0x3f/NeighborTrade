@@ -27,6 +27,7 @@ export interface Photo {
 }
 export interface Product {
   pricing?: {
+    deliveryMode?: string;
     negotiable: boolean;
     bundleOffer: boolean;
     minOffer?: number;

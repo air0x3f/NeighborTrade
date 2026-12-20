@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { deliveryLabel, type History } from "../core/delivery";
 import { onMounted, onBeforeUnmount, ref, reactive, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessageBox, ElMessage } from "element-plus";
@@ -91,12 +92,39 @@ onBeforeUnmount(() => {
   left = true;
   revoke();
 });
+const fetching = ref(false),
+  historyError = ref("");
+let generation = 0;
+async function moreReplies() {
+  const d = item.value,
+    version = generation;
+  if (!d?.replyCursor || fetching.value || busy.value) return;
+  fetching.value = true;
+  historyError.value = "";
+  try {
+    const result = await api<History<Reply>>(
+      base + "/" + id + "/replies?size=50&before=" + d.replyCursor,
+    );
+    if (left || version !== generation || auth.user?.id !== me) return;
+    d.replies?.push(...result.content);
+    d.replyCursor = result.nextCursor;
+    d.replyTotal = result.total;
+  } catch (e) {
+    if (version === generation) historyError.value = errorText(e);
+  } finally {
+    if (version === generation) fetching.value = false;
+  }
+}
 async function load() {
+  generation++;
+  fetching.value = false;
+  historyError.value = "";
   busy.value = true;
   error.value = "";
   try {
     if (id) {
       const d = await api<Demand>(base + "/" + id);
+      if (left || auth.user?.id !== me) return;
       item.value = d;
       revoke();
       if (d.hasPhoto) {
@@ -461,7 +489,7 @@ async function act(action: string, title: string, r?: Reply) {
         <RouterLink v-else-if="!me" to="/login">登录后参与响应</RouterLink>
       </section>
       <h2 v-if="item.replies?.length">
-        {{ owner ? "收到的响应" : "我的响应" }}
+        {{ owner ? "收到的响应" : "我的响应" }} · {{ item.replyTotal }}
       </h2>
       <article class="deal-card" v-for="r in item.replies" :key="r.id">
         <div class="deal-bar">
@@ -471,7 +499,7 @@ async function act(action: string, title: string, r?: Reply) {
             terms[r.tradeStatus || r.exchangeStatus || r.state] || "处理中"
           }}</span>
         </div>
-        <p>{{ r.note }}</p>
+        <p>{{ deliveryLabel(r.delivery_mode) }} · {{ r.note }}</p>
         <div class="deal-actions">
           <RouterLink
             :to="'/chat?peer=' + (owner ? r.responder : item.owner_id)"
@@ -521,7 +549,14 @@ async function act(action: string, title: string, r?: Reply) {
             ></template
           >
         </div>
-      </article> </template
+      </article>
+      <p v-if="historyError" role="alert">{{ historyError }}</p>
+      <el-button
+        v-if="item.replyCursor"
+        :loading="fetching"
+        @click="moreReplies"
+        >加载更早响应</el-button
+      > </template
     ><el-skeleton v-else-if="busy" animated />
   </div>
 </template>

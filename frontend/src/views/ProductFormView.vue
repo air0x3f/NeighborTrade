@@ -21,6 +21,7 @@ const form = reactive({
   description: "",
   categoryId: "",
   price: 0,
+  deliveryMode: "ANY",
   negotiable: false,
   bundleOffer: false,
   minOffer: "",
@@ -53,6 +54,7 @@ async function initialize() {
         description: p.description,
         categoryId: p.category?.id,
         price: p.price,
+        deliveryMode: p.pricing?.deliveryMode || "",
         negotiable: !!p.pricing?.negotiable,
         bundleOffer: !!p.pricing?.bundleOffer,
         minOffer: String(p.pricing?.minOffer ?? ""),
@@ -96,6 +98,7 @@ async function save() {
   try {
     const body = {
       ...form,
+      deliveryMode: form.deliveryMode || undefined,
       negotiable: form.intentType === "SALE" && form.negotiable,
       bundleOffer:
         form.intentType === "SALE" && form.negotiable && form.bundleOffer,
@@ -163,6 +166,15 @@ async function save() {
               :key="value"
               :label="label"
               :value="value" /></el-select></el-form-item
+        ><el-form-item label="交付方式">
+          <el-select v-model="form.deliveryMode" placeholder="待双方确认">
+            <el-option label="仅当面交接" value="MEET" /><el-option
+              label="仅自行邮寄"
+              value="MAIL" /><el-option label="两者皆可" value="ANY"
+          /></el-select>
+          <small
+            >地点和邮费另行约定，公开描述请勿填写地址或联系方式。</small
+          > </el-form-item
         ><el-form-item label="交易意向" required
           ><el-select
             v-model="form.intentType"

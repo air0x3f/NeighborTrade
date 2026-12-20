@@ -4,7 +4,11 @@ import { api, privateDocument } from "../core/api";
 import { terms, yuan, format, cents, stamp } from "../core/trading";
 import { errorText } from "../core/display";
 import SecureImage from "./SecureImage.vue";
+import { deliveryLabel } from "../core/delivery";
+const emit = defineEmits<{ constraint: [mode?: string] }>();
 interface Proof {
+  deliveryMode?: string;
+  deliveryUnknown: boolean;
   id: string;
   status: string;
   type: string;
@@ -45,7 +49,8 @@ const saving = computed(() =>
 );
 onMounted(async () => {
   try {
-    value.value = await api("/api/trading/" + props.id);
+    value.value = await api<Proof>("/api/trading/" + props.id);
+    emit("constraint", value.value.deliveryMode);
   } catch (e) {
     error.value = errorText(e);
   }
@@ -79,6 +84,12 @@ function printPage() {
         </h2>
         <span class="deal-tag">{{ terms[value.status] || value.status }}</span>
       </div>
+      <p>
+        交付限制 ·
+        {{
+          deliveryLabel(value.deliveryMode, value.deliveryUnknown)
+        }}。地点和费用以双方确认的约定为准。
+      </p>
       <p v-if="full">
         主预约 {{ value.id }} · {{ value.type }} · {{ stamp(value.created)
         }}<br />买方 {{ value.buyer }}　卖方 {{ value.seller }}

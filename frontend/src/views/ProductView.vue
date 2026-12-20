@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { deliveryLabel } from "../core/delivery";
 import OfferDialog from "../components/OfferDialog.vue";
 import type { Part } from "../core/trading";
 import ContactLink from "../components/ContactLink.vue";
@@ -301,6 +302,10 @@ onMounted(load);
           :quality="p.conditionCode"
         />
       </div>
+      <span class="deal-caption"
+        >交付 ·
+        {{ deliveryLabel(p.pricing?.deliveryMode) }}，地点和邮费另议。</span
+      >
       <p class="deal-caption" v-if="p.pricing?.offerNote">
         {{ p.pricing.offerNote }}
       </p>

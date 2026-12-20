@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { deliveryLabel } from "../core/delivery";
 import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -143,6 +144,10 @@ onMounted(load);
         <span class="eyebrow">管理物品</span>
         <h1>{{ p.title }}</h1>
         <div v-if="p.intentType === 'SALE'" class="deal-caption">
+          <span class="deal-caption"
+            >交付 ·
+            {{ deliveryLabel(p.pricing?.deliveryMode) }}，地点和邮费另议。</span
+          >
           {{ p.pricing?.negotiable ? "支持议价" : "一口价" }}
           {{ p.pricing?.bundleOffer ? " · 允许组合优惠" : "" }}
           {{ p.pricing?.minOffer ? " · 私人底价 ¥" + p.pricing.minOffer : "" }}

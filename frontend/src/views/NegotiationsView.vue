@@ -51,17 +51,44 @@ const page = ref(Number(route.query.page || 1)),
   rows = ref<Deal[]>([]),
   busy = ref(false),
   error = ref("");
-const prices = ref<{ revision: number; price: number; published: string }[]>(
-  [],
-);
-onMounted(async () => {
-  if (filter.product)
-    try {
-      prices.value = await api("/api/negotiations/prices/" + filter.product);
-    } catch (e) {
-      error.value = errorText(e);
-    }
+import type { History } from "../core/delivery";
+import { onBeforeUnmount } from "vue";
+interface Price {
+  revision: number;
+  price: number;
+  published: string;
+}
+const prices = ref<Price[]>([]),
+  cursor = ref<string>(),
+  loading = ref(false),
+  priceError = ref(""),
+  priceTotal = ref(0);
+let left = false;
+onBeforeUnmount(() => {
+  left = true;
 });
+async function morePrices() {
+  if (loading.value || !filter.product) return;
+  loading.value = true;
+  priceError.value = "";
+  try {
+    const result = await api<History<Price>>(
+      "/api/negotiations/prices/" +
+        filter.product +
+        "/page?size=50" +
+        (cursor.value ? "&before=" + cursor.value : ""),
+    );
+    if (left || auth.user?.id !== me) return;
+    prices.value.push(...result.content);
+    cursor.value = result.nextCursor;
+    priceTotal.value = result.total;
+  } catch (e) {
+    priceError.value = errorText(e);
+  } finally {
+    loading.value = false;
+  }
+}
+onMounted(morePrices);
 const now = useTrading(() => load(true));
 let serial = 0;
 const grouped = computed(() => filter.tab === "received" && !id);
@@ -95,11 +122,18 @@ onMounted(() => load());
 </script>
 <template>
   <div class="deal-page">
+    <p v-if="priceError" role="alert">
+      {{ priceError }}<el-button @click="morePrices">重试价格记录</el-button>
+    </p>
     <details v-if="prices.length" class="deal-box">
       <summary>公开价格历史</summary>
       <p v-for="p in prices" :key="p.revision">
         {{ stamp(p.published) }} · {{ yuan(p.price) }}
       </p>
+      <small>已读 {{ prices.length }} 条 · 当前共 {{ priceTotal }} 条</small
+      ><el-button v-if="cursor" :loading="loading" @click="morePrices"
+        >加载更早价格</el-button
+      >
     </details>
     <div class="deal-bar">
       <h1>{{ id ? "协商详情" : "议价中心" }}</h1>

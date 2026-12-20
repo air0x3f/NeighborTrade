@@ -187,6 +187,18 @@ onMounted(async () => {
           label="价格从高到低"
           value="price_desc" /></el-select
       ><el-select
+        v-model="filters.deliveryMode"
+        placeholder="全部交付方式"
+        aria-label="交付方式"
+      >
+        <el-option value="" label="全部交付方式" /><el-option
+          value="MEET"
+          label="支持面交"
+        /><el-option value="MAIL" label="支持邮寄" /><el-option
+          value="ANY"
+          label="两者皆可"
+        /> </el-select
+      ><el-select
         v-model="filters.negotiable"
         aria-label="议价方式"
         placeholder="全部价格方式"
