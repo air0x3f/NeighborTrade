@@ -48,7 +48,10 @@ final class ReceiptPdf implements Closeable {
         room(32);columns("商品","标价","优惠",label);
         for(var item:r.lines()){
             var parts=wrap(item.title(),225,10);
-            room(24+parts.size()*16);
+            if(y-24-parts.size()*16<82){
+                page();
+                columns("商品（续）","标价","优惠",label);
+            }
             columns(parts.get(0),money(item.price()),money(item.price().subtract(item.agreed())),money(item.agreed()));
             for(var part:parts.subList(1,parts.size())){text(part,48,y,10);y-=16;}
         }

@@ -220,6 +220,38 @@ class TradingIntegrationTest extends CompletedTradeFixture {
         var u=user==outsider?new com.neighbortrade.security.authentication.AuthenticatedUser(user,"staff","staff",Set.of("AUDITOR")):actor(user);
         demands.act(u,d,new DemandService.Action(action,revision,"test",p,null));
     }
+    @Test void conflictingModesRejectForgedResponseAndBundle() {
+        long d=demands.save(actor(buyer),draft());
+        doDemand(buyer,d,"SUBMIT",1,null);
+        doDemand(outsider,d,"APPROVE",2,null);
+        jdbc.update("UPDATE products SET delivery_mode='MAIL' WHERE id=?",product);
+        assertThat(demands.options(seller,d)).isEmpty();
+        rejected(()->doDemand(seller,d,"RESPOND",3,product));
+        long second=item(80,true);
+        jdbc.update("UPDATE products SET delivery_mode='MEET' WHERE id=?",second);
+        rejected(()->service.command(buyer,null,open("510",product,second)));
+        assertThat(occupied()).isZero();
+        assertThat(count("SELECT COUNT(*) FROM demand_replies WHERE demand_id=?",d)).isZero();
+    }
+
+    @Test void tiedPricesRemainScopedUnderInsertion(){
+        try {
+            jdbc.update("INSERT INTO listing_prices(product_id,revision,price,published) WITH RECURSIVE s(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM s WHERE n<237) SELECT ?,n,n,'2025-01-01' FROM s",product);
+            assertThat(service.priceHistory(buyer,product,null,50).total()).isZero();
+            rejected(()->service.priceHistory(buyer,product,50L,50));
+            rejected(()->service.priceHistory(seller,product,null,101));
+            var page=service.priceHistory(seller,product,null,37);
+            assertThat(page.total()).isEqualTo(237);
+            jdbc.update("INSERT INTO listing_prices(product_id,revision,price) VALUES(?,238,238)",product);
+            long expected=237;
+            while(true){
+                for(var row:page.content()) assertThat(id(row,"revision")).isEqualTo(expected--);
+                if(page.nextCursor()==null) break;
+                page=service.priceHistory(seller,product,Long.valueOf(page.nextCursor()),37);
+            }
+            assertThat(expected).isZero();
+        } finally {jdbc.update("DELETE FROM listing_prices WHERE product_id=?",product);}
+    }
     @Test void publishRespond(){
         long d=demands.save(actor(buyer),draft());
         rejected(()->demands.detail(actor(seller),d));
@@ -231,7 +263,14 @@ class TradingIntegrationTest extends CompletedTradeFixture {
         assertThat(count("SELECT COUNT(*) FROM demand_replies WHERE demand_id=?",d)).isOne();
         long reply=jdbc.queryForObject("SELECT id FROM demand_replies WHERE demand_id=?",Long.class,d);
         rejected(()->demands.convert(actor(seller),reply));
-        assertThat(demands.convert(actor(buyer),reply)).containsKey("trade_id");
+        assertThat(demands.replies(actor(seller),d,null,1).total()).isOne();
+        assertThat(demands.replies(actor(outsider),d,null,1).total()).isZero();
+        rejected(()->demands.replies(actor(outsider),d,reply,1));
+        var converted=demands.convert(actor(buyer),reply);
+        var proof=receipts.get(actor(seller),id(converted,"trade_id"));
+        assertThat(proof.deliveryUnknown()).isTrue();
+        assertThat(proof.deliveryMode()).isEqualTo("MEET");
+        assertThat(converted).containsKey("trade_id");
         assertThat(id(demands.detail(actor(buyer),d),"remaining")).isZero();
         assertThat(occupied()).isOne();
     }
