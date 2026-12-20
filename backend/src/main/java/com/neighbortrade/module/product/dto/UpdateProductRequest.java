@@ -61,8 +61,11 @@ public record UpdateProductRequest(
         Instant expectedUpdatedAt
 ,
         String intentType, String exchangeTerms,
-        boolean negotiable, boolean bundleOffer, BigDecimal minOffer, String offerNote
+        boolean negotiable, boolean bundleOffer, BigDecimal minOffer, String offerNote, @jakarta.validation.constraints.Pattern(regexp="ANY|MAIL|MEET") String deliveryMode
 ) {
+    public UpdateProductRequest(Long categoryId, String title, String description, BigDecimal price, ConditionCode conditionCode, String defects, String usageDescription, String repairHistory, String provinceCode, String cityCode, String districtCode, String locationText, Instant expectedUpdatedAt , String intentType, String exchangeTerms, boolean negotiable, boolean bundleOffer, BigDecimal minOffer, String offerNote) {
+        this(categoryId, title, description, price, conditionCode, defects, usageDescription, repairHistory, provinceCode, cityCode, districtCode, locationText, expectedUpdatedAt, intentType, exchangeTerms, negotiable, bundleOffer, minOffer, offerNote, null);
+    }
     public UpdateProductRequest(Long categoryId, String title, String description, BigDecimal price, ConditionCode conditionCode, String defects, String usageDescription, String repairHistory, String provinceCode, String cityCode, String districtCode, String locationText, Instant expectedUpdatedAt , String intentType, String exchangeTerms) {
         this(categoryId, title, description, price, conditionCode, defects, usageDescription, repairHistory, provinceCode, cityCode, districtCode, locationText, expectedUpdatedAt, intentType, exchangeTerms, false,false,null,null);
     }

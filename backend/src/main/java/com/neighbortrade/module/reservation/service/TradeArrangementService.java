@@ -1,4 +1,5 @@
 package com.neighbortrade.module.reservation.service;
+import com.neighbortrade.common.contract.Delivery;
 
 import com.neighbortrade.common.api.ErrorCode;
 import com.neighbortrade.common.exception.ApiException;
@@ -60,6 +61,7 @@ public class TradeArrangementService {
             ReservationRow reservation = lockReservation(reservationId);
             participant(actor, reservation);
             accepted(reservation);
+            reservations.delivery(reservationId).requireMethod(terms.tradeMethod());
             List<Row> versions = arrangements.lockVersions(reservationId);
             int latest = versions.stream().mapToInt(Row::versionNo).max().orElse(0);
             if (input.expectedLatestVersion() != latest) throw new ApiException(ErrorCode.TRADE_ARRANGEMENT_VERSION_CONFLICT);

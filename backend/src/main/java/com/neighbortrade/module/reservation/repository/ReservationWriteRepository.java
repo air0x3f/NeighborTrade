@@ -1,4 +1,5 @@
 package com.neighbortrade.module.reservation.repository;
+import com.neighbortrade.common.contract.Delivery;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -12,6 +13,21 @@ import java.util.Optional;
 
 @Repository
 public class ReservationWriteRepository {
+
+    // All product locks are already held by the creator. Freeze every leg before commit.
+    public void freezeDelivery(List<Long> legs) {
+        String marks = String.join(",", java.util.Collections.nCopies(legs.size(),"?"));
+        var modes = jdbcTemplate.queryForList("SELECT p.delivery_mode FROM reservations r JOIN products p ON p.id=r.product_id WHERE r.id IN ("+marks+")",String.class,legs.toArray());
+        if(modes.size()!=legs.size()) throw new IllegalStateException("Missing trade leg");
+        Delivery constraint=Delivery.any();
+        for(String mode:modes) constraint=constraint.and(mode);
+        for(long leg:legs) jdbcTemplate.update("UPDATE reservations SET delivery_mode=?,delivery_unknown=? WHERE id=?",constraint.mode(),constraint.unknown(),leg);
+    }
+
+    public Delivery delivery(long id) {
+        return jdbcTemplate.queryForObject("SELECT delivery_mode,delivery_unknown FROM reservations WHERE id=?",
+            (rs,n)->new Delivery(java.util.Objects.toString(rs.getString(1),"ANY"),rs.getBoolean(2)),id);
+    }
 
     private final JdbcTemplate jdbcTemplate;
 

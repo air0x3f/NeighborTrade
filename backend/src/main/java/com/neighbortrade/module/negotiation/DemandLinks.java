@@ -1,4 +1,5 @@
 package com.neighbortrade.module.negotiation;
+import com.neighbortrade.common.contract.Delivery;
 
 import com.neighbortrade.common.api.*;
 import com.neighbortrade.common.exception.ApiException;
@@ -36,9 +37,17 @@ public class DemandLinks {
                 && used(demand)<id(d,"quantity"));
         current(db.count("SELECT COUNT(*) FROM products WHERE id=? AND trade_version=?",product,r.get("product_version"))==1);
         if(d.get("offered_id")!=null)current(db.count("SELECT COUNT(*) FROM products WHERE id=? AND trade_version=?",d.get("offered_id"),d.get("offered_version"))==1);
+        var modes=Delivery.any().and(d.get("delivery"));
+        for(var p:db.rows("SELECT delivery_mode FROM products WHERE id IN (?,?)",product,d.get("offered_id")))
+            modes=modes.and(p.get("delivery_mode"));
         return d;
     }
     void attach(long reply,Long trade,Long proposal){
+        if(trade!=null){
+            var pair=db.one("SELECT r.delivery_mode,d.delivery FROM reservations r JOIN demand_replies x ON x.id=? JOIN demands d ON d.id=x.demand_id WHERE r.id=?",reply,trade);
+            var frozen=Delivery.any().and(pair.get("delivery_mode")).and(pair.get("delivery"));
+            db.update("UPDATE reservations SET delivery_mode=? WHERE id=?",frozen.mode(),trade);
+        }
         current(db.update("UPDATE demand_replies SET state='LINKED',trade_id=?,proposal_id=? WHERE id=? AND state='SENT'",trade,proposal,reply)==1);
     }
 }

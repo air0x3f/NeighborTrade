@@ -63,7 +63,8 @@ public class ProductWriteRepository {
         requireOne(updated);
     }
 
-    public void configure(long id, boolean enabled,boolean bundle,BigDecimal floor,String note,String intent,BigDecimal price) {
+    public void configure(long id, boolean enabled,boolean bundle,BigDecimal floor,String note,String intent,BigDecimal price,String deliveryMode) {
+        if(deliveryMode!=null) jdbcTemplate.update("UPDATE products SET delivery_mode=? WHERE id=?",deliveryMode,id);
         if (enabled && (!"SALE".equals(intent) || price.signum()<=0 || note!=null && note.length()>240
             || floor!=null && (floor.signum()<=0 || floor.scale()>2 || floor.compareTo(price)>0))) {
             throw new com.neighbortrade.common.exception.ApiException(com.neighbortrade.common.api.ErrorCode.VALIDATION_ERROR);

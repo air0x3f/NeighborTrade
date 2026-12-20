@@ -49,4 +49,11 @@ public class NegotiationController {
     }
     @GetMapping("/pending")
     public ApiResponse<Long> pending(@AuthenticationPrincipal AuthenticatedUser user){return success(service.pending(user.id()));}
+    @GetMapping("/prices/{item}/page")
+    @PreAuthorize("isAuthenticated()")
+    public ApiResponse<HistoryPage> history(@AuthenticationPrincipal AuthenticatedUser me,
+            @PathVariable long item, @RequestParam(required=false) Long before,
+            @RequestParam(defaultValue="30") int size){
+        return success(service.priceHistory(me.id(),item,before,size));
+    }
 }

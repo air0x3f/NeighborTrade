@@ -1,4 +1,5 @@
 package com.neighbortrade.module.negotiation;
+import com.neighbortrade.common.contract.Delivery;
 
 import com.neighbortrade.common.api.*;
 import com.neighbortrade.common.exception.ApiException;
@@ -113,11 +114,13 @@ public class NegotiationService implements BusinessTaskHandler {
         }else{
             db.cards.participants(actor,peer,true);
             var principal=db.qualified(buyer);db.qualified(seller);
+            var modes=Delivery.any();
             var lines=new ArrayList<PriceAllocation.Line>();
             for(var p:rows){
                 long product=id(p,"id");
                 if(first)current(Objects.equals(cmd.versions.get(cmd.products.indexOf(product)),id(p,"trade_version")));
                 current(flag(p,"available") && id(p,"seller_id")==seller && !"EXCHANGE".equals(p.get("intent_type")));
+                modes=modes.and(p.get("delivery_mode"));
                 priority.requirePriority(product,buyer,null);
                 var price=(BigDecimal)p.get("price");
                 boolean flexible=flag(p,"negotiable") && (rows.size()==1 || flag(p,"bundle_offer"));
@@ -264,7 +267,12 @@ public class NegotiationService implements BusinessTaskHandler {
         return row;
     }
     public List<Map<String,Object>> prices(long me,long item){
-        return db.rows("SELECT revision,h.price,published FROM listing_prices h JOIN products p ON p.id=h.product_id WHERE p.seller_id=? AND p.id=? ORDER BY revision DESC LIMIT 100",me,item);
+        return priceHistory(me,item,null,100).content();
+    }
+    public HistoryPage priceHistory(long me,long item,Long before,int size){
+        return HistoryPage.read(db,"SELECT h.revision,h.price,h.published",
+            "FROM listing_prices h JOIN products p ON p.id=h.product_id WHERE p.seller_id=? AND h.product_id=?",
+            List.of(me,item),"h.published","h.revision",before,size);
     }
     public record Filters(String tab,String state,String q,BigDecimal min,BigDecimal max,LocalDate from,LocalDate to,
                           String sort,Long product,int page){}

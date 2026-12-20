@@ -19,8 +19,11 @@ public record PublicProductQuery(
         java.math.BigDecimal minPrice,
         java.math.BigDecimal maxPrice,
         Integer publishedDays,
-        boolean negotiable
+        boolean negotiable, @jakarta.validation.constraints.Pattern(regexp="ANY|MAIL|MEET") String deliveryMode
 ) {
+    public PublicProductQuery(int page, int size, String keyword, Long categoryId, String provinceCode, String cityCode, String conditionCode, AvailabilityFilter availability, String sort, String intentType, Long sellerId, Long excludeProductId, java.math.BigDecimal minPrice, java.math.BigDecimal maxPrice, Integer publishedDays, boolean negotiable) {
+        this(page, size, keyword, categoryId, provinceCode, cityCode, conditionCode, availability, sort, intentType, sellerId, excludeProductId, minPrice, maxPrice, publishedDays, negotiable, null);
+    }
     public PublicProductQuery(int page, int size, String keyword, Long categoryId, String provinceCode, String cityCode, String conditionCode, AvailabilityFilter availability, String sort, String intentType, Long sellerId, Long excludeProductId, java.math.BigDecimal minPrice, java.math.BigDecimal maxPrice, Integer publishedDays) {
         this(page, size, keyword, categoryId, provinceCode, cityCode, conditionCode, availability, sort, intentType, sellerId, excludeProductId, minPrice, maxPrice, publishedDays, false);
     }

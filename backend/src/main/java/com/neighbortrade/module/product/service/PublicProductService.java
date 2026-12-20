@@ -105,6 +105,16 @@ public class PublicProductService {
             int page, int size, String keyword, Long categoryId, String provinceCode, String cityCode,
             String conditionCode, String availability, String sort, String intentType,
             Long sellerId, Long excludeProductId, String minPrice, String maxPrice, Integer publishedDays, boolean storefront, boolean negotiable) {
+        return browse(page,size,keyword,categoryId,provinceCode,cityCode,conditionCode,availability,sort,intentType,
+                sellerId,excludeProductId,minPrice,maxPrice,publishedDays,storefront,negotiable,null);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<PublicProductSummaryResponse> browse(
+            int page, int size, String keyword, Long categoryId, String provinceCode, String cityCode,
+            String conditionCode, String availability, String sort, String intentType,
+            Long sellerId, Long excludeProductId, String minPrice, String maxPrice, Integer publishedDays, boolean storefront, boolean negotiable, String deliveryMode) {
+        if(deliveryMode!=null && !java.util.Set.of("MEET","MAIL","ANY").contains(deliveryMode)) throw validation("Invalid delivery mode");
         var low = amount(minPrice);
         var high = amount(maxPrice);
         if (low != null && high != null && low.compareTo(high) > 0) throw validation("Invalid price range");
@@ -154,7 +164,7 @@ public class PublicProductService {
                 normalizedCity,
                 normalizedCondition,
                 filter,
-                normalizedSort, intentType, sellerId, excludeProductId, low, high, publishedDays, negotiable);
+                normalizedSort, intentType, sellerId, excludeProductId, low, high, publishedDays, negotiable, deliveryMode);
         return productReadRepository.findPublicPage(query, publicCategoryIds);
     }
 

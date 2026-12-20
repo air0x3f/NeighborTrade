@@ -158,6 +158,7 @@ public class ReservationService {
             for (long product : ids) {
                 legs.add(createInTransaction(actor, product, requestMessage, null, legs.isEmpty(), respondsBy, copied));
             }
+            reservationWriteRepository.freezeDelivery(legs);
             long primary = legs.get(0);
             coordination.change("INSERT INTO reservation_bundles (id,buyer_id,idempotency_key) VALUES (?,?,?)", primary, actor.id(), key.toString());
             for (long leg : legs) coordination.change("INSERT INTO reservation_bundle_items(bundle_id,reservation_id) VALUES (?,?)", primary, leg);
@@ -232,7 +233,9 @@ public class ReservationService {
                                      boolean primary,
                                      LocalDateTime respondByAt,
                                      List<String> copiedObjectKeys) {
-        return createLeg(actor,productId,requestMessage,waitlistEntry,primary,respondByAt,copiedObjectKeys,false);
+        long leg=createLeg(actor,productId,requestMessage,waitlistEntry,primary,respondByAt,copiedObjectKeys,false);
+        if(primary) reservationWriteRepository.freezeDelivery(List.of(leg));
+        return leg;
     }
 
     /** Internal only. The offer transaction owns sorted product locks and the current round. */
@@ -256,6 +259,7 @@ public class ReservationService {
                 root,buyer.id(),UUID.nameUUIDFromBytes(("deal:"+deal).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString());
             for(long leg:legs)coordination.change("INSERT INTO reservation_bundle_items(bundle_id,reservation_id) VALUES (?,?)",root,leg);
         }
+        reservationWriteRepository.freezeDelivery(legs);
         return legs;
     }
 

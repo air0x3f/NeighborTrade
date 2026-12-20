@@ -87,6 +87,10 @@ public class ProductReadRepository {
                 .append(" AND p.category_id IN (:publicCategoryIds)");
 
         appendFilters(where, params, query);
+        if(query.deliveryMode()!=null) {
+            where.append(" AND p.delivery_mode IN ('ANY',:deliveryMode)");
+            params.addValue("deliveryMode",query.deliveryMode());
+        }
         if(query.negotiable()) where.append(" AND p.negotiable=1");
         if(query.intentType()!=null) {where.append(" AND p.intent_type=:intentType");params.addValue("intentType",query.intentType());}
 
@@ -145,7 +149,7 @@ public class ProductReadRepository {
     }
 
     public java.util.Map<String,Object> pricing(long id, boolean owner) {
-        return jdbcTemplate.queryForMap("SELECT negotiable,bundle_offer AS bundleOffer,trade_version AS tradeVersion,offer_note AS offerNote"
+        return jdbcTemplate.queryForMap("SELECT delivery_mode AS deliveryMode,negotiable,bundle_offer AS bundleOffer,trade_version AS tradeVersion,offer_note AS offerNote"
             + (owner ? ",min_offer AS minOffer" : "") + " FROM products WHERE id=:id", java.util.Map.of("id",id));
     }
 

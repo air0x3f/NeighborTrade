@@ -49,4 +49,11 @@ public class DemandController {
     public ApiResponse<Map<String,Object>> convert(@AuthenticationPrincipal AuthenticatedUser me,@PathVariable long id){
         return success(service.convert(me,id));
     }
+    @GetMapping("/{id}/replies")
+    @PreAuthorize("isAuthenticated()")
+    public ApiResponse<HistoryPage> history(@AuthenticationPrincipal AuthenticatedUser me,
+            @PathVariable long id, @RequestParam(required=false) Long before,
+            @RequestParam(defaultValue="30") int size){
+        return success(service.replies(me,id,before,size));
+    }
 }

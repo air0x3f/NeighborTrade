@@ -1,4 +1,5 @@
 package com.neighbortrade.module.reservation.service;
+import com.neighbortrade.common.contract.Delivery;
 
 import com.neighbortrade.common.api.*;
 import com.neighbortrade.common.exception.ApiException;
@@ -56,7 +57,9 @@ public class ExchangeService {
                 accounts.requireCapability(new AuthenticatedUser(right.sellerId(),"","",Set.of("USER")),"TRADING");
                 long proposal=ids.nextId();db.change("INSERT INTO exchange_proposals(id,proposer_id,counterparty_id,offered_product_id,target_product_id,offer_message,expires_at,expected_offered_updated_at,expected_target_updated_at,idempotency_key) VALUES (?,?,?,?,?,?,?,?,?,?)",proposal,actor.id(),right.sellerId(),offered,target,normalized,db.now().plusHours(24),left.updatedAt(),right.updatedAt(),key);
                 snapshot(proposal,offered,"OFFERED",copied);snapshot(proposal,target,"TARGET",copied);
+                db.change("UPDATE exchange_proposals SET offered_revision=(SELECT trade_version FROM products WHERE id=?),target_revision=(SELECT trade_version FROM products WHERE id=?) WHERE id=?",offered,target,proposal);
                 bind.accept(proposal);
+                delivery(proposal);
                 notice(proposal,right.sellerId(),"EXCHANGE_OFFERED","有人提出一件换一件的换物提案，请在24小时内查看并处理。接受前商品不被此提案占用，请以最新状态为准。");
                 audit(actor,proposal,"EXCHANGE_PROPOSED","offered="+offered+"; target="+target);return proposal;
             }); } catch(RuntimeException failure) { cleanup.cleanupIfUnreferenced(copied);throw failure; }
@@ -88,9 +91,11 @@ public class ExchangeService {
             if(offered.sellerId()!=id(row,"proposer_id") || target.sellerId()!=id(row,"counterparty_id") || !offered.updatedAt().equals(time(row,"expected_offered_updated_at")) || !target.updatedAt().equals(time(row,"expected_target_updated_at")))throw new ApiException(ErrorCode.CONFLICT,"A product changed; create a new proposal after reviewing current information");
             accounts.requireCapability(new AuthenticatedUser(id(row,"proposer_id"),"","",Set.of("USER")),"TRADING");
             for (long product : new TreeSet<>(List.of(offered.id(),target.id()))) waitlist.requirePriority(product,null,null);
+            var modes=delivery(proposal);
             long first=ids.nextId(),second=ids.nextId();
             leg(first,target.id(),id(row,"proposer_id"),id(row,"counterparty_id"),proposal,"TARGET");
             leg(second,offered.id(),id(row,"counterparty_id"),id(row,"proposer_id"),proposal,"OFFERED");
+            for(long leg:List.of(first,second)) db.change("UPDATE reservations SET delivery_mode=?,delivery_unknown=? WHERE id=?",modes.mode(),modes.unknown(),leg);
             db.change("UPDATE exchange_proposals SET status='ACCEPTED',first_reservation_id=?,second_reservation_id=? WHERE id=?",first,second,proposal);
             for(long user:List.of(id(row,"proposer_id"),id(row,"counterparty_id")))notice(proposal,user,"EXCHANGE_ACCEPTED","换物已由双方确认接受，两件商品同时占用。后续约定、取消与完成均按整笔换物处理。");
             audit(actor,proposal,"EXCHANGE_ACCEPTED","primaryReservation="+first+"; partnerReservation="+second);return first;
@@ -150,6 +155,19 @@ public class ExchangeService {
             catch(java.security.NoSuchAlgorithmException e){throw new IllegalStateException(e);}
         }
     }
+    private Delivery delivery(long proposal) {
+        var row=db.one("""
+            SELECT a.delivery_mode AS a_mode,b.delivery_mode AS b_mode,COALESCE(d.delivery,'ANY') AS request_mode,
+             (e.offered_revision IS NULL OR e.offered_revision=a.trade_version AND e.target_revision=b.trade_version) AS current_pair,
+             (x.id IS NULL OR x.revision=d.revision) AS current_reply
+            FROM exchange_proposals e JOIN products a ON a.id=e.offered_product_id JOIN products b ON b.id=e.target_product_id
+            LEFT JOIN demand_replies x ON x.proposal_id=e.id LEFT JOIN demands d ON d.id=x.demand_id WHERE e.id=?
+            """,proposal);
+        if(id(row,"current_pair")==0 || id(row,"current_reply")==0)
+            throw new ApiException(ErrorCode.CONFLICT,"商品或需求已更新，请查看新版本后重新提案");
+        return Delivery.any().and(row.get("a_mode")).and(row.get("b_mode")).and(row.get("request_mode"));
+    }
+
     private void leg(long reservation,long product,long buyer,long seller,long proposal,String side) {
         reservations.insert(reservation,product,buyer,seller,"完整换物提案 #"+proposal,db.now().plusHours(24));reservations.accept(reservation,"双方通过完整换物提案接受");long snapshot=ids.nextId();
         db.change("INSERT INTO reservation_snapshots(id,reservation_id,product_id,seller_id,category_name,title,description,price,intent_type,exchange_terms,condition_code,defects,usage_description,repair_history,province_code,city_code,district_code,location_text) SELECT ?,?,product_id,seller_id,category_name,title,description,price,intent_type,exchange_terms,condition_code,defects,usage_description,repair_history,province_code,city_code,district_code,location_text FROM exchange_snapshots WHERE proposal_id=? AND side=?",snapshot,reservation,proposal,side);

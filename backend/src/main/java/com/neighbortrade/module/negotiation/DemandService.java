@@ -1,4 +1,5 @@
 package com.neighbortrade.module.negotiation;
+import com.neighbortrade.common.contract.Delivery;
 
 import com.neighbortrade.common.api.*;
 import com.neighbortrade.common.exception.ApiException;
@@ -78,7 +79,7 @@ public class DemandService implements BusinessTaskHandler {
             if(input.min!=null)check(PriceAllocation.cents(input.min)>=0 && input.min.compareTo(input.max)<=0);
         }else{
             check(input.offered!=null && input.quantity==1 && input.min==null && input.max==null);
-            var p=db.lock(input.offered);exchangeItem(p,user.id());version=id(p,"trade_version");
+            var p=db.lock(input.offered);exchangeItem(p,user.id());Delivery.any().and(input.delivery).and(p.get("delivery_mode"));version=id(p,"trade_version");
         }
         var until=db.now().plusDays(input.days);
         long key=input.id==null?db.next():input.id;
@@ -113,7 +114,7 @@ public class DemandService implements BusinessTaskHandler {
         return key;
     }
     private Map<String,Object> locked(long demand){
-        return db.one("SELECT id,owner_id,offered_id,offered_version,state,kind,revision,quantity,expires FROM demands WHERE id=? FOR UPDATE",demand);
+        return db.one("SELECT id,owner_id,delivery,offered_id,offered_version,state,kind,revision,quantity,expires FROM demands WHERE id=? FOR UPDATE",demand);
     }
     private void transition(Map<String,Object> d,Long actor,String next,String note){
         long demand=id(d,"id"),owner=id(d,"owner_id");
@@ -161,6 +162,8 @@ public class DemandService implements BusinessTaskHandler {
                 var p=products.get(a.product);
                 allow(id(p,"seller_id")==me);
                 current(flag(p,"available") && ("SWAP".equals(d.get("kind"))?"EXCHANGE":"SALE").equals(p.get("intent_type")));
+                var modes=Delivery.any().and(d.get("delivery"));
+                for(var item:products.values()) modes=modes.and(item.get("delivery_mode"));
                 var prev=db.rows("SELECT id,note FROM demand_replies WHERE demand_id=? AND revision=? AND product_id=?",demand,a.revision,a.product);
                 if(!prev.isEmpty()){current(Objects.equals(prev.get(0).get("note"),reason));return;}
                 long reply=db.next();
@@ -259,31 +262,50 @@ public class DemandService implements BusinessTaskHandler {
             boolean owner=user.id()==id(d,"owner_id");
             if(owner || staff(user))d.put("reason",db.one("SELECT reason FROM demands WHERE id=?",demand).get("reason"));
             if(staff(user) && !owner)d.put("reports",db.rows("SELECT note,happened FROM demand_history WHERE demand_id=? AND action='REPORT' ORDER BY id DESC LIMIT 30",demand));
-            d.put("replies",db.rows("""
-                 SELECT x.*,p.title,p.price,p.negotiable,p.trade_version,p.bundle_offer,e.status AS exchangeStatus,
-                 COALESCE(x.trade_id,e.first_reservation_id) AS linkedTrade,r.status AS tradeStatus,
-                 (x.revision=d.revision AND x.product_version=p.trade_version AND p.listing_status='LISTED' AND p.audit_status='APPROVED') AS validItem
-                 FROM demand_replies x JOIN products p ON p.id=x.product_id JOIN demands d ON x.demand_id=d.id
-                 LEFT JOIN exchange_proposals e ON e.id=x.proposal_id LEFT JOIN reservations r ON r.id=COALESCE(x.trade_id,e.first_reservation_id)
-                 WHERE x.demand_id=? AND (? OR x.responder=?) ORDER BY x.id DESC LIMIT 100
-                 """,demand,owner,user.id()));
+            var page=history(user,demand,owner,null,100);
+            d.put("replies",page.content());
+            d.put("replyCursor",page.nextCursor());
+            d.put("replyTotal",page.total());
         }
         return d;
+    }
+    public HistoryPage replies(AuthenticatedUser user,long demand,Long before,int size){
+        allow(user!=null);
+        var d=view(user,demand);
+        return history(user,demand,user.id()==id(d,"owner_id"),before,size);
+    }
+    private HistoryPage history(AuthenticatedUser user,long demand,boolean owner,Long before,int size){
+        String select="""
+                 SELECT x.*,p.delivery_mode,p.title,p.price,p.negotiable,p.trade_version,p.bundle_offer,e.status AS exchangeStatus,
+                 COALESCE(x.trade_id,e.first_reservation_id) AS linkedTrade,r.status AS tradeStatus,
+                 (x.revision=d.revision AND x.product_version=p.trade_version AND p.listing_status='LISTED' AND p.audit_status='APPROVED') AS validItem
+                 """;
+        String scope="""
+                 FROM demand_replies x JOIN products p ON p.id=x.product_id JOIN demands d ON x.demand_id=d.id
+                 LEFT JOIN exchange_proposals e ON e.id=x.proposal_id LEFT JOIN reservations r ON r.id=COALESCE(x.trade_id,e.first_reservation_id)
+                 WHERE x.demand_id=?
+                 """;
+        if(!owner) scope+=" AND x.responder=?";
+        return HistoryPage.read(db,select,scope,owner?List.of(demand):List.of(demand,user.id()),"x.created","x.id",before,size);
     }
     public Map<String,Object> photo(AuthenticatedUser user,long demand){
         view(user,demand);return db.one("SELECT photo,mime FROM demands WHERE id=? AND photo IS NOT NULL",demand);
     }
     public List<Map<String,Object>> options(long me,Long demand){
-        if(demand==null)return db.rows("SELECT p.id,p.title,p.price FROM products p JOIN users u ON p.seller_id=u.id JOIN categories c ON p.category_id=c.id WHERE p.seller_id=? AND p.intent_type='EXCHANGE' AND "
+        if(demand==null)return db.rows("SELECT p.id,p.title,p.delivery_mode,p.price FROM products p JOIN users u ON p.seller_id=u.id JOIN categories c ON p.category_id=c.id WHERE p.seller_id=? AND p.intent_type='EXCHANGE' AND "
                 +TradingStore.AVAILABLE+" ORDER BY p.id DESC LIMIT 100",me);
         var d=view(null,demand);allow(id(d,"owner_id")!=me);
         return db.rows("""
-            SELECT p.id,p.title,p.price, p.category_id=d.category_id AS sameCategory,
+            SELECT p.id,p.title,p.delivery_mode,p.price, (p.delivery_mode IS NULL OR (d.offered_id IS NOT NULL AND o.delivery_mode IS NULL)) AS unknownMode,
+              p.category_id=d.category_id AS sameCategory,
               (LOCATE(p.title,d.title)>0 OR LOCATE(d.title,p.title)>0 OR (LENGTH(d.brand)>0 AND LOCATE(d.brand,p.title)>0)) AS keywordMatch,
               p.condition_code=d.quality AS sameQuality, p.city_code=d.city AS sameCity,
               p.price BETWEEN COALESCE(d.budget_min,0) AND d.budget_max AS budgetMatch
             FROM products p JOIN users u ON p.seller_id=u.id JOIN categories c ON p.category_id=c.id JOIN demands d ON d.id=?
-            WHERE p.seller_id=? AND p.intent_type=IF(d.kind='BUY','SALE','EXCHANGE') AND
+            LEFT JOIN products o ON o.id=d.offered_id
+            WHERE (p.delivery_mode IS NULL OR p.delivery_mode='ANY' OR d.delivery IN ('ANY',p.delivery_mode))
+            AND (o.delivery_mode IS NULL OR o.delivery_mode='ANY' OR p.delivery_mode IS NULL OR p.delivery_mode IN ('ANY',o.delivery_mode))
+            AND p.seller_id=? AND p.intent_type=IF(d.kind='BUY','SALE','EXCHANGE') AND
             """+TradingStore.AVAILABLE+"""
             ORDER BY sameCategory DESC,keywordMatch DESC,budgetMatch DESC,sameQuality DESC,sameCity DESC,p.id DESC LIMIT 100
             """,demand,me);
