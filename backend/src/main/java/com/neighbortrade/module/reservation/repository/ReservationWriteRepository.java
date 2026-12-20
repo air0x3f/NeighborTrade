@@ -65,6 +65,19 @@ public class ReservationWriteRepository {
                      respond_by_at)
                 VALUES (?, ?, ?, ?, 'PENDING', ?, ?)
                 """, id, productId, buyerId, sellerId, requestMessage, respondByAt);
+        advanceVersion(productId);
+    }
+
+    public void insertAgreed(long id,long product,long buyer,long seller,LocalDateTime respondBy) {
+        jdbcTemplate.update("""
+                INSERT INTO reservations(id,product_id,buyer_id,seller_id,status,respond_by_at,responded_at,accepted_at)
+                VALUES(?,?,?,?,'ACCEPTED',?,UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))
+                """,id,product,buyer,seller,respondBy);
+        advanceVersion(product);
+    }
+
+    private void advanceVersion(long product) {
+        requireOne(jdbcTemplate.update("UPDATE products SET trade_version=trade_version+1 WHERE id=?",product));
     }
 
     public void insertSnapshot(Long id,

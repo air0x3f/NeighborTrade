@@ -220,6 +220,35 @@ public class ReservationService {
                                      boolean primary,
                                      LocalDateTime respondByAt,
                                      List<String> copiedObjectKeys) {
+        return createLeg(actor,productId,requestMessage,waitlistEntry,primary,respondByAt,copiedObjectKeys,false);
+    }
+
+    /** Internal only. The offer transaction owns sorted product locks and the current round. */
+    @Transactional(propagation=Propagation.MANDATORY)
+    public List<Long> agreed(AuthenticatedUser buyer, List<Long> items, long deal) {
+        var products=new TreeSet<>(items);
+        if(products.isEmpty() || products.size()>5 || products.size()!=items.size())throw new ApiException(ErrorCode.VALIDATION_ERROR);
+        var copied=new ArrayList<String>();
+        org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+            new org.springframework.transaction.support.TransactionSynchronization(){
+                @Override public void afterCompletion(int status){
+                    if(status!=STATUS_COMMITTED) snapshotCleanupService.cleanupIfUnreferenced(copied);
+                }
+            });
+        List<Long> legs=new ArrayList<>();
+        var respondBy=utcNow().plusHours(24);
+        for(long product:products) legs.add(createLeg(buyer,product,null,null,false,respondBy,copied,true));
+        if(legs.size()>1){
+            long root=legs.get(0);
+            coordination.change("INSERT INTO reservation_bundles(id,buyer_id,idempotency_key) VALUES(?,?,?)",
+                root,buyer.id(),UUID.nameUUIDFromBytes(("deal:"+deal).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString());
+            for(long leg:legs)coordination.change("INSERT INTO reservation_bundle_items(bundle_id,reservation_id) VALUES (?,?)",root,leg);
+        }
+        return legs;
+    }
+
+    private Long createLeg(AuthenticatedUser actor,Long productId,String requestMessage,Long waitlistEntry,
+                           boolean primary,LocalDateTime respondByAt,List<String> copiedObjectKeys,boolean agreed) {
         ProductWriteRepository.LockedProduct lockedProduct = productWriteRepository.lockById(productId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         ProductReadRepository.ProductDetailRow product = productReadRepository.findDetail(productId)
@@ -263,7 +292,8 @@ public class ReservationService {
                     reservationId, sourceImage, copiedObjectKeys));
         }
 
-        reservationWriteRepository.insert(
+        if(agreed) reservationWriteRepository.insertAgreed(reservationId,productId,actor.id(),product.sellerId(),respondByAt);
+        else reservationWriteRepository.insert(
                 reservationId,
                 productId,
                 actor.id(),
@@ -323,10 +353,10 @@ public class ReservationService {
 
         auditLogService.recordReservation(
                 actor.id(),
-                "RESERVATION_CREATED",
+                agreed ? "NEGOTIATED_ACCEPTED" : "RESERVATION_CREATED",
                 reservationId,
                 "result=SUCCESS; productId=" + productId + "; buyerId=" + actor.id()
-                        + "; sellerId=" + product.sellerId() + "; status=PENDING");
+                        + "; sellerId=" + product.sellerId() + (agreed ? "; status=ACCEPTED" : "; status=PENDING"));
         return reservationId;
     }
 

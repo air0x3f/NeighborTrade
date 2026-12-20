@@ -137,7 +137,7 @@ public class NotificationRepository {
     private org.springframework.context.ApplicationEventPublisher events;
     public void changed(Long user){if(events!=null)events.publishEvent(new NoticeChange(user));}
     public static final String GROUP_SQL="""
-        CASE WHEN notification_type LIKE 'REVIEW%' THEN 'review'
+        CASE WHEN business_type IN ('NEGOTIATION','DEMAND') THEN 'offer' WHEN notification_type LIKE 'REVIEW%' THEN 'review'
         WHEN notification_type='PRODUCT_PRICE_DROP' THEN 'price'
         WHEN notification_type IN ('NEW_FOLLOWER','FOLLOWED_PRODUCT') THEN 'social'
         WHEN business_type IN ('RESERVATION','EXCHANGE','TRADE_ARRANGEMENT','CANCELLATION_REQUEST') THEN 'trade'

@@ -166,6 +166,10 @@ public class ChatMessages {
     }
     static final String SELECT="""
         SELECT m.id,m.thread_id AS threadId,m.seq,m.author AS authorId,m.kind,m.sent,m.recalled,
+        m.deal_id AS dealId,m.deal_turn AS dealTurn,m.demand_id AS demandId,
+        o.amount AS offerAmount,o.state AS offerState,o.author AS offerAuthor,o.expires AS offerExpires,
+        d.original AS offerOriginal,d.revision AS dealRevision,d.trade_id AS dealTrade,
+        (SELECT title FROM negotiation_items ni WHERE ni.deal_id=m.deal_id ORDER BY product_id LIMIT 1) AS offerTitle,
         IF(m.recalled IS NULL,m.body,NULL) AS body,IF(m.recalled IS NULL,m.quote_seq,NULL) AS quote,
         IF(m.recalled IS NULL,m.product_id,NULL) AS productId,IF(m.recalled IS NULL,m.trade_id,NULL) AS tradeId,
         IF(p.id IS NOT NULL,m.card,NULL) AS card,
@@ -175,7 +179,10 @@ public class ChatMessages {
         p.price AS currentPrice,p.id AS liveId,
         IF(p.id IS NULL,NULL,(SELECT i.id FROM product_images i WHERE i.product_id=p.id ORDER BY i.is_cover DESC,i.sort_order,i.id LIMIT 1)) AS coverId,
         IF(p.id IS NULL,NULL,NOT EXISTS(SELECT 1 FROM reservations r WHERE r.active_product_id=p.id)) AS available
-        FROM chat_messages m LEFT JOIN chat_messages q ON q.thread_id=m.thread_id AND q.seq=m.quote_seq
+        FROM chat_messages m
+        LEFT JOIN negotiations d ON d.id=m.deal_id
+        LEFT JOIN offer_rounds o ON o.deal_id=m.deal_id AND o.turn=m.deal_turn
+        LEFT JOIN chat_messages q ON q.thread_id=m.thread_id AND q.seq=m.quote_seq
         LEFT JOIN (products p JOIN users s ON s.id=p.seller_id JOIN categories c ON c.id=p.category_id)
         ON p.id=m.product_id AND m.recalled IS NULL AND
         """+PUBLIC_VISIBILITY_SQL+" ";
