@@ -244,7 +244,11 @@ public class NegotiationService implements BusinessTaskHandler {
     static final String HEAD="""
         SELECT d.*,u.display_name AS buyerName,v.display_name AS sellerName,
           r.status AS tradeState,i.title,i.product_id AS productId,
-          (SELECT pi.id FROM product_images pi WHERE pi.product_id=i.product_id AND is_cover=1 LIMIT 1) AS coverId,
+          (SELECT pi.id FROM product_images pi JOIN products p ON p.id=pi.product_id
+           JOIN users s ON s.id=p.seller_id JOIN categories c ON c.id=p.category_id
+           WHERE pi.product_id=i.product_id AND pi.is_cover=1 AND
+           """+com.neighbortrade.module.product.domain.ProductVisibilityPolicy.PUBLIC_VISIBILITY_SQL+"""
+           LIMIT 1) AS coverId,
           (d.state='ACTIVE' AND d.expires>UTC_TIMESTAMP(3) AND NOT EXISTS(
             SELECT 1 FROM negotiation_items k JOIN products p ON p.id=k.product_id
             WHERE k.deal_id=d.id AND k.revision<>p.trade_version)) AS actionable
