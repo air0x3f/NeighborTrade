@@ -165,6 +165,18 @@ public class ReservationService {
         });
     }
 
+    /** Link the demand under the very same locks and compensation policy as a normal request. */
+    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'TRADING')")
+    public long fromDemand(AuthenticatedUser buyer,long product,Runnable validate,java.util.function.LongConsumer bind) {
+        return createWithSnapshots(buyer,copied->{
+            productWriteRepository.lockById(product).orElseThrow(()->new ApiException(ErrorCode.NOT_FOUND));
+            validate.run();
+            long trade=createInTransaction(buyer,product,null,null,true,utcNow().plusHours(24),copied);
+            bind.accept(trade);
+            return trade;
+        }).summary().id();
+    }
+
     public List<ReservationDetailResponse> bundleItems(AuthenticatedUser actor, long reservationId) {
         detail(actor, reservationId);
         return coordination.rows("""

@@ -39,6 +39,10 @@ public class ExchangeService {
     }
     @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'TRADING')")
     public long create(AuthenticatedUser actor,long offered,long target,String message,String key) {
+        return fromDemand(actor,offered,target,message,key,()->{},id->{});
+    }
+    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'TRADING')")
+    public long fromDemand(AuthenticatedUser actor,long offered,long target,String message,String key,Runnable validate,java.util.function.LongConsumer bind) {
         String normalized=text(message,2000);if(offered==target || key==null || !key.matches("[0-9a-fA-F-]{36}"))throw new ApiException(ErrorCode.VALIDATION_ERROR);
         return ReservationTransactionRetry.execute(()-> {
             List<String> copied=new ArrayList<>();
@@ -46,11 +50,13 @@ public class ExchangeService {
                 lockProducts(offered,target);
                 var existing=db.rows("SELECT * FROM exchange_proposals WHERE proposer_id=? AND idempotency_key=?",actor.id(),key);
                 if(!existing.isEmpty()) { var old=existing.get(0);if(id(old,"offered_product_id")!=offered || id(old,"target_product_id")!=target || !normalized.equals(old.get("offer_message")))throw new ApiException(ErrorCode.IDEMPOTENCY_CONFLICT);return id(old,"id"); }
+                validate.run();
                 var left=eligible(offered);var right=eligible(target);
                 if(!left.sellerId().equals(actor.id()) || right.sellerId().equals(actor.id()))throw new ApiException(ErrorCode.FORBIDDEN);
                 accounts.requireCapability(new AuthenticatedUser(right.sellerId(),"","",Set.of("USER")),"TRADING");
                 long proposal=ids.nextId();db.change("INSERT INTO exchange_proposals(id,proposer_id,counterparty_id,offered_product_id,target_product_id,offer_message,expires_at,expected_offered_updated_at,expected_target_updated_at,idempotency_key) VALUES (?,?,?,?,?,?,?,?,?,?)",proposal,actor.id(),right.sellerId(),offered,target,normalized,db.now().plusHours(24),left.updatedAt(),right.updatedAt(),key);
                 snapshot(proposal,offered,"OFFERED",copied);snapshot(proposal,target,"TARGET",copied);
+                bind.accept(proposal);
                 notice(proposal,right.sellerId(),"EXCHANGE_OFFERED","有人提出一件换一件的换物提案，请在24小时内查看并处理。接受前商品不被此提案占用，请以最新状态为准。");
                 audit(actor,proposal,"EXCHANGE_PROPOSED","offered="+offered+"; target="+target);return proposal;
             }); } catch(RuntimeException failure) { cleanup.cleanupIfUnreferenced(copied);throw failure; }
