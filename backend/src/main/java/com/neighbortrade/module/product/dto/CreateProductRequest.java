@@ -56,8 +56,13 @@ public record CreateProductRequest(
         @NotBlank @Size(max = 255)
         String locationText
 ,
-        String intentType, String exchangeTerms
+        String intentType, String exchangeTerms,
+        boolean negotiable, boolean bundleOffer, BigDecimal minOffer, String offerNote
 ) {
+    public CreateProductRequest(Long categoryId, String title, String description, BigDecimal price, ConditionCode conditionCode, String defects, String usageDescription, String repairHistory, String provinceCode, String cityCode, String districtCode, String locationText , String intentType, String exchangeTerms) {
+        this(categoryId, title, description, price, conditionCode, defects, usageDescription, repairHistory, provinceCode, cityCode, districtCode, locationText, intentType, exchangeTerms, false,false,null,null);
+    }
+
     public CreateProductRequest(Long categoryId, String title, String description, BigDecimal price, ConditionCode conditionCode, String defects, String usageDescription, String repairHistory, String provinceCode, String cityCode, String districtCode, String locationText) { this(categoryId, title, description, price, conditionCode, defects, usageDescription, repairHistory, provinceCode, cityCode, districtCode, locationText, "SALE", null); }
 
 }

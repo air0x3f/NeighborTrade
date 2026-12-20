@@ -162,7 +162,7 @@ public class ProductImageWriteRepository {
     public void markPendingIfApproved(Long productId) {
         jdbcTemplate.update("""
                 UPDATE products
-                SET audit_status = 'PENDING', updated_at = UTC_TIMESTAMP(3)
+                SET trade_version=trade_version+1,audit_status = 'PENDING', updated_at = UTC_TIMESTAMP(3)
                 WHERE id = ? AND audit_status = 'APPROVED'
                 """, productId);
     }

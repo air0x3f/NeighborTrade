@@ -60,8 +60,13 @@ public record UpdateProductRequest(
         @NotNull
         Instant expectedUpdatedAt
 ,
-        String intentType, String exchangeTerms
+        String intentType, String exchangeTerms,
+        boolean negotiable, boolean bundleOffer, BigDecimal minOffer, String offerNote
 ) {
+    public UpdateProductRequest(Long categoryId, String title, String description, BigDecimal price, ConditionCode conditionCode, String defects, String usageDescription, String repairHistory, String provinceCode, String cityCode, String districtCode, String locationText, Instant expectedUpdatedAt , String intentType, String exchangeTerms) {
+        this(categoryId, title, description, price, conditionCode, defects, usageDescription, repairHistory, provinceCode, cityCode, districtCode, locationText, expectedUpdatedAt, intentType, exchangeTerms, false,false,null,null);
+    }
+
     public UpdateProductRequest(Long categoryId, String title, String description, BigDecimal price, ConditionCode conditionCode, String defects, String usageDescription, String repairHistory, String provinceCode, String cityCode, String districtCode, String locationText, Instant expectedUpdatedAt) { this(categoryId, title, description, price, conditionCode, defects, usageDescription, repairHistory, provinceCode, cityCode, districtCode, locationText, expectedUpdatedAt, "SALE", null); }
 
 }

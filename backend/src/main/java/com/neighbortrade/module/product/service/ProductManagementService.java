@@ -104,6 +104,7 @@ public class ProductManagementService {
         product.setDelistedAt(null);
 
         productRepository.saveAndFlush(product);
+        productWriteRepository.configure(product.getId(),request.negotiable(),request.bundleOffer(),request.minOffer(),request.offerNote(),intent.type(),request.price());
         auditLogService.recordProductCreated(actor.id(), product.getId(),
                 "result=SUCCESS; product created; auditStatus=PENDING; listingStatus=DRAFT");
         return ownerResponse(product.getId());
@@ -163,6 +164,7 @@ public class ProductManagementService {
                 request.districtCode(),
                 request.locationText().trim(),
                 nextAudit, intent.type(), intent.terms());
+        productWriteRepository.configure(productId,request.negotiable(),request.bundleOffer(),request.minOffer(),request.offerNote(),intent.type(),request.price());
 
         String auditTransition = previousAudit + " -> " + nextAudit;
         String summary = "result=SUCCESS; product updated; changed=" + changedFields
@@ -312,7 +314,7 @@ public class ProductManagementService {
                 toInstant(row.publishedAt()),
                 toInstant(row.createdAt()),
                 toInstant(row.updatedAt()),
-                images, row.intentType(),row.exchangeTerms());
+                images, row.intentType(),row.exchangeTerms(),productReadRepository.pricing(row.id(),true));
     }
 
     private static String normalizeOptional(String value) {

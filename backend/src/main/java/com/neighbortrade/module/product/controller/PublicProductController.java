@@ -37,10 +37,10 @@ public class PublicProductController {
             @RequestParam(required = false) Long excludeProductId,
             @RequestParam(required = false) String minPrice,
             @RequestParam(required = false) String maxPrice,
-            @RequestParam(required = false) Integer publishedDays) {
-        return ApiResponse.success(publicProductService.list(
+            @RequestParam(required = false) Integer publishedDays, @RequestParam(defaultValue="false") boolean negotiable) {
+        return ApiResponse.success(publicProductService.browse(
                 page, size, keyword, categoryId, provinceCode, cityCode,
-                conditionCode, availability, sort, intentType, sellerId, excludeProductId, minPrice, maxPrice, publishedDays));
+                conditionCode, availability, sort, intentType, sellerId, excludeProductId, minPrice, maxPrice, publishedDays,false,negotiable));
     }
 
     @GetMapping("/{productId}")

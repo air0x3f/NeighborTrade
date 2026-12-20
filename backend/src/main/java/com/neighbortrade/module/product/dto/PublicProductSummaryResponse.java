@@ -28,8 +28,13 @@ public record PublicProductSummaryResponse(
         String intentType, String exchangeTerms,
         long sellerCompletedCount,
         BigDecimal sellerAverageRating,
-        Integer sellerPositiveRate
+        Integer sellerPositiveRate,
+        boolean negotiable, boolean bundleOffer, long tradeVersion
 ) {
+    public PublicProductSummaryResponse(Long id, String title, String descriptionSummary, BigDecimal price, ConditionCode conditionCode, String defectsSummary, String provinceCode, String cityCode, String districtCode, String locationText, Long categoryId, String categoryName, Long coverImageId, String coverImageUrl, Integer coverWidthPx, Integer coverHeightPx, LocalDateTime publishedAt, Availability availability, String intentType, String exchangeTerms, long sellerCompletedCount, BigDecimal sellerAverageRating, Integer sellerPositiveRate) {
+        this(id, title, descriptionSummary, price, conditionCode, defectsSummary, provinceCode, cityCode, districtCode, locationText, categoryId, categoryName, coverImageId, coverImageUrl, coverWidthPx, coverHeightPx, publishedAt, availability, intentType, exchangeTerms, sellerCompletedCount, sellerAverageRating, sellerPositiveRate, false,false,1);
+    }
+
     public PublicProductSummaryResponse(
                 Long id, String title, String descriptionSummary, BigDecimal price, ConditionCode conditionCode,
                 String defectsSummary, String provinceCode, String cityCode, String districtCode,

@@ -28,8 +28,13 @@ public record PublicProductDetailResponse(
         String intentType, String exchangeTerms,
         long sellerCompletedCount,
         BigDecimal sellerAverageRating,
-        Integer sellerPositiveRate
+        Integer sellerPositiveRate,
+        java.util.Map<String,Object> pricing
 ) {
+    public PublicProductDetailResponse(Long id, String title, String description, BigDecimal price, ConditionCode conditionCode, String defects, String usageDescription, String repairHistory, String provinceCode, String cityCode, String districtCode, String locationText, CategorySummary category, PublicSellerSummary seller, List<PublicProductImageResponse> images, LocalDateTime publishedAt, Availability availability, String intentType, String exchangeTerms, long sellerCompletedCount, BigDecimal sellerAverageRating, Integer sellerPositiveRate) {
+        this(id, title, description, price, conditionCode, defects, usageDescription, repairHistory, provinceCode, cityCode, districtCode, locationText, category, seller, images, publishedAt, availability, intentType, exchangeTerms, sellerCompletedCount, sellerAverageRating, sellerPositiveRate, java.util.Map.of());
+    }
+
     public PublicProductDetailResponse(
                 Long id, String title, String description, BigDecimal price, ConditionCode conditionCode, String defects,
                 String usageDescription, String repairHistory, String provinceCode, String cityCode,

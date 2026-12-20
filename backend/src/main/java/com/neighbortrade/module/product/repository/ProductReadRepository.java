@@ -87,6 +87,7 @@ public class ProductReadRepository {
                 .append(" AND p.category_id IN (:publicCategoryIds)");
 
         appendFilters(where, params, query);
+        if(query.negotiable()) where.append(" AND p.negotiable=1");
         if(query.intentType()!=null) {where.append(" AND p.intent_type=:intentType");params.addValue("intentType",query.intentType());}
 
         Long total = jdbcTemplate.queryForObject(
@@ -100,7 +101,7 @@ public class ProductReadRepository {
                 SELECT p.id, p.seller_id,
                        p.title,
                        LEFT(p.description, 240) AS description_summary,
-                       p.price, p.intent_type,p.exchange_terms,
+                       p.price,p.negotiable,p.bundle_offer,p.trade_version,p.intent_type,p.exchange_terms,
                        p.condition_code,
                        LEFT(p.defects, 160) AS defects_summary,
                        p.province_code,
@@ -143,6 +144,11 @@ public class ProductReadRepository {
         return PageResponse.of(content, query.page(), query.size(), totalElements);
     }
 
+    public java.util.Map<String,Object> pricing(long id, boolean owner) {
+        return jdbcTemplate.queryForMap("SELECT negotiable,bundle_offer AS bundleOffer,trade_version AS tradeVersion,offer_note AS offerNote"
+            + (owner ? ",min_offer AS minOffer" : "") + " FROM products WHERE id=:id", java.util.Map.of("id",id));
+    }
+
     public record SellerStats(long completedCount, BigDecimal averageRating, Integer positiveRate) {}
 
     public SellerStats findSellerStats(Long sellerId) {
@@ -164,7 +170,7 @@ public class ProductReadRepository {
                        c.is_active AS category_active,
                        p.title,
                        p.description,
-                       p.price, p.intent_type,p.exchange_terms,
+                       p.price,p.negotiable,p.bundle_offer,p.trade_version,p.intent_type,p.exchange_terms,
                        p.condition_code,
                        p.defects,
                        p.usage_description,
@@ -335,7 +341,7 @@ public class ProductReadRepository {
                     Availability.valueOf(rs.getString("availability")),
                     rs.getString("intent_type"), rs.getString("exchange_terms"),
                     rs.getLong("seller_completed_count"), rs.getBigDecimal("seller_average_rating"),
-                    nullableInteger(rs, "seller_positive_rate"));
+                    nullableInteger(rs, "seller_positive_rate"),rs.getBoolean("negotiable"),rs.getBoolean("bundle_offer"),rs.getLong("trade_version"));
         }
     }
 

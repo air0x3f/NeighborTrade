@@ -36,8 +36,13 @@ public record ProductOwnerResponse(
         Instant updatedAt,
         List<PublicProductImageResponse> images
 ,
-        String intentType, String exchangeTerms
+        String intentType, String exchangeTerms,
+        java.util.Map<String,Object> pricing
 ) {
+    public ProductOwnerResponse(Long id, String title, String description, BigDecimal price, ConditionCode conditionCode, String defects, String usageDescription, String repairHistory, String provinceCode, String cityCode, String districtCode, String locationText, CategorySummary category, PublicSellerSummary seller, AuditStatus auditStatus, ListingStatus listingStatus, Availability availability, Instant publishedAt, Instant createdAt, Instant updatedAt, List<PublicProductImageResponse> images , String intentType, String exchangeTerms) {
+        this(id, title, description, price, conditionCode, defects, usageDescription, repairHistory, provinceCode, cityCode, districtCode, locationText, category, seller, auditStatus, listingStatus, availability, publishedAt, createdAt, updatedAt, images, intentType, exchangeTerms, java.util.Map.of());
+    }
+
     public ProductOwnerResponse(Long id, String title, String description, BigDecimal price, ConditionCode conditionCode, String defects, String usageDescription, String repairHistory, String provinceCode, String cityCode, String districtCode, String locationText, CategorySummary category, PublicSellerSummary seller, AuditStatus auditStatus, ListingStatus listingStatus, Availability availability, Instant publishedAt, Instant createdAt, Instant updatedAt, List<PublicProductImageResponse> images) { this(id, title, description, price, conditionCode, defects, usageDescription, repairHistory, provinceCode, cityCode, districtCode, locationText, category, seller, auditStatus, listingStatus, availability, publishedAt, createdAt, updatedAt, images, "SALE", null); }
 
 }

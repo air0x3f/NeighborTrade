@@ -57,28 +57,37 @@ public class ProductWriteRepository {
     public void updateAuditStatus(Long productId, AuditStatus auditStatus) {
         int updated = jdbcTemplate.update("""
                 UPDATE products
-                SET audit_status = ?, updated_at = UTC_TIMESTAMP(3)
+                SET trade_version=trade_version+1,audit_status = ?, updated_at = UTC_TIMESTAMP(3)
                 WHERE id = ?
                 """, auditStatus.name(), productId);
         requireOne(updated);
     }
 
+    public void configure(long id, boolean enabled,boolean bundle,BigDecimal floor,String note,String intent,BigDecimal price) {
+        if (enabled && (!"SALE".equals(intent) || price.signum()<=0 || note!=null && note.length()>240
+            || floor!=null && (floor.signum()<=0 || floor.scale()>2 || floor.compareTo(price)>0))) {
+            throw new com.neighbortrade.common.exception.ApiException(com.neighbortrade.common.api.ErrorCode.VALIDATION_ERROR);
+        }
+        if(enabled) jdbcTemplate.update("UPDATE products SET negotiable=1,bundle_offer=?,min_offer=?,offer_note=? WHERE id=?",bundle,floor,note,id);
+    }
+
     public void listProduct(Long productId) {
         int updated = jdbcTemplate.update("""
                 UPDATE products
-                SET listing_status = 'LISTED',
+                SET trade_version=trade_version+1,listing_status = 'LISTED',
                     published_at = UTC_TIMESTAMP(3),
                     delisted_at = NULL,
                     updated_at = UTC_TIMESTAMP(3)
                 WHERE id = ?
                 """, productId);
         requireOne(updated);
+        jdbcTemplate.update("INSERT INTO listing_prices(product_id,revision,price) SELECT id,trade_version,price FROM products WHERE id=?",productId);
     }
 
     public void delistProduct(Long productId) {
         int updated = jdbcTemplate.update("""
                 UPDATE products
-                SET listing_status = 'DELISTED',
+                SET trade_version=trade_version+1,listing_status = 'DELISTED',
                     delisted_at = UTC_TIMESTAMP(3),
                     updated_at = UTC_TIMESTAMP(3)
                 WHERE id = ?
@@ -89,7 +98,7 @@ public class ProductWriteRepository {
     /** Caller holds product/reservation locks and commits this with COMPLETED. */
     public void markSold(Long productId) {
         requireOne(jdbcTemplate.update("""
-                UPDATE products SET listing_status='SOLD',updated_at=UTC_TIMESTAMP(3)
+                UPDATE products SET trade_version=trade_version+1,listing_status='SOLD',updated_at=UTC_TIMESTAMP(3)
                 WHERE id=? AND listing_status='LISTED'
                 """, productId));
     }
@@ -116,7 +125,7 @@ public class ProductWriteRepository {
                               AuditStatus auditStatus, String intentType, String exchangeTerms) {
         int updated = jdbcTemplate.update("""
                 UPDATE products
-                SET category_id = ?,
+                SET trade_version=trade_version+1,negotiable=0,bundle_offer=0,min_offer=NULL,offer_note=NULL,category_id = ?,
                     title = ?,
                     description = ?,
                     price = ?,
