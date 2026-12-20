@@ -1,5 +1,11 @@
 # 本地部署与验证
 
+**V13 更新**　产品 V13 使用 python scripts/v13.py up，独立项目 neighbortrade-v13，宿主端口 18014。 [操作和版本边界](../delivery/V13交接.md)
+
+---
+
+以下保留原版本记录。
+
 ## V12 · 2026-12-19
 
 运行 python scripts/v12.py up，再运行 python scripts/v12.py status。入口 http://127.0.0.1:18013/ 。[配置、排错和恢复](websocket-deployment.md)。
