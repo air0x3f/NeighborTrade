@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from "vue";
 import { api, privateDocument } from "../core/api";
 import { terms, yuan, format, cents, stamp } from "../core/trading";
 import { errorText } from "../core/display";
+import SecureImage from "./SecureImage.vue";
 interface Proof {
   id: string;
   status: string;
@@ -18,6 +19,7 @@ interface Proof {
   amount: number;
   lines: {
     reservation: string;
+    image?: string;
     title: string;
     intent: string;
     price: number;
@@ -100,7 +102,22 @@ function printPage() {
       </div>
       <p v-else>暂无可核验的历史金额</p>
       <div class="deal-bar" v-for="l in value.lines" :key="l.reservation">
-        <strong>{{ l.title }}</strong><span
+        <div class="deal-actions">
+          <SecureImage
+            v-if="full && l.image"
+            private
+            class="deal-photo"
+            :alt="l.title"
+            :src="
+              '/api/reservations/' +
+              l.reservation +
+              '/snapshot-images/' +
+              l.image +
+              '/content'
+            "
+          /><strong>{{ l.title }}</strong>
+        </div>
+        <span
           >{{ l.intent === "GIFT" ? "赠送" : yuan(l.agreed) }}
           <del v-if="l.agreed !== l.price">{{ yuan(l.price) }}</del></span
         >
@@ -116,8 +133,15 @@ function printPage() {
         <h3>交接约定</h3>
         <p v-if="!value.agreements.length">暂未制定</p>
         <p v-for="a in value.agreements" :key="a.version_no">
-          第 {{ a.version_no }} 版 · {{ a.trade_method }} ·
-          {{ stamp(a.handover_at) }} ·
+          第 {{ a.version_no }} 版 ·
+          {{
+            a.trade_method === "IN_PERSON"
+              ? "面交"
+              : a.trade_method === "MAIL"
+                ? "邮寄"
+                : a.trade_method
+          }}
+          · {{ stamp(a.handover_at) }} ·
           {{ a.confirmed_at ? "已确认" : "未确认" }}
         </p>
         <h3>交易时间轴</h3>

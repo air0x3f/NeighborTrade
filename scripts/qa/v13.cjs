@@ -451,6 +451,12 @@ const submit = async (p, n, counter = false, screen) => {
           save("reviewed", 1);
         }
         await go(a, "/confirmation/" + id);
+        await a.locator("#confirmation img").first().waitFor();
+        await a.waitForFunction(() =>
+          Array.from(document.querySelectorAll("#confirmation img")).every(
+            (el) => el.naturalWidth > 0,
+          ),
+        );
         const dl = a.waitForEvent("download", { timeout: 30000 });
         await btn(a, "下载 PDF").click();
         await (await dl).saveAs("work/v13/" + key + ".pdf");
@@ -465,7 +471,25 @@ const submit = async (p, n, counter = false, screen) => {
         el.scrollIntoView({ block: "start" }),
       );
       await wait(700);
+      await s
+        .locator('svg[aria-label="每日收到报价次数折线图"] circle')
+        .first()
+        .waitFor();
+      assert.equal(
+        await s
+          .locator('svg[aria-label="每日收到报价次数折线图"] circle')
+          .count(),
+        7,
+      );
       await shot(s, "19-analytics");
+      await txt(s, "近 30 天").last().click();
+      await wait(900);
+      assert.equal(
+        await s
+          .locator('svg[aria-label="每日收到报价次数折线图"] circle')
+          .count(),
+        30,
+      );
       console.log(
         "summary",
         JSON.stringify(await api(s, "/negotiations/analytics?days=7")).split(
