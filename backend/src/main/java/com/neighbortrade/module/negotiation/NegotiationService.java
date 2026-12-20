@@ -259,6 +259,9 @@ public class NegotiationService implements BusinessTaskHandler {
         row.put("rounds",db.rows("SELECT * FROM offer_rounds WHERE deal_id=? ORDER BY turn",deal));
         return row;
     }
+    public List<Map<String,Object>> prices(long me,long item){
+        return db.rows("SELECT revision,h.price,published FROM listing_prices h JOIN products p ON p.id=h.product_id WHERE p.seller_id=? AND p.id=? ORDER BY revision DESC LIMIT 100",me,item);
+    }
     public record Filters(String tab,String state,String q,BigDecimal min,BigDecimal max,LocalDate from,LocalDate to,
                           String sort,Long product,int page){}
     public PageResponse<Map<String,Object>> list(long me,Filters f){

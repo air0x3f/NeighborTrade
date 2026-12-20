@@ -19,7 +19,13 @@ import static com.neighbortrade.common.api.ApiResponse.success;
 @PreAuthorize("hasRole('USER')")
 public class NegotiationController {
     private final NegotiationService service;
-    public NegotiationController(NegotiationService service){this.service=service;}
+    private final com.neighbortrade.module.product.engagement.SellerAnalyticsService analytics;
+    @GetMapping("/analytics")
+    public ApiResponse<Map<String,Object>> statistics(@AuthenticationPrincipal AuthenticatedUser user,
+        @RequestParam(defaultValue="7") int days,@RequestParam(required=false) Long product){
+        return success(analytics.offers(user.id(),product,days));
+    }
+    public NegotiationController(NegotiationService service,com.neighbortrade.module.product.engagement.SellerAnalyticsService analytics){this.analytics=analytics;this.service=service;}
     @PostMapping
     public ApiResponse<Map<String,Object>> open(@AuthenticationPrincipal AuthenticatedUser user,@RequestBody NegotiationService.Command command){
         return success(service.command(user.id(),null,command));
@@ -36,6 +42,10 @@ public class NegotiationController {
     public ApiResponse<PageResponse<Map<String,Object>>> list(@AuthenticationPrincipal AuthenticatedUser user,
         @org.springdoc.core.annotations.ParameterObject @ModelAttribute NegotiationService.Filters filters){
         return success(service.list(user.id(),filters));
+    }
+    @GetMapping("/prices/{item}")
+    public ApiResponse<List<Map<String,Object>>> prices(@AuthenticationPrincipal AuthenticatedUser user,@PathVariable long item){
+        return success(service.prices(user.id(),item));
     }
     @GetMapping("/pending")
     public ApiResponse<Long> pending(@AuthenticationPrincipal AuthenticatedUser user){return success(service.pending(user.id()));}

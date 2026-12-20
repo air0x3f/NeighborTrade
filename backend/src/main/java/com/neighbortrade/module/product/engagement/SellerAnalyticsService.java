@@ -101,4 +101,58 @@ public class SellerAnalyticsService {
         var series=db.query(trend,args,(r,n)->new Day(r.getObject(1,LocalDate.class),r.getLong(2),r.getLong(3)));
         return new Dashboard(listed,data.views(),data.favorites(),trade,series,data.topViews(),data.topFavorites());
     }
+
+    /** Cohort = sessions opened in the last N UTC dates. Each root contributes at most once. */
+    public java.util.Map<String,Object> offers(long uid,Long product,int days) {
+        if(days!=7 && days!=30)throw new ApiException(ErrorCode.VALIDATION_ERROR);
+        var args=repo.params().addValue("uid",uid).addValue("product",product).addValue("days",days-1);
+        if(product!=null && db.queryForObject("SELECT COUNT(*) FROM products WHERE seller_id=:uid AND id=:product",args,Integer.class)!=1)
+            throw new ApiException(ErrorCode.NOT_FOUND);
+        String scope=product==null?"":" AND EXISTS(SELECT 1 FROM negotiation_items i WHERE i.deal_id=d.id AND i.product_id=:product)";
+        String cohort="""
+             FROM negotiations d LEFT JOIN reservations r ON r.id=d.trade_id
+             WHERE d.seller=:uid AND d.created>=DATE_SUB(UTC_DATE(),INTERVAL :days DAY)
+             """+scope;
+        String gross=product==null?"d.original":"(SELECT price FROM negotiation_items i WHERE i.deal_id=d.id AND product_id=:product)";
+        String net=product==null?"d.latest":"(SELECT final_price FROM negotiation_items i WHERE i.deal_id=d.id AND product_id=:product)";
+        String sql="""
+            WITH cohort AS (SELECT d.*,r.status AS outcome,%s AS baseAmount,%s AS agreedAmount,
+               (SELECT COUNT(*) FROM negotiation_items i WHERE i.deal_id=d.id) AS items,
+               (SELECT MIN(happened) FROM offer_commands o WHERE o.deal_id=d.id AND actor=:uid) AS responded
+            %s)
+            SELECT COUNT(*) AS sessions,SUM(turn) AS rounds,SUM(CEIL(turn/2)) AS received,
+              SUM(state='ACCEPTED') AS accepted,SUM(IFNULL(outcome='COMPLETED',0)) AS completed,
+              SUM(IFNULL(outcome IN ('CANCELLED','FORCE_TERMINATED'),0)) AS cancelled,
+              SUM(state='REJECTED') AS rejected,SUM(state='WITHDRAWN') AS withdrawn,SUM(state='EXPIRED') AS expired,
+              ROUND(AVG(turn),2) AS avgRounds,ROUND(AVG(TIMESTAMPDIFF(SECOND,created,responded)),1) AS responseSeconds,
+              ROUND(AVG(IF(outcome='COMPLETED',baseAmount-agreedAmount,NULL)),2) AS meanSaving,
+              ROUND(AVG(IF(outcome='COMPLETED',100*agreedAmount/NULLIF(baseAmount,0),NULL)),2) AS percentOfList,
+              SUM(IF(outcome='COMPLETED',agreedAmount,0)) AS completedAmount,
+              SUM(IF(outcome='COMPLETED' AND items>1,baseAmount-agreedAmount,0)) AS bundleSaving
+            FROM cohort
+            """.formatted(gross,net,cohort);
+        var totals=db.queryForMap(sql,args);
+        totals.putAll(db.queryForMap("""
+            SELECT COUNT(*) AS active,COALESCE(SUM(d.recipient=:uid),0) AS pending FROM negotiations d
+            WHERE d.seller=:uid AND d.state='ACTIVE' AND d.expires>UTC_TIMESTAMP(3) AND NOT EXISTS(
+             SELECT 1 FROM negotiation_items i JOIN products p ON p.id=i.product_id WHERE i.deal_id=d.id AND i.revision<>p.trade_version)
+            """+scope,args));
+        totals.putAll(db.queryForMap("""
+            SELECT SUM(s.price) AS listAmount FROM reservations r JOIN reservation_snapshots s ON s.reservation_id=r.id
+            WHERE r.status='COMPLETED' AND r.seller_id=:uid AND s.intent_type='SALE'
+             AND r.created_at>=DATE_SUB(UTC_DATE(),INTERVAL :days DAY)
+             AND NOT EXISTS(SELECT 1 FROM negotiation_items i WHERE i.trade_leg=r.id)
+             AND NOT EXISTS(SELECT 1 FROM exchange_proposals e WHERE r.id IN(e.first_reservation_id,e.second_reservation_id))
+            """+(product==null?"":" AND r.product_id=:product"),args));
+        String incoming="""
+            FROM offer_rounds o JOIN negotiations d ON o.deal_id=d.id
+            WHERE d.seller=:uid AND o.author=d.buyer AND o.sent>=DATE_SUB(UTC_DATE(),INTERVAL :days DAY)
+            """+scope;
+        totals.put("trend",db.queryForList("SELECT DATE(o.sent) AS day,COUNT(*) AS offers,ROUND(AVG(o.amount),2) AS average "+incoming+" GROUP BY DATE(o.sent) ORDER BY day",args));
+        totals.put("ranking",db.queryForList("""
+            SELECT i.product_id AS productId,MAX(i.title) AS title,COUNT(*) AS sessions FROM negotiation_items i
+            JOIN negotiations d ON d.id=i.deal_id WHERE d.seller=:uid AND d.created>=DATE_SUB(UTC_DATE(),INTERVAL :days DAY)
+            """+(product==null?"":" AND i.product_id=:product")+" GROUP BY i.product_id ORDER BY sessions DESC,productId LIMIT 10",args));
+        return totals;
+    }
 }
