@@ -142,7 +142,7 @@ class DatabaseIntegrationTest {
         assertThat(tables).isEqualTo(80);
         assertThat(primaryKeys).isEqualTo(80);
         assertThat(foreignKeys).isEqualTo(180);
-        assertThat(checks).isEqualTo(256);
+        assertThat(checks).isEqualTo(258);
         assertThat(generatedColumns).isEqualTo(15);
     }
 
