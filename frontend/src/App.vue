@@ -66,7 +66,14 @@ const syncUnread = unreadCounter(
   },
 );
 const polling = unreadPolling(syncUnread);
+// A single socket batch can emit both nt-chat and nt-notice-read.
+let noticeTimer = 0;
+function queueUnread() {
+  if (!noticeTimer) noticeTimer = window.setTimeout(refreshUnread, 800);
+}
 function refreshUnread() {
+  window.clearTimeout(noticeTimer);
+  noticeTimer = 0;
   if (!hasRole("USER")) pendingDeals.value = 0;
   polling.refresh(hasRole("USER"), document.hidden);
 }
@@ -96,19 +103,20 @@ function expired(event: Event) {
 onMounted(() => {
   document.addEventListener("visibilitychange", refreshUnread);
   window.addEventListener("nt-session-expired", expired);
-  window.addEventListener("nt-notice-read", refreshUnread);
-  window.addEventListener("nt-chat", refreshUnread);
+  window.addEventListener("nt-notice-read", queueUnread);
+  window.addEventListener("nt-chat", queueUnread);
   window.addEventListener("nt-chat-alert", alertPrivate);
   refreshUnread();
 });
 onBeforeUnmount(() => {
   after();
   document.removeEventListener("visibilitychange", refreshUnread);
+  window.clearTimeout(noticeTimer);
   polling.stop();
   void syncUnread(false);
   window.removeEventListener("nt-session-expired", expired);
-  window.removeEventListener("nt-notice-read", refreshUnread);
-  window.removeEventListener("nt-chat", refreshUnread);
+  window.removeEventListener("nt-notice-read", queueUnread);
+  window.removeEventListener("nt-chat", queueUnread);
   window.removeEventListener("nt-chat-alert", alertPrivate);
 });
 </script>
