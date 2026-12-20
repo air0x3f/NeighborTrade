@@ -167,6 +167,7 @@ public class ChatMessages {
     static final String SELECT="""
         SELECT m.id,m.thread_id AS threadId,m.seq,m.author AS authorId,m.kind,m.sent,m.recalled,
         m.deal_id AS dealId,m.deal_turn AS dealTurn,m.demand_id AS demandId,
+        o.note AS offerNote,(SELECT COUNT(*) FROM negotiation_items ni WHERE ni.deal_id=m.deal_id) AS offerItems,
         o.amount AS offerAmount,o.state AS offerState,o.author AS offerAuthor,o.expires AS offerExpires,
         d.original AS offerOriginal,d.revision AS dealRevision,d.trade_id AS dealTrade,
         (SELECT title FROM negotiation_items ni WHERE ni.deal_id=m.deal_id ORDER BY product_id LIMIT 1) AS offerTitle,
@@ -176,7 +177,7 @@ public class ChatMessages {
         IF(m.recalled IS NULL,q.author,NULL) AS quotedById,
         CASE WHEN m.recalled IS NOT NULL OR q.id IS NULL THEN NULL WHEN q.recalled IS NOT NULL THEN '原消息已撤回'
         WHEN q.kind='IMAGE' THEN '[图片]' WHEN q.kind='PRODUCT' THEN '[商品]' ELSE LEFT(q.body,60) END AS quoted,
-        p.price AS currentPrice,p.id AS liveId,
+        p.price AS currentPrice,p.id AS liveId,p.negotiable AS negotiable,p.trade_version AS tradeVersion,
         IF(p.id IS NULL,NULL,(SELECT i.id FROM product_images i WHERE i.product_id=p.id ORDER BY i.is_cover DESC,i.sort_order,i.id LIMIT 1)) AS coverId,
         IF(p.id IS NULL,NULL,NOT EXISTS(SELECT 1 FROM reservations r WHERE r.active_product_id=p.id)) AS available
         FROM chat_messages m

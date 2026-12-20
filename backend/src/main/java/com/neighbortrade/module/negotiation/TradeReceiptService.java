@@ -21,7 +21,7 @@ public class TradeReceiptService {
     public record Event(LocalDateTime at,String label){}
     public record Line(long reservation,long product,String title,String intent,BigDecimal price,BigDecimal agreed,Long image){}
     public record Receipt(long id,String status,String type,String buyer,String seller,String source,
-                          LocalDateTime created,LocalDateTime generated,String version,Long deal,BigDecimal original,
+                          LocalDateTime created,LocalDateTime generated,String version,boolean accepted,Long deal,BigDecimal original,
                           BigDecimal amount,List<Line> lines,List<Event> events,List<Map<String,Object>> agreements){}
     private static String alias(String name){
         return name==null || name.isBlank()?"用户":name.substring(0,name.offsetByCodePoints(0,1))+"***";
@@ -55,6 +55,7 @@ public class TradeReceiptService {
             """,root,head.get("secondLeg"),root).stream().map(r->new Line(id(r,"id"),id(r,"product_id"),
                 r.get("title").toString(),r.get("intent_type").toString(),(BigDecimal)r.get("price"),(BigDecimal)r.get("agreed"),
                 r.get("image")==null?null:id(r,"image"))).toList();
+        current(!lines.isEmpty());
         var original=lines.stream().map(Line::price).reduce(BigDecimal.ZERO,BigDecimal::add);
         var amount=lines.stream().map(Line::agreed).reduce(BigDecimal.ZERO,BigDecimal::add);
         if(deal!=null)current(amount.compareTo((BigDecimal)head.get("latest"))==0 && original.compareTo((BigDecimal)head.get("original"))==0);
@@ -99,6 +100,6 @@ public class TradeReceiptService {
             version=HexFormat.of().formatHex(hash).substring(0,24);
         }catch(java.security.NoSuchAlgorithmException e){throw new IllegalStateException(e);}
         return new Receipt(root,status,type,alias((String)head.get("buyer")),alias((String)head.get("seller")),source,
-                time(head,"created_at"),db.now(),version,deal,original,amount,lines,events,versions);
+                time(head,"created_at"),db.now(),version,head.get("accepted_at")!=null || deal!=null,deal,original,amount,lines,events,versions);
     }
 }

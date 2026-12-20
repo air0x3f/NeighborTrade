@@ -135,6 +135,7 @@ public class DemandService implements BusinessTaskHandler {
     public void act(AuthenticatedUser user,long demand,Action a){
         long me=user.id();
         String action=a.action;check(action!=null);
+        if(!Set.of("APPROVE","REFUSE","HIDE","DISMISS").contains(action))allow(user.roles().contains("USER"));
         var head=db.one("SELECT owner_id,offered_id FROM demands WHERE id=?",demand);
         long owner=id(head,"owner_id");
         var products=new TreeMap<Long,Map<String,Object>>();
@@ -155,7 +156,7 @@ public class DemandService implements BusinessTaskHandler {
         }
         switch(action){
             case "RESPOND" -> {
-                allow(me!=owner);db.qualified(me);db.qualified(owner);
+                safe(a.note);allow(me!=owner);db.qualified(me);db.qualified(owner);
                 current(live && links.used(demand)<id(d,"quantity"));
                 var p=products.get(a.product);
                 allow(id(p,"seller_id")==me);
@@ -246,7 +247,7 @@ public class DemandService implements BusinessTaskHandler {
     private Map<String,Object> view(AuthenticatedUser user,long demand){
         var d=db.one(FIELDS+FROM+" WHERE d.id=?",demand);
         allow(flag(d,"visible") || user!=null && (user.id()==id(d,"owner_id") || staff(user)
-                || db.count("SELECT COUNT(*) FROM demand_replies WHERE demand_id=? AND responder=?",demand,user.id())>0));
+                || db.count("SELECT COUNT(*) FROM demand_replies WHERE demand_id=? AND responder=? AND revision=?",demand,user.id(),d.get("revision"))>0));
         return d;
     }
     public Map<String,Object> detail(AuthenticatedUser user,long demand){

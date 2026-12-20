@@ -188,7 +188,7 @@ public class ReservationService {
 
     public List<java.util.Map<String,Object>> bundleOptions(long product,long buyer) {
         return coordination.rows("""
-                SELECT p.id,p.title,p.price,p.intent_type FROM products anchor JOIN products p ON p.seller_id=anchor.seller_id
+                SELECT p.id,p.title,p.price,p.intent_type,p.trade_version AS tradeVersion,p.negotiable,p.bundle_offer AS bundleOffer FROM products anchor JOIN products p ON p.seller_id=anchor.seller_id
                 JOIN categories c ON c.id=p.category_id JOIN users u ON u.id=p.seller_id
                 WHERE anchor.id=? AND p.seller_id<>? AND anchor.audit_status='APPROVED' AND anchor.listing_status='LISTED'
                   AND p.id<>anchor.id AND p.audit_status='APPROVED' AND p.listing_status='LISTED' AND p.intent_type<>'EXCHANGE'

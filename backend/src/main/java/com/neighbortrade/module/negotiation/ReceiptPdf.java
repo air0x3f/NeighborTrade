@@ -42,7 +42,7 @@ final class ReceiptPdf implements Closeable {
         line("买方 "+r.buyer()+"     卖方 "+r.seller()+"     建立时间 "+DATE.format(r.created())+" UTC");
         line("生成时间 "+DATE.format(r.generated())+" UTC    仅反映生成时状态，请在站内核对最新版本。");
         boolean swap=r.type().equals("一换一");
-        boolean agreed=r.deal()!=null || !java.util.Set.of("PENDING","REJECTED","EXPIRED").contains(r.status());
+        boolean agreed=r.accepted();
         String label=swap?"参考价":agreed?"约定价":"申请价";
         title(swap?"物品明细 · 无补差价":"金额明细 · 人民币元");
         room(32);columns("商品","标价","优惠",label);
