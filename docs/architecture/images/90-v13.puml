@@ -1,0 +1,20 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  成交价格结构
+entity negotiations {
+ original
+ latest
+ trade_id
+}
+entity negotiation_items {
+ price
+ final_price
+ trade_leg
+}
+negotiations ||--|{ negotiation_items : 1 至 5 件
+negotiation_items |o--o| reservations : 成交后绑定
+reservations ||--|| reservation_snapshots : 原始商品信息
+@enduml

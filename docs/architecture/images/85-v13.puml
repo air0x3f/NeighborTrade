@@ -1,0 +1,19 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  组合分摊
+start
+:锁定同卖家 2 至 5 件商品;
+:保留赠品零价和固定价;
+:计算各件可优惠空间;
+if (可满足总优惠) then (是)
+:整数分按比例分配;
+:按余数和商品编号分配尾分;
+:核验合计并写入主从预约;
+else (否)
+:拒绝整组请求;
+endif
+stop
+@enduml

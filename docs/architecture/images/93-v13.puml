@@ -1,0 +1,25 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  需求关系
+entity categories
+entity demand_history
+entity demand_replies
+entity demands
+entity exchange_proposals
+entity products
+entity reservations
+entity users
+demands --> categories : 1 FK
+demands --> products : 1 FK
+demands --> users : 1 FK
+demand_replies --> demands : 1 FK
+demand_replies --> exchange_proposals : 1 FK
+demand_replies --> products : 1 FK
+demand_replies --> reservations : 1 FK
+demand_replies --> users : 1 FK
+demand_history --> demands : 1 FK
+demand_history --> users : 1 FK
+@enduml

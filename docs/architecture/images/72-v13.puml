@@ -1,0 +1,18 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  正式议价用例
+left to right direction
+actor 买家
+actor 卖家
+买家 --> (选择商品并出价)
+买家 --> (接受对方报价)
+卖家 --> (接受对方报价)
+卖家 --> (设置议价及底价)
+买家 --> (还价或拒绝)
+卖家 --> (还价或拒绝)
+(接受对方报价) ..> (校验占用和候补) : <<include>>
+(接受对方报价) ..> (创建正式预约) : <<include>>
+@enduml

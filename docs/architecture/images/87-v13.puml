@@ -1,0 +1,14 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  聊天卡片同步
+autonumber
+交易服务 -> 聊天库 : 保存系统卡片与会话事件
+交易服务 -> 交易库 : 同事务提交
+推送器 -> 设备甲 : CONVERSATION_UPDATED
+推送器 -> 设备乙 : 更新信号
+设备甲 -> 聊天库 : 经 HTTP 重读消息与轮次
+设备乙 -> 聊天库 : 断线恢复后补拉当前状态
+@enduml

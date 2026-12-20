@@ -1,0 +1,16 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  接受与原子建单
+autonumber
+收件人 -> 协商服务 : ACCEPT
+协商服务 -> 商品 : 按编号锁定所有商品
+协商服务 -> 报价 : 核对轮次、期限和身份
+协商服务 -> 预约 : 校验候补并建立 ACCEPTED
+预约 -> 快照 : 复制原始图文与标价
+协商服务 -> 报价 : 写成交分摊和主预约
+协商服务 -> 消息 : 同事务保存事件
+协商服务 -> 收件人 : 提交成功或整体回滚
+@enduml

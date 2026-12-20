@@ -1,0 +1,18 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  多买家竞争
+start
+:买家甲与乙各有独立有效报价;
+:卖家两个设备分别接受;
+:按同一商品行串行校验;
+if (版本及占用仍有效) then (是)
+:创建唯一占用并递增版本;
+else (否)
+:拒绝成交并复核失效状态;
+endif
+:核验有效预约最多一笔;
+stop
+@enduml

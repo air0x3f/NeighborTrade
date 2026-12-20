@@ -1,0 +1,15 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  单轮报价状态
+[*] --> PENDING
+PENDING --> COUNTERED : 新报价产生
+PENDING --> ACCEPTED : 原子成交
+PENDING --> REJECTED : 收件人拒绝
+PENDING --> WITHDRAWN : 出价方撤回
+PENDING --> CLOSED : 结束协商
+PENDING --> EXPIRED : 达到期限
+PENDING --> INVALIDATED : 商品版本变化
+@enduml

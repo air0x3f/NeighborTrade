@@ -1,0 +1,14 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  时间轴与确认单
+autonumber
+用户 -> 凭证接口 : 请求主预约或子单
+凭证接口 -> 交易库 : 定位主单并校验访问范围
+凭证接口 -> 交易库 : 读取报价、安排和取消事件
+凭证接口 -> 凭证接口 : 按时间排序并掩码
+凭证接口 -> PDFBox : 嵌入中文字体与记录版本
+凭证接口 -> 用户 : 禁止缓存的 PDF
+@enduml

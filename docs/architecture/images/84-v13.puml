@@ -1,0 +1,19 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  候补与占用
+start
+:锁定商品;
+if (已有有效预约) then (是)
+:拒绝重复预约;
+stop
+endif
+if (他人享有有效候补权) then (是)
+:返回候补优先提示;
+stop
+endif
+:验证买家资格并进入预约事务;
+stop
+@enduml

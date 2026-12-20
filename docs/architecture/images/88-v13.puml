@@ -1,0 +1,19 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  需求审核
+start
+:保存需求草稿;
+:检查联系方式与交换商品;
+:提交审核;
+if (审核通过) then (是)
+:进入大厅;
+:响应者提交本人商品;
+else (否)
+:记录退回原因;
+:发布者编辑后重新提交;
+endif
+stop
+@enduml

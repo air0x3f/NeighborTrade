@@ -1,0 +1,15 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  协商会话状态
+[*] --> ACTIVE
+ACTIVE --> ACTIVE : COUNTER 更替轮次
+ACTIVE --> ACCEPTED : 原子成交
+ACTIVE --> REJECTED : 收件人拒绝
+ACTIVE --> WITHDRAWN : 出价方撤回
+ACTIVE --> CLOSED : 结束协商
+ACTIVE --> EXPIRED : 达到期限
+ACTIVE --> INVALIDATED : 商品版本变化
+@enduml

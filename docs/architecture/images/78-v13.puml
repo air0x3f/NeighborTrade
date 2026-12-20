@@ -1,0 +1,14 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  卖家还价
+autonumber
+卖家 -> 聊天 : 点击还价
+聊天 -> 协商服务 : COUNTER 当前轮次与版本
+协商服务 -> 报价库 : 锁定并复核当前收件人
+协商服务 -> 报价库 : 上一轮转 COUNTERED
+协商服务 -> 报价库 : 写入新一轮与到期时间
+协商服务 -> 买家 : 站内通知
+@enduml

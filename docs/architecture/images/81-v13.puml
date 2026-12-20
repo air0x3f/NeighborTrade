@@ -1,0 +1,14 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  到期复检
+autonumber
+调度器 -> 任务表 : 短事务领取到期任务
+调度器 -> 协商服务 : 按会话复检
+协商服务 -> 报价库 : 复核当前轮次实际期限
+协商服务 -> 报价库 : 仍有效则跳过，到期则 EXPIRED
+协商服务 -> 事件库 : 仅状态改变时写入
+调度器 -> 任务表 : 按租约完成
+@enduml

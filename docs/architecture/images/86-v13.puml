@@ -1,0 +1,19 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  商品改价
+start
+:卖家编辑公开价格;
+:递增交易版本;
+:旧报价失去成交资格;
+:重新审核并上架;
+:写公开价格历史;
+if (符合公开降价条件) then (是)
+:发送订阅提醒;
+else (否)
+:保留公开历史;
+endif
+stop
+@enduml

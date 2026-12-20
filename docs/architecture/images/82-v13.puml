@@ -1,0 +1,13 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  撤回正式报价
+autonumber
+出价人 -> 会话 : 撤回当前报价
+会话 -> 协商服务 : 提交轮次、版本和请求号
+协商服务 -> 报价库 : 确认与接受操作互斥
+协商服务 -> 报价库 : 待处理轮和会话转 WITHDRAWN
+协商服务 -> 事件库 : 保存撤回卡片和通知
+@enduml

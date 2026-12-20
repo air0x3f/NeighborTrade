@@ -26,6 +26,7 @@
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatSafetyController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatSocket.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatStore.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\CommerceCards.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\TradeTimeline.java"
     ],
     "dispute": [
@@ -44,6 +45,19 @@
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\dispute\\service\\GovernanceQueryService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\dispute\\service\\GovernanceWindowService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\dispute\\service\\PunishmentService.java"
+    ],
+    "negotiation": [
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\DemandController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\DemandLinks.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\DemandService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\NegotiationController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\NegotiationService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\OfferDelivery.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\PriceAllocation.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\ReceiptPdf.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\TradeReceiptController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\TradeReceiptService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\TradingStore.java"
     ],
     "notification": [
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\notification\\controller\\NotificationController.java",
@@ -257,6 +271,26 @@
     [
       "dispute",
       "reservation"
+    ],
+    [
+      "negotiation",
+      "chat"
+    ],
+    [
+      "negotiation",
+      "notification"
+    ],
+    [
+      "negotiation",
+      "product"
+    ],
+    [
+      "negotiation",
+      "reservation"
+    ],
+    [
+      "negotiation",
+      "user"
     ],
     [
       "product",
@@ -735,6 +769,86 @@
       "method": "POST",
       "path": "/api/admin/association-reexaminations/{id}/review",
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\dispute\\controller\\GovernanceController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/demands",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\DemandController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/demands/{id}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\DemandController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/demands/{id}/photo",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\DemandController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/demands/options",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\DemandController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/demands",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\DemandController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/demands/{id}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\DemandController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/demands/responses/{id}/convert",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\DemandController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/negotiations/analytics",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\NegotiationController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/negotiations",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\NegotiationController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/negotiations/{id}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\NegotiationController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/negotiations/{id}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\NegotiationController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/negotiations",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\NegotiationController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/negotiations/prices/{item}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\NegotiationController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/negotiations/pending",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\NegotiationController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/trading/{id}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\TradeReceiptController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/trading/{id}/receipt.pdf",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\TradeReceiptController.java"
     },
     {
       "method": "GET",

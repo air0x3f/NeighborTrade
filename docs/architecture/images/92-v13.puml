@@ -1,0 +1,27 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  议价关系
+entity demand_replies
+entity listing_prices
+entity negotiation_items
+entity negotiations
+entity offer_commands
+entity offer_rounds
+entity products
+entity reservations
+entity users
+negotiations --> demand_replies : 1 FK
+negotiations --> reservations : 1 FK
+negotiations --> users : 3 FK
+negotiation_items --> negotiations : 1 FK
+negotiation_items --> products : 1 FK
+negotiation_items --> reservations : 1 FK
+offer_rounds --> negotiations : 1 FK
+offer_rounds --> users : 1 FK
+offer_commands --> negotiations : 1 FK
+offer_commands --> users : 1 FK
+listing_prices --> products : 1 FK
+@enduml

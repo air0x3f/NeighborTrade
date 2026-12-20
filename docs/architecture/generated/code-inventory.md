@@ -6,8 +6,9 @@
 |---|---|
 | admin | 11 |
 | assistant | 4 |
-| chat | 7 |
+| chat | 8 |
 | dispute | 15 |
+| negotiation | 11 |
 | notification | 11 |
 | product | 81 |
 | reservation | 38 |
@@ -25,6 +26,11 @@
 - dispute → notification
 - dispute → product
 - dispute → reservation
+- negotiation → chat
+- negotiation → notification
+- negotiation → product
+- negotiation → reservation
+- negotiation → user
 - product → notification
 - product → user
 - reservation → notification
@@ -127,6 +133,22 @@
 | POST | /api/admin/association-reexaminations/{id}/accept | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
 | POST | /api/association-reexaminations/{id}/replies | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
 | POST | /api/admin/association-reexaminations/{id}/review | backend\src\main\java\com\neighbortrade\module\dispute\controller\GovernanceController.java |
+| GET | /api/demands | backend\src\main\java\com\neighbortrade\module\negotiation\DemandController.java |
+| GET | /api/demands/{id} | backend\src\main\java\com\neighbortrade\module\negotiation\DemandController.java |
+| GET | /api/demands/{id}/photo | backend\src\main\java\com\neighbortrade\module\negotiation\DemandController.java |
+| GET | /api/demands/options | backend\src\main\java\com\neighbortrade\module\negotiation\DemandController.java |
+| POST | /api/demands | backend\src\main\java\com\neighbortrade\module\negotiation\DemandController.java |
+| POST | /api/demands/{id} | backend\src\main\java\com\neighbortrade\module\negotiation\DemandController.java |
+| POST | /api/demands/responses/{id}/convert | backend\src\main\java\com\neighbortrade\module\negotiation\DemandController.java |
+| GET | /api/negotiations/analytics | backend\src\main\java\com\neighbortrade\module\negotiation\NegotiationController.java |
+| POST | /api/negotiations | backend\src\main\java\com\neighbortrade\module\negotiation\NegotiationController.java |
+| POST | /api/negotiations/{id} | backend\src\main\java\com\neighbortrade\module\negotiation\NegotiationController.java |
+| GET | /api/negotiations/{id} | backend\src\main\java\com\neighbortrade\module\negotiation\NegotiationController.java |
+| GET | /api/negotiations | backend\src\main\java\com\neighbortrade\module\negotiation\NegotiationController.java |
+| GET | /api/negotiations/prices/{item} | backend\src\main\java\com\neighbortrade\module\negotiation\NegotiationController.java |
+| GET | /api/negotiations/pending | backend\src\main\java\com\neighbortrade\module\negotiation\NegotiationController.java |
+| GET | /api/trading/{id} | backend\src\main\java\com\neighbortrade\module\negotiation\TradeReceiptController.java |
+| GET | /api/trading/{id}/receipt.pdf | backend\src\main\java\com\neighbortrade\module\negotiation\TradeReceiptController.java |
 | GET | /api/my/notifications/unread-count | backend\src\main\java\com\neighbortrade\module\notification\controller\NotificationController.java |
 | POST | /api/my/notifications/{id}/read | backend\src\main\java\com\neighbortrade\module\notification\controller\NotificationController.java |
 | GET | /api/my/notifications | backend\src\main\java\com\neighbortrade\module\notification\controller\NotificationController.java |

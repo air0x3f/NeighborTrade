@@ -1,0 +1,17 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  四轮协商样例
+autonumber
+买家 -> 平台 : 标价 500，出价 400
+平台 -> 卖家 : 第 1 轮
+卖家 -> 平台 : 还价 470
+平台 -> 买家 : 第 2 轮
+买家 -> 平台 : 改报 430
+平台 -> 卖家 : 第 3 轮
+卖家 -> 平台 : 还价 450
+平台 -> 买家 : 第 4 轮
+买家 -> 平台 : 接受 450
+@enduml

@@ -1,5 +1,11 @@
 # NeighborTrade 数据库迁移设计说明
 
+**V13 更新**　V13 产品升级至 V14 迁移，需同步运行账号授权。详见 [迁移和恢复](v13-negotiation-migration.md)。 [操作和版本边界](../delivery/V13交接.md)
+
+---
+
+以下保留原版本记录。
+
 ## V12 · 2026-12-19
 
 V12 采用 Flyway V13。双目录迁移和历史摘要已复核。[迁移与复原](v12-messaging-migration.md) · [执行计划](v12-query-plans.md)。

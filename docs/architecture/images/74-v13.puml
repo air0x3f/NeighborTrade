@@ -1,0 +1,17 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  模块依赖
+[NegotiationController] --> [NegotiationService]
+[NegotiationService] --> [PriceAllocation]
+[NegotiationService] --> [ReservationService] : agreed
+[NegotiationService] --> [DemandLinks]
+[DemandService] --> [DemandLinks]
+[DemandService] --> [ExchangeService]
+[DemandService] --> [ReservationService]
+[NegotiationService] --> [TradingStore]
+[TradingStore] --> [CommerceCards]
+[TradingStore] --> [NotificationOutboxService]
+@enduml

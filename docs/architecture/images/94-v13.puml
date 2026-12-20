@@ -1,0 +1,81 @@
+@startsalt
+skinparam defaultFontName Microsoft YaHei
+{#
+<b>V14 子表 | <b>父表及引用次数 | <b>外键总数
+account_association_appeals | account_association_cases, users ×2 | 3
+account_association_cases | users ×5 | 5
+account_association_reexaminations | account_association_appeals, account_association_cases, users ×2 | 4
+appeals | case_decisions, users ×2 | 3
+audit_logs | users | 1
+avatar_versions | users ×2 | 2
+browsing_preferences | users | 1
+business_calendar_dates | business_calendar_releases | 1
+cancellation_case_links | cancellation_requests, dispute_cases | 2
+cancellation_requests | notifications, reservations, users ×2 | 4
+case_contact_records | dispute_cases, users ×2 | 3
+case_deadlines | notifications | 1
+case_decisions | dispute_cases, users ×2 | 3
+case_statements | dispute_cases, users | 2
+categories | categories | 1
+chat_audit | chat_reports, evidences, users | 3
+chat_blocks | users ×2 | 2
+chat_events | users | 1
+chat_media | chat_messages | 1
+chat_members | chat_threads, users | 2
+chat_messages | chat_members, chat_messages, chat_threads, demands, offer_rounds, products, reservations | 7
+chat_records | chat_messages, chat_reports, evidences | 3
+chat_reports | chat_members ×2, users | 3
+chat_settings | users | 1
+chat_threads | users ×2 | 2
+community_profiles | users | 1
+community_publications | products, users | 2
+demand_history | demands, users | 2
+demand_replies | demands, exchange_proposals, products, reservations, users | 5
+demands | categories, products, users | 3
+dispute_cases | reservations, users ×2 | 3
+evidence_links | evidences, users | 2
+evidences | account_association_cases, dispute_cases, users | 3
+exchange_proposals | products ×2, reservations ×2, users ×2 | 6
+exchange_snapshot_images | exchange_snapshots | 1
+exchange_snapshots | exchange_proposals, products, users | 3
+governance_outcomes | case_decisions ×2, users | 3
+governance_window_events | governance_windows, users | 2
+governance_windows | business_calendar_releases, notifications, users | 3
+listing_prices | products | 1
+negotiation_items | negotiations, products, reservations | 3
+negotiations | demand_replies, reservations, users ×3 | 5
+notification_delivery_attempts | notifications | 1
+notifications | users | 1
+offer_commands | negotiations, users | 2
+offer_rounds | negotiations, users | 2
+product_activity_daily | products | 1
+product_audits | products, users | 2
+product_favorites | products, users | 2
+product_footprints | products, users | 2
+product_images | products | 1
+product_price_events | products | 1
+product_view_guards | products | 1
+products | categories, users | 2
+punishment_action_logs | punishment_suspension_requests, punishments, users | 3
+punishment_approvals | punishments, users ×2 | 3
+punishment_suspension_requests | punishments, users ×3 | 4
+punishments | case_decisions, users ×2 | 3
+reexaminations | appeals, case_decisions ×2, users ×2 | 5
+reservation_bundle_items | reservation_bundles, reservations | 2
+reservation_bundles | reservations, users | 2
+reservation_resolutions | dispute_cases, users | 2
+reservation_snapshot_images | reservation_snapshots | 1
+reservation_snapshots | products, reservations, users | 3
+reservation_waitlist | products, reservations, users | 3
+reservations | products, users ×2 | 3
+review_details | reviews, users | 2
+review_messages | reviews, users | 2
+review_windows | reservations | 1
+reviews | reservations, users ×2 | 3
+search_history | users | 1
+trade_arrangements | reservations, users | 2
+trade_handover_events | trade_arrangements, trade_handover_events, users | 3
+user_follows | users ×2 | 2
+user_roles | roles, users ×2 | 3
+}
+@endsalt

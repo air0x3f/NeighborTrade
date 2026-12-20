@@ -1,0 +1,19 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  求购求换用例
+left to right direction
+actor 发布者
+actor 响应者
+actor 审核员
+发布者 --> (保存并提交需求)
+审核员 --> (审核及处理举报)
+响应者 --> (选择本人商品响应)
+响应者 --> (撤回响应)
+发布者 --> (选择响应转交易)
+(原价预约) ..> (选择响应转交易) : 求购
+(正式议价) ..> (选择响应转交易) : 支持议价
+(一换一) ..> (选择响应转交易) : 求换
+@enduml

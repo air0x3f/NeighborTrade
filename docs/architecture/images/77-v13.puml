@@ -1,0 +1,14 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  首次出价
+autonumber
+买家 -> 商品详情 : 选择可议价商品
+商品详情 -> 协商服务 : OPEN 金额、版本、幂等键
+协商服务 -> 商品库 : 按编号加锁并核对可用性
+协商服务 -> 报价库 : 会话与首轮 PENDING
+协商服务 -> 事件库 : 卡片与通知、期限任务
+协商服务 -> 商品详情 : 提交后返回会话
+@enduml

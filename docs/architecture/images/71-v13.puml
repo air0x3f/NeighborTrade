@@ -1,0 +1,17 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  交易协商功能结构
+[邻里易物] --> [商品定价]
+[邻里易物] --> [正式协商]
+[邻里易物] --> [需求大厅]
+[正式协商] --> [单件与组合成交]
+[需求大厅] --> [审核与响应]
+[审核与响应] --> [单件与组合成交] : 预约或关联报价
+[审核与响应] --> [一换一]
+[单件与组合成交] --> [交接与凭证]
+[一换一] --> [交接与凭证]
+[商品定价] --> [价格历史与分析]
+@enduml

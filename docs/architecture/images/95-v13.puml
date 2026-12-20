@@ -1,0 +1,23 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+skinparam defaultTextAlignment center
+title V13  ·  部署与总体架构
+node 浏览器 {
+[Vue 3]
+}
+node 版本隔离栈 {
+[反向代理]
+[Spring Boot]
+[任务执行器]
+database MySQL
+folder 附件卷
+}
+[Vue 3] --> [反向代理] : 18014
+[反向代理] --> [Spring Boot] : HTTP 和 WebSocket
+[Spring Boot] --> MySQL : 业务事务
+[Spring Boot] --> 附件卷 : 快照图片
+[任务执行器] --> MySQL : 租约和重试
+[Spring Boot] --> [任务执行器] : 进程内调度
+@enduml
