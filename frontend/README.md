@@ -1,5 +1,11 @@
 # NeighborTrade 前端
 
+## V13 版本说明
+
+议价中心 /negotiations、需求大厅 /demands、交易确认 /confirmation/:id。执行 npm test 和 npm run build。本地联调从项目根运行 python scripts/v13.py up。治理功能与演示路径见[操作说明](../docs/user/使用说明.md)。
+
+## 历史记录
+
 Vue 3 + TypeScript + Vue Router + Element Plus，连接项目的真实 Spring Boot 接口。
 商品大厅、登录注册、发布与图片管理、商品审核、预约、取消协商、约定版本、双方完成、评价和消息中心均有页面。
 平台审查目前只展示状态；不提供尚未实现的纠纷裁决、举证、申诉或处罚按钮。

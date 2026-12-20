@@ -1,6 +1,12 @@
 # NeighborTrade Backend
 
-当前版本：2026-12-09验收修复，七个业务模块，完整换物与平台治理已实现；结构化交易意向使用获准V9。V1–V8字节保持不变，不实施原字段长度扩展。最终全量458项（454通过、4 Windows符号链接跳过），前端26项及严格构建通过。
+## V13 版本说明
+
+交易协商入口在 module/negotiation，正式建单复用 ReservationService。仅使用隔离的 MySQL 8.4.13，核对 V14 迁移和 80 表权限后执行全量测试。见[接口](../docs/api/v13.md)和[回归](../docs/quality/v13-regression-report.md)。
+
+## 历史记录
+
+历史记录 · 2026-12-09验收修复，七个业务模块，完整换物与平台治理已实现；结构化交易意向使用获准V9。V1–V8字节保持不变，不实施原字段长度扩展。最终全量458项（454通过、4 Windows符号链接跳过），前端26项及严格构建通过。
 
 当前部署以项目根README、docs/deployment/README.md为准；用户/管理员手册及真实结果见docs/user、docs/admin、docs/quality。测试仅连接隔离3308/neighbortrade_backend_test；项目Compose迁移自己的容器库。不操作MySQL80/3306，不升级原生旧neighbortrade_dev。
 

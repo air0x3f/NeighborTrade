@@ -1,5 +1,11 @@
 # 最终验收缺口修复与复核
 
+## V13 版本说明
+
+以[功能与证据组](v13-acceptance-checklist.md)、[回归结果](v13-regression-report.md)和[安全审查](v13-security-privacy-review.md)为当前依据。未核验项保留，不能由旧版测试替代。
+
+## 历史记录
+
 ## V12 · 2026-12-19
 
 本轮新增聊天、平台记录与实时未读。[18 项矩阵](v12-acceptance-checklist.md)和[自审限制](v12-security-privacy-review.md)为最新证据。

@@ -1,6 +1,12 @@
 # NeighborTrade 数据库说明
 
-## 当前交付 V12
+## V13 版本说明
+
+产品 V13 新增 Flyway V14。运行结构为 80 表、820 列，包含议价和需求市场的 8 张新表。见[字典](../docs/architecture/数据字典-全部80表.md)与[迁移说明](../docs/database/v13-negotiation-migration.md)。
+
+## 历史记录
+
+## V12 历史基线
 
 Flyway V13 追加十张聊天表。两套脚本与 MIGRATION-SHA256-current.txt 同步。[字典](../docs/architecture/数据字典-全部72表.md) · [迁移说明](../docs/database/v12-messaging-migration.md)。
 
