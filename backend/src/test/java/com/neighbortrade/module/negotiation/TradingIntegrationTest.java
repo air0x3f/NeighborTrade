@@ -245,4 +245,91 @@ class TradingIntegrationTest extends CompletedTradeFixture {
         doDemand(buyer,d,"PAUSE",5,null);rejected(()->doDemand(seller,d,"RESPOND",6,product));
         doDemand(buyer,d,"CLOSE",6,null);assertThat(demands.list(null,filter).content()).isEmpty();
     }
+    @Test void tenBidders() throws Exception {
+        List<Long> bidders=new ArrayList<>();
+        for(int i=0;i<10;i++) bidders.add(user());
+        var offers=measure("open",bidders,this::start);
+        assertThat(offers).hasSize(10).doesNotContainNull();
+        assertThat(occupied()).isZero();
+        var results=measure("accept",offers,d->id(act(seller,d,1,"ACCEPT",null),"trade_id"));
+        assertThat(results.stream().filter(Objects::nonNull).count()).isOne();
+        assertThat(occupied()).isOne();
+        assertThat(count("SELECT COUNT(*) FROM negotiation_items WHERE product_id=? AND final_price=400",product)).isOne();
+        assertThat(count("SELECT COUNT(*) FROM reservation_snapshots WHERE reservation_id=?",results.stream().filter(Objects::nonNull).findFirst().orElseThrow())).isOne();
+        assertThat(count("SELECT COUNT(*) FROM negotiations WHERE seller=? AND state='ACCEPTED'",seller)).isOne();
+        assertThat(count("SELECT COUNT(*) FROM chat_messages m JOIN negotiations d ON d.id=m.deal_id WHERE d.seller=?",seller)).isEqualTo(20);
+        assertThat(count("SELECT COUNT(*) FROM notifications n JOIN negotiations d ON d.id=n.business_id WHERE d.seller=? AND n.notification_type='OFFER_ACCEPTED'",seller)).isEqualTo(2);
+    }
+    private List<Long> measure(String label,List<Long> input,java.util.function.Function<Long,Long> fn) throws Exception{
+        var pool=Executors.newFixedThreadPool(input.size());
+        var gate=new CyclicBarrier(input.size());
+        var timings=new ConcurrentLinkedQueue<Long>();
+        try{
+            var futures=input.stream().map(value->pool.submit(()->{
+                gate.await(15,TimeUnit.SECONDS);
+                long start=System.nanoTime();
+                try{return fn.apply(value);}
+                catch(ApiException ex){if(!ex.getErrorCode().name().equals("CONFLICT"))throw ex;return null;}
+                finally{timings.add(TimeUnit.NANOSECONDS.toMicros(System.nanoTime()-start));}
+            })).toList();
+            var results=new ArrayList<Long>();
+            for(var f:futures)results.add(f.get(30,TimeUnit.SECONDS));
+            System.out.println("V13_PERF "+label+" us "+timings.stream().sorted().toList());
+            return results;
+        }finally{pool.shutdownNow();}
+    }
+    @Test void directAgainstAgreement() throws Exception{
+        long deal=start(buyer);
+        var both=race(()->act(seller,deal,1,"ACCEPT",null),()->reservationService.create(actor(outsider),product,null));
+        assertThat(both.stream().filter(ApiException.class::isInstance).count()).isOne();
+        assertThat(occupied()).isOne();
+    }
+    @Test void waitingBuyerHasPriority(){
+        long deal=start(buyer), entry=ids.nextId();
+        jdbc.update("INSERT INTO reservation_waitlist(id,product_id,buyer_id,status,offered_until) VALUES (?,?,?,'OFFERED',DATE_ADD(UTC_TIMESTAMP(3),INTERVAL 5 MINUTE))",entry,product,outsider);
+        try{
+            rejected(()->act(seller,deal,1,"ACCEPT",null));
+            assertThat(occupied()).isZero();
+        }finally{jdbc.update("DELETE FROM reservation_waitlist WHERE id=?",entry);}
+    }
+    @Test void expireBatch(){
+        for(int i=0;i<12;i++)start(user());
+        jdbc.update("UPDATE negotiations SET expires=UTC_TIMESTAMP(3) WHERE seller=?",seller);
+        jdbc.update("UPDATE scheduled_tasks t JOIN negotiations n ON t.business_id=n.id SET t.scheduled_at=UTC_TIMESTAMP(3) WHERE n.seller=? AND t.task_type='OFFER_EXPIRY'",seller);
+        runDue();runDue();
+        assertThat(count("SELECT COUNT(*) FROM negotiations WHERE seller=? AND state='EXPIRED'",seller)).isEqualTo(12);
+        assertThat(occupied()).isZero();
+    }
+    @Test void thousandRows(){
+        List<Long> keys=new ArrayList<>();
+        for(int i=0;i<1001;i++)keys.add(ids.nextId());
+        try{
+            jdbc.batchUpdate("""
+                INSERT INTO negotiations(id,buyer,seller,products_key,state,turn,original,latest,recipient,expires,deadline)
+                VALUES(?,?,?,?,'REJECTED',1,500,400,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())
+                """,keys,100,(ps,k)->{ps.setLong(1,k);ps.setLong(2,buyer);ps.setLong(3,seller);ps.setString(4,""+product);ps.setLong(5,seller);});
+            jdbc.batchUpdate("INSERT INTO negotiation_items(deal_id,product_id,revision,title,price) VALUES(?,?,1,'批量样例',500)",keys,100,(ps,k)->{ps.setLong(1,k);ps.setLong(2,product);});
+            jdbc.batchUpdate("INSERT INTO offer_rounds(deal_id,turn,author,amount,sent,expires,state) VALUES(?,1,?,400,UTC_TIMESTAMP(),DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 HOUR),'REJECTED')",keys,100,(ps,k)->{ps.setLong(1,k);ps.setLong(2,buyer);});
+            jdbc.batchUpdate("""
+                INSERT INTO demands(id,owner_id,kind,state,title,category_id,details,delivery,quantity,budget_max,expires)
+                VALUES(?,?,'BUY','PUBLISHED','批量样例',?,'批量筛选验证','ANY',1,800,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY))
+                """,keys,100,(ps,k)->{ps.setLong(1,k);ps.setLong(2,buyer);ps.setLong(3,category);});
+            for(String label:List.of("offers","demands")){
+                List<Long> times=new ArrayList<>();
+                for(int i=0;i<20;i++){
+                    long begin=System.nanoTime();
+                    var page=label.equals("offers")?service.list(buyer,new NegotiationService.Filters("history",null,null,null,null,null,null,null,product,50)):
+                        demands.list(null,new DemandService.Query("hall","BUY","批量",category,null,null,null,null,null,null,null,50));
+                    times.add(TimeUnit.NANOSECONDS.toMicros(System.nanoTime()-begin));
+                    assertThat(page.totalElements()).isEqualTo(1001);assertThat(page.content()).hasSize(1);
+                }
+                System.out.println("V13_PERF "+label+" us "+times.stream().sorted().toList());
+            }
+        }finally{
+            jdbc.update("DELETE FROM demands WHERE owner_id=? AND category_id=?",buyer,category);
+            for(String table:List.of("offer_rounds","negotiation_items"))
+                jdbc.update("DELETE i FROM "+table+" i JOIN negotiations d ON d.id=i.deal_id WHERE d.seller=?",seller);
+            jdbc.update("DELETE FROM negotiations WHERE seller=?",seller);
+        }
+    }
 }
