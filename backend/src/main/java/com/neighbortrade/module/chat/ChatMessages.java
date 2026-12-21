@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.*;
 import java.time.*;
 import java.util.*;
 import static com.neighbortrade.module.chat.ChatStore.*;
-import static com.neighbortrade.module.product.domain.ProductVisibilityPolicy.PUBLIC_VISIBILITY_SQL;
+import static com.neighbortrade.module.product.domain.ProductVisibilityPolicy.visible;
 import com.neighbortrade.module.product.service.ImageValidationService;
 import java.awt.image.BufferedImage;
 import java.io.*;
@@ -41,12 +41,12 @@ public class ChatMessages {
         }catch(IOException e){throw new ApiException(ErrorCode.VALIDATION_ERROR);}
         finally{decoders.release();}
     }
-    static final String PRODUCT_FROM=" FROM products p JOIN users s ON s.id=p.seller_id JOIN categories c ON p.category_id=c.id WHERE "+PUBLIC_VISIBILITY_SQL;
+    static String productFrom(){return " FROM products p JOIN users s ON s.id=p.seller_id JOIN categories c ON p.category_id=c.id WHERE "+visible();}
     Map<String,Object> product(long id){
         return s.one("""
             SELECT p.id,p.title,p.price,p.intent_type AS intent,p.condition_code AS quality,p.location_text AS area,
             p.seller_id AS sellerId,(SELECT i.id FROM product_images i WHERE i.product_id=p.id ORDER BY is_cover DESC,sort_order,id LIMIT 1) AS coverId
-            """+PRODUCT_FROM+" AND p.id=?",id);
+            """+productFrom()+" AND p.id=?",id);
     }
     @Transactional(isolation=Isolation.READ_COMMITTED)
     public Map<String,Object> send(AuthenticatedUser actor,long peer,Draft d,Media media){
@@ -158,13 +158,13 @@ public class ChatMessages {
             LEFT JOIN chat_settings pref ON pref.user_id=h.user_id
             LEFT JOIN (products p JOIN users s ON s.id=p.seller_id JOIN categories c ON c.id=p.category_id)
             ON p.id=m.product_id AND m.recalled IS NULL AND COALESCE(pref.preview,0)=1 AND
-            """+PUBLIC_VISIBILITY_SQL+"""
+            """+visible()+"""
 
             WHERE h.user_id=? AND h.hidden=? AND LOCATE(?,u.display_name)>0
             HAVING unread>=? ORDER BY pinned DESC,t.bumped DESC,t.id DESC LIMIT 40 OFFSET ?
             """,me,hidden,q,unread?1:0,page*40);
     }
-    static final String SELECT="""
+    static String selectRows(){return """
         SELECT m.id,m.thread_id AS threadId,m.seq,m.author AS authorId,m.kind,m.sent,m.recalled,
         m.deal_id AS dealId,m.deal_turn AS dealTurn,m.demand_id AS demandId,
         o.note AS offerNote,(SELECT COUNT(*) FROM negotiation_items ni WHERE ni.deal_id=m.deal_id) AS offerItems,
@@ -186,11 +186,11 @@ public class ChatMessages {
         LEFT JOIN chat_messages q ON q.thread_id=m.thread_id AND q.seq=m.quote_seq
         LEFT JOIN (products p JOIN users s ON s.id=p.seller_id JOIN categories c ON c.id=p.category_id)
         ON p.id=m.product_id AND m.recalled IS NULL AND
-        """+PUBLIC_VISIBILITY_SQL+" ";
+        """+visible()+" ";}
     List<Map<String,Object>> messages(long me,long peer,long before,long after){
         Long thread=s.thread(me,peer,false);
         if(thread==null)return List.of();
-        return s.rows(SELECT+" WHERE m.thread_id=? AND m.seq<? AND m.seq>? ORDER BY m.seq "+(after>0?"ASC":"DESC")+" LIMIT 40",thread,before,after);
+        return s.rows(selectRows()+" WHERE m.thread_id=? AND m.seq<? AND m.seq>? ORDER BY m.seq "+(after>0?"ASC":"DESC")+" LIMIT 40",thread,before,after);
     }
     Map<String,Object> state(long me,long peer){
         require(peer!=me);
@@ -216,7 +216,7 @@ public class ChatMessages {
             FROM chat_members h JOIN chat_threads t ON t.id=h.thread_id JOIN chat_messages m ON m.thread_id=t.id
             LEFT JOIN (products p JOIN users s ON s.id=p.seller_id JOIN categories c ON c.id=p.category_id)
             ON p.id=m.product_id AND
-            """+PUBLIC_VISIBILITY_SQL+"""
+            """+visible()+"""
 
             WHERE h.user_id=? AND m.recalled IS NULL AND (?='' OR m.kind=?) AND (?='' OR LOCATE(?,m.body)>0
             OR (p.id IS NOT NULL AND LOCATE(?,JSON_UNQUOTE(JSON_EXTRACT(m.card,'$.title')))>0)) AND m.sent>=? AND m.sent<?

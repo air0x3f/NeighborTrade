@@ -69,6 +69,6 @@ public class TradingStore {
         """;
     Map<String,Object> lock(long item){
         one("SELECT id FROM products WHERE id=? FOR UPDATE",item);
-        return one("SELECT p.*,("+AVAILABLE+") AS available FROM products p JOIN users u ON u.id=p.seller_id JOIN categories c ON c.id=p.category_id WHERE p.id=?",item);
+        return one("SELECT p.*,("+AVAILABLE+" AND "+com.neighbortrade.module.product.domain.ProductVisibilityPolicy.scope()+") AS available FROM products p JOIN users u ON u.id=p.seller_id JOIN categories c ON c.id=p.category_id WHERE p.id=?",item);
     }
 }

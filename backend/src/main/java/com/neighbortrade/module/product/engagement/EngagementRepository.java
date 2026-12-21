@@ -19,7 +19,7 @@ import static com.neighbortrade.module.product.engagement.Engagement.*;
 @Repository
 public class EngagementRepository {
     static final String FROM = " FROM products p JOIN users s ON s.id=p.seller_id JOIN categories c ON c.id=p.category_id ";
-    static final String PUBLIC = "(" + ProductVisibilityPolicy.PUBLIC_VISIBILITY_SQL + " AND p.category_id IN (:cats))";
+    static String publicRows() {return "(" + ProductVisibilityPolicy.visible() + " AND p.category_id IN (:cats))";}
     static final String BUSY = "EXISTS(SELECT 1 FROM reservations r WHERE r.product_id=p.id AND r.status IN (:active))";
     static final String COVER = "CONCAT('/api/products/',p.id,'/images/',pi.id)";
     static final String IMAGES = " LEFT JOIN product_images pi ON pi.product_id=p.id AND pi.is_cover=1 ";
@@ -49,7 +49,7 @@ public class EngagementRepository {
                     (SELECT COUNT(*) FROM product_favorites a WHERE a.product_id=p.id),
                     COALESCE((SELECT SUM(views) FROM product_activity_daily d WHERE d.product_id=p.id),0)
                 """ + FROM + " LEFT JOIN product_favorites f ON f.product_id=p.id AND f.user_id=:uid"
-                + " WHERE p.id IN (:ids) AND " + PUBLIC;
+                + " WHERE p.id IN (:ids) AND " + publicRows();
         return db.query(sql,params().addValue("uid",user).addValue("ids",ids(products)),
                 (r,n) -> new Counters(r.getLong(1),r.getLong(2),r.getString(3),r.getBoolean(4),
                         r.getBoolean(5),r.getLong(6),r.getLong(7)));
@@ -65,11 +65,11 @@ public class EngagementRepository {
         String time = favorites ? "created_at" : "viewed_at";
         var args = params().addValue("uid",user).addValue("limit",size).addValue("offset",(long)page*size);
         String status = "CASE WHEN p.listing_status='SOLD' THEN 'SOLD' WHEN p.listing_status='DELISTED' THEN 'DELISTED'"
-                + " WHEN NOT " + PUBLIC + " THEN 'INVALID' WHEN " + BUSY + " THEN 'RESERVED' ELSE 'FREE' END";
+                + " WHEN NOT " + publicRows() + " THEN 'INVALID' WHEN " + BUSY + " THEN 'RESERVED' ELSE 'FREE' END";
         String where = FROM + " JOIN " + source + " h ON h.product_id=p.id WHERE h.user_id=:uid ";
         if (intent != null) {
             check(Set.of("SALE","EXCHANGE","GIFT").contains(intent));
-            where += " AND " + PUBLIC + " AND p.intent_type=:intent";
+            where += " AND " + publicRows() + " AND p.intent_type=:intent";
             args.addValue("intent",intent);
         }
         if (state != null) {
@@ -78,7 +78,7 @@ public class EngagementRepository {
             args.addValue("state",state);
         }
         if (q != null && !q.isBlank()) {
-            where += " AND " + PUBLIC + " AND LOCATE(:term,p.title)>0";
+            where += " AND " + publicRows() + " AND LOCATE(:term,p.title)>0";
             args.addValue("term",keyword(q));
         }
         long total = db.queryForObject("SELECT COUNT(*)" + where,args,Long.class);

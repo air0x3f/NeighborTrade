@@ -104,7 +104,7 @@ public class CommunityService {
             LEFT JOIN user_follows f ON f.target_id=u.id AND f.follower_id=:me
             LEFT JOIN user_follows g ON g.follower_id=u.id AND g.target_id=:me
             WHERE u.id IN (:ids) AND %s
-            """.formatted(FROM,PUBLIC,ACTIVE),args,(r,n)->new Identity(r.getLong(1),r.getString(2),r.getObject("avatar",Long.class),
+            """.formatted(FROM,publicRows(),ACTIVE),args,(r,n)->new Identity(r.getLong(1),r.getString(2),r.getObject("avatar",Long.class),
                 r.getString("sig"),r.getLong("qty"),instant(r,"latest"),new Relation(r.getBoolean("outgoing"),
                 r.getBoolean("incoming"),r.getBoolean("alerts")),r.getBoolean("traded")?List.of("初次成交"):List.of()));
     }
@@ -183,11 +183,11 @@ public class CommunityService {
         var args=products.params().addValue("me",me).addValue("seller",seller).addValue("intent",intent)
                 .addValue("size",size).addValue("offset",page*size);
         String where=FROM+" JOIN community_publications v ON v.product_id=p.id JOIN user_follows f ON f.target_id=p.seller_id"
-            +" AND f.active AND f.follower_id=:me WHERE "+PUBLIC+" AND (:seller IS NULL OR p.seller_id=:seller)"
+            +" AND f.active AND f.follower_id=:me WHERE "+publicRows()+" AND (:seller IS NULL OR p.seller_id=:seller)"
             +" AND (:intent='ALL' OR p.intent_type=:intent) AND "+ACTIVE.replace("u.","s.");
         long total=sql.queryForObject("SELECT COUNT(*)"+where,args,Long.class);
         var posts=sql.query("SELECT p.id,p.seller_id,p.title,"+COVER+",p.price,p.intent_type,p.condition_code,p.location_text,v.published_at"
-            +where.replace(" WHERE "+PUBLIC,IMAGES+" WHERE "+PUBLIC)+" ORDER BY v.published_at DESC,p.id DESC LIMIT :size OFFSET :offset",args,
+            +where.replace(" WHERE "+publicRows(),IMAGES+" WHERE "+publicRows())+" ORDER BY v.published_at DESC,p.id DESC LIMIT :size OFFSET :offset",args,
             (rs,n)->new Post(rs.getLong(1),rs.getLong(2),rs.getString(3),rs.getString(4),rs.getBigDecimal(5),rs.getString(6),
                     rs.getString(7),rs.getString(8),instant(rs,"published_at")));
         return PageResponse.of(posts,page,size,total);

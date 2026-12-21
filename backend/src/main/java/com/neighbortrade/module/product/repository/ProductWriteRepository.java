@@ -23,6 +23,17 @@ import java.util.Optional;
 @Repository
 public class ProductWriteRepository {
 
+    public void assignSpace(long product,long actor,Long space,Boolean exclusive,java.time.Instant deadline) {
+        if(space==null && exclusive==null && deadline==null)return;
+        if(space!=null && space>0){
+            if(jdbcTemplate.queryForList("SELECT s.id FROM local_spaces s JOIN space_members m ON m.space_id=s.id WHERE s.id=? AND s.active AND m.user_id=? AND m.state='JOINED' FOR SHARE",Long.class,space,actor).isEmpty())
+                throw new com.neighbortrade.common.exception.ApiException(com.neighbortrade.common.api.ErrorCode.FORBIDDEN);
+        }else space=null;
+        if((space==null && (Boolean.TRUE.equals(exclusive)||deadline!=null)) || (deadline!=null && (!deadline.isAfter(java.time.Instant.now()) || deadline.isAfter(java.time.Instant.now().plusSeconds(90L*86400)))))
+            throw new com.neighbortrade.common.exception.ApiException(com.neighbortrade.common.api.ErrorCode.VALIDATION_ERROR);
+        jdbcTemplate.update("UPDATE products SET space_id=?,members_only=?,graduation_until=? WHERE id=?",space,Boolean.TRUE.equals(exclusive),deadline==null?null:java.time.LocalDateTime.ofInstant(deadline,java.time.ZoneOffset.UTC),product);
+    }
+
     private final JdbcTemplate jdbcTemplate;
 
     public ProductWriteRepository(JdbcTemplate jdbcTemplate) {

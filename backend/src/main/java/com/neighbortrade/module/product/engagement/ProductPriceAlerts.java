@@ -91,7 +91,7 @@ public class ProductPriceAlerts implements BusinessTaskHandler, BusinessNotifica
         var recipients=db.queryForList("""
                 SELECT f.user_id FROM product_favorites f JOIN users u ON u.id=f.user_id
                 JOIN products p ON p.id=f.product_id
-                WHERE f.product_id=? AND f.user_id>? AND f.alert_since IS NOT NULL AND f.alert_since<=?
+                WHERE f.product_id=? AND f.user_id>? AND (NOT p.members_only OR EXISTS(SELECT 1 FROM space_members sm JOIN local_spaces ls ON ls.id=sm.space_id AND ls.active WHERE sm.space_id=p.space_id AND sm.state='JOINED' AND sm.user_id=u.id)) AND f.alert_since IS NOT NULL AND f.alert_since<=?
                 AND f.user_id<>p.seller_id AND u.status='ACTIVE'
                 AND (f.last_alert_at IS NULL OR f.last_alert_at<=UTC_TIMESTAMP(3)-INTERVAL 24 HOUR)
                 ORDER BY f.user_id LIMIT ? FOR UPDATE

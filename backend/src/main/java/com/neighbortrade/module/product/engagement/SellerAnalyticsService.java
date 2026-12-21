@@ -56,7 +56,7 @@ public class SellerAnalyticsService {
         if (id!=null && db.queryForObject("SELECT COUNT(*) FROM products p WHERE p.seller_id=:uid"+scope,args,Integer.class)==0)
             throw new ApiException(ErrorCode.NOT_FOUND);
 
-        long listed=db.queryForObject("SELECT COUNT(*)"+FROM+" WHERE "+PUBLIC+" AND p.seller_id=:uid"+scope,args,Long.class);
+        long listed=db.queryForObject("SELECT COUNT(*)"+FROM+" WHERE "+publicRows()+" AND p.seller_id=:uid"+scope,args,Long.class);
         String totals="""
                 WITH items AS (%s), ranked AS (
                   SELECT *,ROW_NUMBER() OVER (ORDER BY views DESC,id DESC) AS v,

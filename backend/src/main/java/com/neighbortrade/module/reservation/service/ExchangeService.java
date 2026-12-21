@@ -53,6 +53,7 @@ public class ExchangeService {
                 if(!existing.isEmpty()) { var old=existing.get(0);if(id(old,"offered_product_id")!=offered || id(old,"target_product_id")!=target || !normalized.equals(old.get("offer_message")))throw new ApiException(ErrorCode.IDEMPOTENCY_CONFLICT);return id(old,"id"); }
                 validate.run();
                 var left=eligible(offered);var right=eligible(target);
+                db.one("SELECT p.id FROM products p WHERE p.id=? AND "+com.neighbortrade.module.product.domain.ProductVisibilityPolicy.scope(right.sellerId()),offered);
                 if(!left.sellerId().equals(actor.id()) || right.sellerId().equals(actor.id()))throw new ApiException(ErrorCode.FORBIDDEN);
                 accounts.requireCapability(new AuthenticatedUser(right.sellerId(),"","",Set.of("USER")),"TRADING");
                 long proposal=ids.nextId();db.change("INSERT INTO exchange_proposals(id,proposer_id,counterparty_id,offered_product_id,target_product_id,offer_message,expires_at,expected_offered_updated_at,expected_target_updated_at,idempotency_key) VALUES (?,?,?,?,?,?,?,?,?,?)",proposal,actor.id(),right.sellerId(),offered,target,normalized,db.now().plusHours(24),left.updatedAt(),right.updatedAt(),key);
@@ -88,6 +89,7 @@ public class ExchangeService {
             requireOffered(row);
             if(!db.now().isBefore(time(row,"expires_at"))) { db.change("UPDATE exchange_proposals SET status='EXPIRED' WHERE id=?",proposal);return 0L; }
             var offered=eligible(id(row,"offered_product_id"));var target=eligible(id(row,"target_product_id"));
+            db.one("SELECT p.id FROM products p WHERE p.id=? AND "+com.neighbortrade.module.product.domain.ProductVisibilityPolicy.scope(offered.sellerId()),id(row,"target_product_id"));
             if(offered.sellerId()!=id(row,"proposer_id") || target.sellerId()!=id(row,"counterparty_id") || !offered.updatedAt().equals(time(row,"expected_offered_updated_at")) || !target.updatedAt().equals(time(row,"expected_target_updated_at")))throw new ApiException(ErrorCode.CONFLICT,"A product changed; create a new proposal after reviewing current information");
             accounts.requireCapability(new AuthenticatedUser(id(row,"proposer_id"),"","",Set.of("USER")),"TRADING");
             for (long product : new TreeSet<>(List.of(offered.id(),target.id()))) waitlist.requirePriority(product,null,null);

@@ -65,7 +65,7 @@ public class SecurityConfig {
                                 "/actuator/info"
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET,
-                                "/api/categories/tree", "/api/demands","/api/demands/*","/api/demands/*/photo",
+                                "/api/spaces", "/api/spaces/nearby", "/api/spaces/spots", "/api/categories/tree", "/api/demands","/api/demands/*","/api/demands/*/photo",
                                 "/api/people/**",
                                 "/api/products",
                                 "/api/products/*",

@@ -83,7 +83,7 @@ public class ProductReadRepository {
 
         StringBuilder where = new StringBuilder()
                 .append(" WHERE ")
-                .append(ProductVisibilityPolicy.PUBLIC_VISIBILITY_SQL)
+                .append(ProductVisibilityPolicy.visible())
                 .append(" AND p.category_id IN (:publicCategoryIds)");
 
         appendFilters(where, params, query);
@@ -149,7 +149,7 @@ public class ProductReadRepository {
     }
 
     public java.util.Map<String,Object> pricing(long id, boolean owner) {
-        return jdbcTemplate.queryForMap("SELECT delivery_mode AS deliveryMode,negotiable,bundle_offer AS bundleOffer,trade_version AS tradeVersion,offer_note AS offerNote"
+        return jdbcTemplate.queryForMap("SELECT space_id AS spaceId,members_only AS membersOnly,graduation_until AS graduationUntil,delivery_mode AS deliveryMode,negotiable,bundle_offer AS bundleOffer,trade_version AS tradeVersion,offer_note AS offerNote"
             + (owner ? ",min_offer AS minOffer" : "") + " FROM products WHERE id=:id", java.util.Map.of("id",id));
     }
 
@@ -194,8 +194,8 @@ public class ProductReadRepository {
                 FROM products p
                 JOIN users s ON s.id = p.seller_id
                 JOIN categories c ON c.id = p.category_id
-                WHERE p.id = :productId
-                """.formatted(ACTIVE_RESERVATION_EXISTS, COMPLETED_RESERVATION_EXISTS);
+                WHERE p.id = :productId AND %s
+                """.formatted(ACTIVE_RESERVATION_EXISTS, COMPLETED_RESERVATION_EXISTS, ProductVisibilityPolicy.scope());
 
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("productId", productId)
@@ -218,8 +218,8 @@ public class ProductReadRepository {
                 FROM products p
                 JOIN users s ON s.id = p.seller_id
                 JOIN categories c ON c.id = p.category_id
-                WHERE p.id = :productId
-                """.formatted(ACTIVE_RESERVATION_EXISTS, COMPLETED_RESERVATION_EXISTS);
+                WHERE p.id = :productId AND %s
+                """.formatted(ACTIVE_RESERVATION_EXISTS, COMPLETED_RESERVATION_EXISTS, ProductVisibilityPolicy.scope());
 
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("productId", productId)

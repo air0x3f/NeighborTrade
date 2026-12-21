@@ -45,6 +45,7 @@ public class WaitlistService {
     public long join(AuthenticatedUser actor, long product) {
         return tx.execute(status -> {
             var item = lockProduct(product);
+        db.one("SELECT p.id FROM products p WHERE p.id=? AND "+com.neighbortrade.module.product.domain.ProductVisibilityPolicy.scope(actor.id()),product);
             if (id(item, "seller_id") == actor.id()) throw new ApiException(ErrorCode.RESERVATION_SELF_NOT_ALLOWED);
             if (!eligible(item)) throw new ApiException(ErrorCode.RESERVATION_PRODUCT_NOT_AVAILABLE);
             if (!db.rows("SELECT id FROM reservations WHERE active_product_id=? AND buyer_id=?", product, actor.id()).isEmpty()) {
@@ -65,12 +66,12 @@ public class WaitlistService {
         return db.rows("""
                 SELECT w.id,w.product_id,w.status,w.joined_at,w.offered_until,w.reservation_id,p.title
                 FROM reservation_waitlist w JOIN products p ON p.id=w.product_id
-                WHERE w.buyer_id=?
+                WHERE w.buyer_id=? AND %s
                 ORDER BY CASE WHEN w.status='OFFERED' THEN 0 WHEN w.status='WAITING' THEN 1 ELSE 2 END,
                          CASE WHEN w.status='OFFERED' THEN w.offered_until END,
                          w.joined_at DESC,w.id DESC
                 LIMIT 20 OFFSET ?
-                """, buyer, page * 20);
+                """.formatted(com.neighbortrade.module.product.domain.ProductVisibilityPolicy.scope(buyer)), buyer, page * 20);
     }
 
     public void withdraw(long buyer, long entry) {

@@ -191,12 +191,12 @@ public class ReservationService {
         return coordination.rows("""
                 SELECT p.id,p.title,p.price,p.intent_type,p.trade_version AS tradeVersion,p.negotiable,p.bundle_offer AS bundleOffer FROM products anchor JOIN products p ON p.seller_id=anchor.seller_id
                 JOIN categories c ON c.id=p.category_id JOIN users u ON u.id=p.seller_id
-                WHERE anchor.id=? AND p.seller_id<>? AND anchor.audit_status='APPROVED' AND anchor.listing_status='LISTED'
+                WHERE anchor.id=? AND p.seller_id<>? AND %s AND %s AND anchor.audit_status='APPROVED' AND anchor.listing_status='LISTED'
                   AND p.id<>anchor.id AND p.audit_status='APPROVED' AND p.listing_status='LISTED' AND p.intent_type<>'EXCHANGE'
                   AND u.status='ACTIVE' AND c.is_active=1 AND NOT EXISTS (SELECT 1 FROM reservations r WHERE r.active_product_id=p.id)
                   AND NOT EXISTS (SELECT 1 FROM reservation_waitlist w WHERE w.product_id=p.id AND w.status IN ('WAITING','OFFERED'))
                 ORDER BY p.id DESC LIMIT 50
-                """,product,buyer);
+                """.formatted(com.neighbortrade.module.product.domain.ProductVisibilityPolicy.scope(buyer),com.neighbortrade.module.product.domain.ProductVisibilityPolicy.scope(buyer).replace("p.","anchor.")),product,buyer);
     }
 
     private ReservationDetailResponse createWithSnapshots(AuthenticatedUser actor, Function<List<String>, Long> create) {

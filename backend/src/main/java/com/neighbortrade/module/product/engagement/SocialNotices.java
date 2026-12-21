@@ -22,7 +22,7 @@ public class SocialNotices implements BusinessTaskHandler,BusinessNotificationDe
         FROM community_publications v JOIN products p ON v.product_id=p.id
         JOIN user_follows f ON f.target_id=v.seller_id JOIN users u ON u.id=f.follower_id
         LEFT JOIN community_profiles c ON c.user_id=u.id
-        WHERE v.product_id=? AND f.active AND f.notify_items AND f.followed_at<=v.published_at
+        WHERE v.product_id=? AND (NOT p.members_only OR EXISTS(SELECT 1 FROM space_members sm JOIN local_spaces ls ON ls.id=sm.space_id AND ls.active WHERE sm.space_id=p.space_id AND sm.state='JOINED' AND sm.user_id=u.id)) AND f.active AND f.notify_items AND f.followed_at<=v.published_at
         AND COALESCE(c.notify_items,1) AND COALESCE(c.preference,'ALL') IN ('ALL',p.intent_type)
         AND
         """+CommunityService.ACTIVE+"""

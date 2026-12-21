@@ -250,7 +250,7 @@ public class NegotiationService implements BusinessTaskHandler {
           (SELECT pi.id FROM product_images pi JOIN products p ON p.id=pi.product_id
            JOIN users s ON s.id=p.seller_id JOIN categories c ON c.id=p.category_id
            WHERE pi.product_id=i.product_id AND pi.is_cover=1 AND
-           """+com.neighbortrade.module.product.domain.ProductVisibilityPolicy.PUBLIC_VISIBILITY_SQL+"""
+           """+com.neighbortrade.module.product.domain.ProductVisibilityPolicy.visible()+"""
            LIMIT 1) AS coverId,
           (d.state='ACTIVE' AND d.expires>UTC_TIMESTAMP(3) AND NOT EXISTS(
             SELECT 1 FROM negotiation_items k JOIN products p ON p.id=k.product_id

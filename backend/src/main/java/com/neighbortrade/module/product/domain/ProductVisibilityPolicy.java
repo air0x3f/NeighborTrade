@@ -29,6 +29,17 @@ public class ProductVisibilityPolicy {
             )
             """;
 
+    /** The only interpolated value is a server-side numeric principal. */
+    public static String scope() {
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        long user = auth != null && auth.getPrincipal() instanceof com.neighbortrade.security.authentication.AuthenticatedUser u ? u.id() : 0;
+        return scope(user);
+    }
+    public static String scope(long user) {
+        return " (p.members_only=0 OR EXISTS(SELECT 1 FROM space_members sm JOIN local_spaces ls ON ls.id=sm.space_id AND ls.active=1 WHERE sm.space_id=p.space_id AND sm.state='JOINED' AND sm.user_id="+user+")) ";
+    }
+    public static String visible() {return PUBLIC_VISIBILITY_SQL+" AND "+scope();}
+
     private final ProductStatePolicy statePolicy;
 
     public ProductVisibilityPolicy(ProductStatePolicy statePolicy) {

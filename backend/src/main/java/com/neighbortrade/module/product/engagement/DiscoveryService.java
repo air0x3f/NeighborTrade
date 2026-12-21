@@ -77,7 +77,7 @@ public class DiscoveryService {
 
     public List<String> suggest(String input) {
         String term=keyword(input);
-        String sql="SELECT p.title"+FROM+" WHERE "+PUBLIC+" AND LOCATE(:term,p.title)>0 AND CHAR_LENGTH(p.title)<=100"
+        String sql="SELECT p.title"+FROM+" WHERE "+publicRows()+" AND LOCATE(:term,p.title)>0 AND CHAR_LENGTH(p.title)<=100"
                 +" GROUP BY p.title ORDER BY LOCATE(:term,p.title),MAX(p.published_at) DESC,p.title LIMIT 8";
         return named.queryForList(sql,repo.params().addValue("term",term),String.class);
     }
@@ -100,7 +100,7 @@ public class DiscoveryService {
                     + IF(condition_code=:quality,8,0) + IF(city_code=:city,8,0)
                     + IF(intent_type=:intent,10,0) + IF(published_at>=UTC_TIMESTAMP()-INTERVAL 7 DAY,4,0) AS score
                 FROM candidate ORDER BY score DESC,published_at DESC,id DESC LIMIT 6
-                """.formatted(COVER,FROM+IMAGES,PUBLIC,BUSY);
+                """.formatted(COVER,FROM+IMAGES,publicRows(),BUSY);
         return named.query(sql,params,(r,n)->new Suggestion(r.getLong(1),r.getString(2),r.getBigDecimal(3),
                 r.getString(4),r.getString(5),r.getInt(6)));
     }

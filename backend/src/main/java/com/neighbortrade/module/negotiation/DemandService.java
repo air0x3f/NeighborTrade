@@ -40,7 +40,7 @@ public class DemandService implements BusinessTaskHandler {
     private static final String VISIBLE="""
        d.state='PUBLISHED' AND d.expires>UTC_TIMESTAMP(3) AND u.status='ACTIVE' AND c.is_active=1
        AND (d.kind='BUY' OR (p.trade_version=d.offered_version AND p.listing_status='LISTED'
-       AND p.audit_status='APPROVED' AND p.intent_type='EXCHANGE' AND NOT EXISTS(
+       AND p.audit_status='APPROVED' AND p.intent_type='EXCHANGE' AND NOT p.members_only AND NOT EXISTS(
          SELECT 1 FROM reservations a WHERE a.active_product_id=p.id)))
        """;
     private static final String FIELDS="""
@@ -55,7 +55,7 @@ public class DemandService implements BusinessTaskHandler {
        """+"("+VISIBLE+") AS visible ";
     private static final String FROM="""
        FROM demands d JOIN users u ON u.id=d.owner_id JOIN categories c ON c.id=d.category_id
-       LEFT JOIN products p ON p.id=d.offered_id
+       LEFT JOIN products p ON p.id=d.offered_id AND NOT p.members_only
        """;
     private void history(long id,Long actor,String action,String reason){
         db.update("INSERT INTO demand_history(id,demand_id,actor,action,note) VALUES(?,?,?,?,?)",db.next(),id,actor,action,reason);
@@ -79,7 +79,7 @@ public class DemandService implements BusinessTaskHandler {
             if(input.min!=null)check(PriceAllocation.cents(input.min)>=0 && input.min.compareTo(input.max)<=0);
         }else{
             check(input.offered!=null && input.quantity==1 && input.min==null && input.max==null);
-            var p=db.lock(input.offered);exchangeItem(p,user.id());Delivery.any().and(input.delivery).and(p.get("delivery_mode"));version=id(p,"trade_version");
+            var p=db.lock(input.offered);exchangeItem(p,user.id());current(!flag(p,"members_only"));Delivery.any().and(input.delivery).and(p.get("delivery_mode"));version=id(p,"trade_version");
         }
         var until=db.now().plusDays(input.days);
         long key=input.id==null?db.next():input.id;
@@ -161,6 +161,7 @@ public class DemandService implements BusinessTaskHandler {
                 current(live && links.used(demand)<id(d,"quantity"));
                 var p=products.get(a.product);
                 allow(id(p,"seller_id")==me);
+                allow(db.count("SELECT COUNT(*) FROM products p WHERE p.id=? AND "+com.neighbortrade.module.product.domain.ProductVisibilityPolicy.scope(owner),a.product)==1);
                 current(flag(p,"available") && ("SWAP".equals(d.get("kind"))?"EXCHANGE":"SALE").equals(p.get("intent_type")));
                 var modes=Delivery.any().and(d.get("delivery"));
                 for(var item:products.values()) modes=modes.and(item.get("delivery_mode"));
@@ -285,6 +286,7 @@ public class DemandService implements BusinessTaskHandler {
                  LEFT JOIN exchange_proposals e ON e.id=x.proposal_id LEFT JOIN reservations r ON r.id=COALESCE(x.trade_id,e.first_reservation_id)
                  WHERE x.demand_id=?
                  """;
+        scope+=" AND "+com.neighbortrade.module.product.domain.ProductVisibilityPolicy.scope(user.id());
         if(!owner) scope+=" AND x.responder=?";
         return HistoryPage.read(db,select,scope,owner?List.of(demand):List.of(demand,user.id()),"x.created","x.id",before,size);
     }
@@ -292,7 +294,7 @@ public class DemandService implements BusinessTaskHandler {
         view(user,demand);return db.one("SELECT photo,mime FROM demands WHERE id=? AND photo IS NOT NULL",demand);
     }
     public List<Map<String,Object>> options(long me,Long demand){
-        if(demand==null)return db.rows("SELECT p.id,p.title,p.delivery_mode,p.price FROM products p JOIN users u ON p.seller_id=u.id JOIN categories c ON p.category_id=c.id WHERE p.seller_id=? AND p.intent_type='EXCHANGE' AND "
+        if(demand==null)return db.rows("SELECT p.id,p.title,p.delivery_mode,p.price FROM products p JOIN users u ON p.seller_id=u.id JOIN categories c ON p.category_id=c.id WHERE p.seller_id=? AND p.intent_type='EXCHANGE' AND NOT p.members_only AND "
                 +TradingStore.AVAILABLE+" ORDER BY p.id DESC LIMIT 100",me);
         var d=view(null,demand);allow(id(d,"owner_id")!=me);
         return db.rows("""
@@ -306,7 +308,7 @@ public class DemandService implements BusinessTaskHandler {
             WHERE (p.delivery_mode IS NULL OR p.delivery_mode='ANY' OR d.delivery IN ('ANY',p.delivery_mode))
             AND (o.delivery_mode IS NULL OR o.delivery_mode='ANY' OR p.delivery_mode IS NULL OR p.delivery_mode IN ('ANY',o.delivery_mode))
             AND p.seller_id=? AND p.intent_type=IF(d.kind='BUY','SALE','EXCHANGE') AND
-            """+TradingStore.AVAILABLE+"""
+            """+TradingStore.AVAILABLE+" AND "+com.neighbortrade.module.product.domain.ProductVisibilityPolicy.scope(id(d,"owner_id"))+"""
             ORDER BY sameCategory DESC,keywordMatch DESC,budgetMatch DESC,sameQuality DESC,sameCity DESC,p.id DESC LIMIT 100
             """,demand,me);
     }

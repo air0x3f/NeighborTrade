@@ -104,6 +104,7 @@ public class ProductManagementService {
         product.setDelistedAt(null);
 
         productRepository.saveAndFlush(product);
+        productWriteRepository.assignSpace(product.getId(),actor.id(),request.spaceId(),request.membersOnly(),request.graduationUntil());
         productWriteRepository.configure(product.getId(),request.negotiable(),request.bundleOffer(),request.minOffer(),request.offerNote(),intent.type(),request.price(),request.deliveryMode());
         auditLogService.recordProductCreated(actor.id(), product.getId(),
                 "result=SUCCESS; product created; auditStatus=PENDING; listingStatus=DRAFT");
@@ -164,6 +165,7 @@ public class ProductManagementService {
                 request.districtCode(),
                 request.locationText().trim(),
                 nextAudit, intent.type(), intent.terms());
+        productWriteRepository.assignSpace(productId,actor.id(),request.spaceId(),request.membersOnly(),request.graduationUntil());
         productWriteRepository.configure(productId,request.negotiable(),request.bundleOffer(),request.minOffer(),request.offerNote(),intent.type(),request.price(),request.deliveryMode());
 
         String auditTransition = previousAudit + " -> " + nextAudit;
