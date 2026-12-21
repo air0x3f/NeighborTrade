@@ -52,7 +52,7 @@ def main():
                 call('/api/auditor/products/' + pid + '/approve', 'POST', {'note': '明确标注的本地演示样例，仅验证流程'}, tokens['auditor']); item['approved'] = True; save()
             if not item['listed']:
                 call('/api/my/products/' + pid + '/list', 'POST', token=token); item['listed'] = True; save()
-    if folder.name in ('v11c','v12','v13','v13r1'):
+    if folder.name in ('v11c','v12','v13','v13r1','v14'):
         print('Variant samples ready.');return
     results = []
     for year in (2026, 2027):

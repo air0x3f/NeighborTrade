@@ -3,7 +3,8 @@ package com.neighbortrade.module.reservation.service;
 import com.neighbortrade.common.api.*;
 import com.neighbortrade.common.exception.ApiException;
 import com.neighbortrade.common.contract.ReservationGroupPort;
-import com.neighbortrade.module.chat.CommerceCards;
+import com.neighbortrade.common.contract.MeetVerified;
+import org.springframework.context.ApplicationEventPublisher;
 import com.neighbortrade.module.notification.service.NotificationOutboxService;
 import com.neighbortrade.module.reservation.repository.ExchangeRepository;
 import com.neighbortrade.security.authentication.AuthenticatedUser;
@@ -28,12 +29,12 @@ public class MeetController {
     private final ReservationGroupPort groups;
     private final HandoverService trades;
     private final NotificationOutboxService notices;
-    private final CommerceCards cards;
+    private final ApplicationEventPublisher events;
     private final SecureRandom random=new SecureRandom();
     private final SecretKeySpec key;
     public MeetController(ExchangeRepository db,ReservationGroupPort groups,HandoverService trades,
-            NotificationOutboxService notices,CommerceCards cards,@Value("${neighbortrade.jwt.secret}") String secret){
-        this.db=db;this.groups=groups;this.trades=trades;this.notices=notices;this.cards=cards;
+            NotificationOutboxService notices,ApplicationEventPublisher events,@Value("${neighbortrade.jwt.secret}") String secret){
+        this.db=db;this.groups=groups;this.trades=trades;this.notices=notices;this.events=events;
         key=new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8),"HmacSHA256");
     }
     byte[] digest(String challenge,String code){
@@ -106,7 +107,7 @@ public class MeetController {
         String event="meet:"+root+":"+presenter;
         for(long who:new long[]{buyer,seller})
             notices.publish(who,root,"MEET_VERIFIED","面交已核销","已记录一次交接，仍须双方确认完成。",event+":"+who);
-        cards.project(buyer,seller,UUID.nameUUIDFromBytes(event.getBytes(StandardCharsets.UTF_8)).toString(),"面交已核销，仍须双方确认完成",null,null,null,root,null);
+        events.publishEvent(new MeetVerified(buyer,seller,root,UUID.nameUUIDFromBytes(event.getBytes(StandardCharsets.UTF_8)).toString()));
         return ApiResponse.success(Map.of("result","DONE","at",now.toInstant(ZoneOffset.UTC)));
     }
 }

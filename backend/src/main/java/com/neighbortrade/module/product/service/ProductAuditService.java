@@ -101,7 +101,7 @@ public class ProductAuditService {
 
     @Transactional(readOnly = true)
     public ProductAuditHistoryResponse history(AuthenticatedUser actor, Long productId) {
-        ProductReadRepository.ProductDetailRow product = productReadRepository.findDetail(productId)
+        ProductReadRepository.ProductDetailRow product = productReadRepository.internalDetail(productId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         if (!Objects.equals(product.sellerId(), actor.id())) {
             throw new ApiException(ErrorCode.FORBIDDEN, "You do not own this product");
@@ -137,7 +137,7 @@ public class ProductAuditService {
         if (!auditQueryRepository.hasOpenSubmission(productId)) {
             throw new ApiException(ErrorCode.NOT_FOUND, "Product is not awaiting audit");
         }
-        ProductReadRepository.ProductDetailRow product = productReadRepository.findDetail(productId)
+        ProductReadRepository.ProductDetailRow product = productReadRepository.internalDetail(productId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         List<AuditorProductImageResponse> images = productImageRepository
                 .findByProductIdOrderBySortOrderAscIdAsc(productId)
@@ -255,7 +255,7 @@ public class ProductAuditService {
     }
 
     private ProductAuditHistoryResponse historyResponse(Long productId) {
-        ProductReadRepository.ProductDetailRow product = productReadRepository.findDetail(productId)
+        ProductReadRepository.ProductDetailRow product = productReadRepository.internalDetail(productId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         List<ProductAuditRecordResponse> history = auditQueryRepository.findHistory(productId);
         boolean submitted = auditQueryRepository.hasOpenSubmission(productId);

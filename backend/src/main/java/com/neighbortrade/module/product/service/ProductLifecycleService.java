@@ -136,7 +136,7 @@ public class ProductLifecycleService {
     }
 
     private ProductWorkflowResponse workflowResponse(Long productId) {
-        ProductReadRepository.ProductDetailRow row = productReadRepository.findDetail(productId)
+        ProductReadRepository.ProductDetailRow row = productReadRepository.internalDetail(productId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         return new ProductWorkflowResponse(
                 row.id(),

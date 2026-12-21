@@ -12,6 +12,11 @@ public class CommerceCards {
     private final ChatMessages messages;
     public CommerceCards(ChatStore store,ChatMessages messages){this.store=store;this.messages=messages;}
 
+    @org.springframework.context.event.EventListener
+    public void verified(com.neighbortrade.common.contract.MeetVerified e) {
+        project(e.buyer(),e.seller(),e.key(),"面交已核销，仍须双方确认完成",null,null,null,e.root(),null);
+    }
+
     public void participants(long sender,long peer,boolean communicate){
         store.pair(sender,peer);
         if(communicate && !store.can(sender,peer,false))throw new ApiException(ErrorCode.FORBIDDEN);

@@ -153,7 +153,7 @@ public class SpaceController {
         require((lat==null)==(lng==null)&&Set.of(1,3,5,10).contains(radius));
         var args=new ArrayList<Object>();
         boolean located=lat!=null&&!unknown;
-        String distance="NULL";
+        String distance="NULL ";
         if(located){
             require(Math.abs(lat)<=90&&Math.abs(lng)<=180);
             distance="ST_Distance_Sphere(POINT(?,?),POINT(IF(l.lng=-180,180,l.lng),l.lat),6371008.8)";

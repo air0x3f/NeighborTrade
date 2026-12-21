@@ -163,6 +163,13 @@ public class ProductReadRepository {
     }
 
     public Optional<ProductDetailRow> findDetail(Long productId) {
+        return detail(productId,ProductVisibilityPolicy.scope());
+    }
+    /** Caller must check ownership or an audit role before returning private rows. */
+    public Optional<ProductDetailRow> internalDetail(Long productId) {
+        return detail(productId,"1=1");
+    }
+    private Optional<ProductDetailRow> detail(Long productId,String scope) {
         String sql = """
                 SELECT p.id,
                        p.seller_id,
@@ -195,7 +202,7 @@ public class ProductReadRepository {
                 JOIN users s ON s.id = p.seller_id
                 JOIN categories c ON c.id = p.category_id
                 WHERE p.id = :productId AND %s
-                """.formatted(ACTIVE_RESERVATION_EXISTS, COMPLETED_RESERVATION_EXISTS, ProductVisibilityPolicy.scope());
+                """.formatted(ACTIVE_RESERVATION_EXISTS, COMPLETED_RESERVATION_EXISTS, scope);
 
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("productId", productId)

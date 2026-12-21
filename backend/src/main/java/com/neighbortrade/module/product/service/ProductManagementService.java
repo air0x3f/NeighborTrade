@@ -142,7 +142,7 @@ public class ProductManagementService {
 
         var intent=com.neighbortrade.module.product.domain.TradeIntent.validate(request.intentType(),request.exchangeTerms(),request.price());
         List<String> changedFields = changedFields(current, request);
-        var oldIntent=productReadRepository.findDetail(productId).orElseThrow();
+        var oldIntent=productReadRepository.internalDetail(productId).orElseThrow();
         if(!Objects.equals(oldIntent.intentType(),intent.type()))changedFields.add("intentType");
         if(!Objects.equals(oldIntent.exchangeTerms(),intent.terms()))changedFields.add("exchangeTerms");
         AuditStatus previousAudit = current.auditStatus();
@@ -177,7 +177,7 @@ public class ProductManagementService {
 
     @Transactional(readOnly = true)
     public ProductOwnerResponse getMine(AuthenticatedUser actor, Long productId) {
-        ProductReadRepository.ProductDetailRow row = productReadRepository.findDetail(productId)
+        ProductReadRepository.ProductDetailRow row = productReadRepository.internalDetail(productId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         if (!Objects.equals(row.sellerId(), actor.id())) {
             throw new ApiException(ErrorCode.FORBIDDEN, "You do not own this product");
@@ -276,7 +276,7 @@ public class ProductManagementService {
     }
 
     private ProductOwnerResponse ownerResponse(Long productId) {
-        ProductReadRepository.ProductDetailRow row = productReadRepository.findDetail(productId)
+        ProductReadRepository.ProductDetailRow row = productReadRepository.internalDetail(productId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
         return ownerResponse(row);
     }
