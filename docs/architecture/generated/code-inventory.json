@@ -50,6 +50,7 @@
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\DemandController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\DemandLinks.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\DemandService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\HistoryPage.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\NegotiationController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\NegotiationService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\OfferDelivery.java",
@@ -807,6 +808,11 @@
     },
     {
       "method": "GET",
+      "path": "/api/demands/{id}/replies",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\DemandController.java"
+    },
+    {
+      "method": "GET",
       "path": "/api/negotiations/analytics",
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\NegotiationController.java"
     },
@@ -838,6 +844,11 @@
     {
       "method": "GET",
       "path": "/api/negotiations/pending",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\NegotiationController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/negotiations/prices/{item}/page",
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\negotiation\\NegotiationController.java"
     },
     {

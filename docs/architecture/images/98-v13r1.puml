@@ -1,0 +1,44 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+title V13-R1 · V15 交付约束与历史索引
+entity products {
+ * id
+ delivery_mode
+ trade_version
+}
+entity reservations {
+ * id
+ product_id
+ delivery_mode
+ delivery_unknown
+}
+entity exchange_proposals {
+ * id
+ offered_revision
+ target_revision
+}
+entity listing_prices {
+ * product_id
+ * revision
+ published
+}
+entity demands {
+ * id
+ delivery
+}
+entity demand_replies {
+ * id
+ demand_id
+ responder
+ product_id
+ created
+}
+products ||--o{ reservations
+products ||--o{ listing_prices
+products ||--o{ demand_replies
+demands ||--o{ demand_replies
+exchange_proposals |o--o| demand_replies
+exchange_proposals |o--o{ reservations : 两条成交腿
+@enduml

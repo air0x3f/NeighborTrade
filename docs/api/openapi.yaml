@@ -1542,6 +1542,11 @@ paths:
         schema:
           type: boolean
           default: false
+      - name: deliveryMode
+        in: query
+        required: false
+        schema:
+          type: string
       responses:
         '200':
           description: OK
@@ -5451,6 +5456,49 @@ paths:
           description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
       security:
       - bearerAuth: []
+  /api/negotiations/prices/{item}/page:
+    get:
+      tags:
+      - negotiation-controller
+      description: 角色门禁：isAuthenticated()；数据归属和状态约束仍由应用服务验证。
+      operationId: Negotiation_history
+      parameters:
+      - name: item
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: before
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 30
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseHistoryPage'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
   /api/negotiations/pending:
     get:
       tags:
@@ -6338,6 +6386,49 @@ paths:
               schema:
                 type: string
                 format: binary
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/demands/{id}/replies:
+    get:
+      tags:
+      - demand-controller
+      description: 角色门禁：isAuthenticated()；数据归属和状态约束仍由应用服务验证。
+      operationId: Demand_history
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: before
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 30
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseHistoryPage'
         '401':
           description: 未认证或登录失效
         '403':
@@ -7630,6 +7721,9 @@ components:
           type: number
         offerNote:
           type: string
+        deliveryMode:
+          pattern: ANY|MAIL|MEET
+          type: string
     ApiResponseProductOwnerResponse:
       type: object
       properties:
@@ -8701,6 +8795,9 @@ components:
           type: number
         offerNote:
           type: string
+        deliveryMode:
+          pattern: ANY|MAIL|MEET
+          type: string
     Command:
       type: object
       properties:
@@ -9726,6 +9823,10 @@ components:
             type: object
             additionalProperties:
               type: object
+        deliveryMode:
+          type: string
+        deliveryUnknown:
+          type: boolean
     ApiResponseObject:
       type: object
       properties:
@@ -10368,6 +10469,32 @@ components:
         timestamp:
           type: string
           format: date-time
+    ApiResponseHistoryPage:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/HistoryPage'
+        timestamp:
+          type: string
+          format: date-time
+    HistoryPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: object
+        nextCursor:
+          type: string
+        total:
+          type: integer
+          format: int64
     ApiResponsePageResponseReviewResponse:
       type: object
       properties:

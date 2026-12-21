@@ -71,3 +71,7 @@
 ## 2026-12-20 V13
 
 project-scaffold 执行生成与 --check，28 项冻结文件无变化。arch-doc-sync 生成源码盘点，219 个静态候选，未发现越层依赖。动态路由以 OpenAPI 为准。
+
+## 2026-12-21 V13-R1
+
+project-scaffold 首次发现 V15 缺少冻结登记，补充哈希后生成并检查 30 文件。arch-doc-sync 记录 221 个静态路由候选，违规 0。运行时 222 个 HTTP 操作。

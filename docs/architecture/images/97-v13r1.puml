@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+title V13-R1 · 授权范围内的稳定分页
+actor 用户 as U
+participant "商品报价 / 需求详情" as V
+participant "领域服务" as S
+database MySQL as DB
+U -> V : 加载更早记录
+V -> S : 登录会话、对象编号、末行键、页大小
+S -> DB : 按卖家或需求参与人限定范围
+S -> DB : 在同一权限范围定位锚点时间
+alt 锚点不存在或不可见
+ S --> V : 404，不返回其他人的计数
+else 可读
+ S -> DB : 按时间和唯一键倒序取 size + 1 行
+ DB --> S : 授权记录
+ S --> V : content、nextCursor、total
+ V -> V : 仅当前页面与当前身份追加
+end
+@enduml

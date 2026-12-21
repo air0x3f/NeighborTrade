@@ -1,0 +1,24 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+title V13-R1 · 交付方式与交易约定
+start
+:按商品编号升序锁定;
+:复核商品与需求版本、候补优先权;
+:将各商品和需求的已知方式求交集;
+if (交集为空或版本失效？) then (是)
+  :拒绝提交，回滚整组占用;
+  stop
+else (否)
+  :所有预约腿固化相同交集与未知标志;
+  :向双方显示限制与未确认信息;
+endif
+:约定提交时复核方式;
+if (双方都已确认新版本？) then (是)
+  :新版本生效;
+else (否)
+  :保留原生效版本;
+endif
+stop
+@enduml

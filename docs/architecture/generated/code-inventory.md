@@ -8,7 +8,7 @@
 | assistant | 4 |
 | chat | 8 |
 | dispute | 15 |
-| negotiation | 11 |
+| negotiation | 12 |
 | notification | 11 |
 | product | 81 |
 | reservation | 38 |
@@ -140,6 +140,7 @@
 | POST | /api/demands | backend\src\main\java\com\neighbortrade\module\negotiation\DemandController.java |
 | POST | /api/demands/{id} | backend\src\main\java\com\neighbortrade\module\negotiation\DemandController.java |
 | POST | /api/demands/responses/{id}/convert | backend\src\main\java\com\neighbortrade\module\negotiation\DemandController.java |
+| GET | /api/demands/{id}/replies | backend\src\main\java\com\neighbortrade\module\negotiation\DemandController.java |
 | GET | /api/negotiations/analytics | backend\src\main\java\com\neighbortrade\module\negotiation\NegotiationController.java |
 | POST | /api/negotiations | backend\src\main\java\com\neighbortrade\module\negotiation\NegotiationController.java |
 | POST | /api/negotiations/{id} | backend\src\main\java\com\neighbortrade\module\negotiation\NegotiationController.java |
@@ -147,6 +148,7 @@
 | GET | /api/negotiations | backend\src\main\java\com\neighbortrade\module\negotiation\NegotiationController.java |
 | GET | /api/negotiations/prices/{item} | backend\src\main\java\com\neighbortrade\module\negotiation\NegotiationController.java |
 | GET | /api/negotiations/pending | backend\src\main\java\com\neighbortrade\module\negotiation\NegotiationController.java |
+| GET | /api/negotiations/prices/{item}/page | backend\src\main\java\com\neighbortrade\module\negotiation\NegotiationController.java |
 | GET | /api/trading/{id} | backend\src\main\java\com\neighbortrade\module\negotiation\TradeReceiptController.java |
 | GET | /api/trading/{id}/receipt.pdf | backend\src\main\java\com\neighbortrade\module\negotiation\TradeReceiptController.java |
 | GET | /api/my/notifications/unread-count | backend\src\main\java\com\neighbortrade\module\notification\controller\NotificationController.java |
