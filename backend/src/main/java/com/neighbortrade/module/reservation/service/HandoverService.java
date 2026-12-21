@@ -100,7 +100,7 @@ public class HandoverService {
         return review;
     }
 
-    private Map<String,Object> lockTrade(long reservation) {
+    Map<String,Object> lockTrade(long reservation) {
         var head = db.one("SELECT product_id FROM reservations WHERE id=?",reservation);
         groups.lockGroup(reservation);
         db.one("SELECT id FROM products WHERE id=? FOR UPDATE",id(head,"product_id"));

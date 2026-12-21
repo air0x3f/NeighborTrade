@@ -22,6 +22,26 @@ public class TradeArrangementRepository {
 
     public TradeArrangementRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
+    public Long spotId(long arrangement){
+        return jdbc.queryForObject("SELECT spot_id FROM trade_arrangements WHERE id=?",Long.class,arrangement);
+    }
+    public void bind(long arrangement,long spot){
+        jdbc.update("UPDATE trade_arrangements SET spot_id=? WHERE id=?",spot,arrangement);
+    }
+    public String snapshot(long spot, LocalDateTime at, LocalDateTime end) {
+        if(at==null)throw new com.neighbortrade.common.exception.ApiException(com.neighbortrade.common.api.ErrorCode.VALIDATION_ERROR);
+        var local=at.plusHours(8);
+        var until=(end==null?at.plusMinutes(30):end).plusHours(8);
+        var rows=jdbc.queryForList("""
+          SELECT CONCAT(b.name,' · ',b.location,' [',b.id,']') FROM public_spots b JOIN local_spaces s ON s.id=b.space_id
+          WHERE b.id=? AND s.active AND b.active AND (b.closed_until IS NULL OR b.closed_until<=?)
+          AND b.opens<=? AND b.closes>=? FOR SHARE
+          """,String.class,spot,at,local.toLocalTime(),until.toLocalTime());
+        if(rows.isEmpty()||!local.toLocalDate().equals(until.toLocalDate()))
+            throw new com.neighbortrade.common.exception.ApiException(com.neighbortrade.common.api.ErrorCode.CONFLICT,"公共点已关闭或不在开放时间");
+        return rows.get(0);
+    }
+
     public Optional<Row> find(Long id) {
         return jdbc.query(SELECT + " WHERE id=?", this::map, id).stream().findFirst();
     }

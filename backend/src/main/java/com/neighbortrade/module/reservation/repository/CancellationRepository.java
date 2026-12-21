@@ -40,6 +40,7 @@ public class CancellationRepository {
                 INSERT INTO cancellation_requests(id,reservation_id,requested_by,reservation_status_before,request_reason)
                 VALUES (?,?,?,'ACCEPTED',?)
                 """, id, reservationId, actorId, reason);
+        jdbc.update("UPDATE meet_proofs SET digest=NULL WHERE reservation_id=? AND consumed IS NULL",reservationId);
     }
 
     public Optional<Deadline> deadline(Long requestId, boolean lock) {

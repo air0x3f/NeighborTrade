@@ -55,12 +55,17 @@ public class TradeArrangementService {
         if (input == null || input.expectedLatestVersion() == null || input.expectedLatestVersion() < 0) {
             throw new ApiException(ErrorCode.VALIDATION_ERROR, "expectedLatestVersion must be a nonnegative integer");
         }
-        TradeArrangementTerms terms = TradeArrangementTerms.fromInput(input.tradeMethod(), input.handoverAt(),
-                input.handoverLocation(), input.shippingAddress(), input.contactNote(), input.importantTerms(), input.notes(), input.handoverEndAt());
         return write(() -> {
             ReservationRow reservation = lockReservation(reservationId);
-            participant(actor, reservation);
+            participant(actor,reservation);
             accepted(reservation);
+            if(input.spotId()!=null&&(!"IN_PERSON".equals(input.tradeMethod())||input.handoverAt()==null))
+                throw new ApiException(ErrorCode.VALIDATION_ERROR);
+            String location=input.spotId()==null?input.handoverLocation():arrangements.snapshot(input.spotId(),
+                LocalDateTime.ofInstant(input.handoverAt(),java.time.ZoneOffset.UTC),
+                input.handoverEndAt()==null?null:LocalDateTime.ofInstant(input.handoverEndAt(),java.time.ZoneOffset.UTC));
+            TradeArrangementTerms terms = TradeArrangementTerms.fromInput(input.tradeMethod(), input.handoverAt(),
+                location, input.shippingAddress(), input.contactNote(), input.importantTerms(), input.notes(), input.handoverEndAt());
             reservations.delivery(reservationId).requireMethod(terms.tradeMethod());
             List<Row> versions = arrangements.lockVersions(reservationId);
             int latest = versions.stream().mapToInt(Row::versionNo).max().orElse(0);
@@ -69,7 +74,7 @@ public class TradeArrangementService {
                 throw new ApiException(ErrorCode.TRADE_ARRANGEMENT_STATE_CONFLICT, "Resolve the outstanding proposal before creating another version");
             }
             Row effective = effective(versions);
-            boolean keyChange = effective == null || !terms.sameMaterialTerms(effective.terms());
+            boolean keyChange = effective == null || !terms.sameMaterialTerms(effective.terms()) || !Objects.equals(arrangements.spotId(effective.id()),input.spotId());
             if (!keyChange && Objects.equals(terms.notes(), effective.terms().notes())) {
                 throw new ApiException(ErrorCode.TRADE_ARRANGEMENT_STATE_CONFLICT, "No trade arrangement content changed");
             }
@@ -82,6 +87,7 @@ public class TradeArrangementService {
                 arrangements.supersede(effective.id(), now);
             }
             arrangements.insert(id, reservationId, Math.addExact(latest, 1), actor.id(), terms, keyChange, effective, now);
+            if(input.spotId()!=null)arrangements.bind(id,input.spotId());
             audit(actor, id, keyChange ? "TRADE_ARRANGEMENT_PROPOSED" : "TRADE_ARRANGEMENT_NOTES_UPDATED", reservationId, latest + 1);
             publish(id, other(reservation, actor.id()), keyChange ? "TRADE_ARRANGEMENT_PROPOSED" : "TRADE_ARRANGEMENT_NOTES_UPDATED",
                     keyChange ? "交易约定有新提案，请查看当前版本。" : "交易约定的普通备注已更新，重要约定保持不变。");
@@ -122,6 +128,9 @@ public class TradeArrangementService {
                 arrangements.lockScheduleParticipants(buyerId,sellerId);
                 boolean finalConsent = (buyer ? row.sellerConfirmedAt() : row.buyerConfirmedAt()) != null;
                 var end = row.terms().handoverEndAt();
+                Long spot=arrangements.spotId(id);
+                if(spot!=null&&!arrangements.snapshot(spot,start,end).equals(row.terms().handoverLocation()))
+                    throw new ApiException(ErrorCode.CONFLICT,"公共点已变更，请重新约定");
                 if (finalConsent && arrangements.hasScheduleConflict(row.reservationId(), buyerId, sellerId, start,
                         end == null ? start.plusMinutes(30) : end)) {
                     throw new ApiException(ErrorCode.HANDOVER_TIME_CONFLICT);

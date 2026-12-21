@@ -78,6 +78,8 @@ public class TradeReceiptService {
             String label="交接约定第 "+v.get("version_no")+" 版";
             add(events,v,"created_at",label+"提出");add(events,v,"confirmed_at",label+"生效");
         }
+        for(var proof:db.rows("SELECT presenter,consumed FROM meet_proofs WHERE reservation_id=? AND consumed IS NOT NULL",root))
+            add(events,proof,"consumed",id(proof,"presenter")==id(head,"buyer_id")?"买方出示，卖方核销":"卖方出示，买方核销");
         for(var r:db.rows("""
            SELECT h.event_type,h.recorded_at,h.actor_id FROM trade_handover_events h
            JOIN trade_arrangements a ON a.id=h.arrangement_id WHERE a.reservation_id=? ORDER BY h.id

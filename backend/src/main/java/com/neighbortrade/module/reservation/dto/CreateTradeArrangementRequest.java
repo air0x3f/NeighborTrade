@@ -17,8 +17,11 @@ public record CreateTradeArrangementRequest(
         @Size(max = 255) String contactNote,
         @Size(max = 10000) String importantTerms,
         @Size(max = 10000) String notes,
-        Instant handoverEndAt
+        Instant handoverEndAt, Long spotId
 ) {
+    public CreateTradeArrangementRequest(Integer v,String m,Instant at,String loc,String address,String contact,String terms,String notes,Instant end){
+        this(v,m,at,loc,address,contact,terms,notes,end,null);
+    }
     public CreateTradeArrangementRequest(Integer version, String method, Instant at, String location,
                                          String address, String contact, String terms, String notes) {
         this(version, method, at, location, address, contact, terms, notes, null);
