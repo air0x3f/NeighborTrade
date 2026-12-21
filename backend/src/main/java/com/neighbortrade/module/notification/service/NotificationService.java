@@ -24,6 +24,9 @@ import java.util.Locale;
 
 @Service
 public class NotificationService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.beans.factory.ObjectProvider<com.neighbortrade.common.contract.SwapNoticePolicy> matchPolicy;
+
 
     private final NotificationRepository notificationRepository;
     private final NotificationDeliverySupport delivery;
@@ -109,6 +112,11 @@ public class NotificationService {
                     || !java.util.Objects.equals(head.businessId(),row.businessId())) {
                 throw new NotificationDeliverySupport.InvariantFailure("Notification association changed");
             }
+            if("SWAP_MATCH".equals(row.notificationType()) && "PENDING".equals(row.deliveryStatus())
+                    && !matchPolicy.getObject().valid(row.recipientId(),row.dedupeKey())){
+                delivery.suppressClaim(claim,row,"SUPPRESSED_STALE_MATCH");
+                return;
+            }
             var sent=delivery.deliver(row);
             delivery.complete(claim,sent);
         });
@@ -118,7 +126,7 @@ public class NotificationService {
     public void send(Long notificationId) {
         deliveryTransaction.executeWithoutResult(status -> {
             var row=delivery.lock(notificationId);
-            if (businessDelivery.containsKey(row.businessType())) {
+            if ("SWAP_MATCH".equals(row.notificationType()) || businessDelivery.containsKey(row.businessType())) {
                 throw new NotificationDeliverySupport.InvariantFailure("Cancellation delivery requires a task claim");
             }
             delivery.deliver(row);
