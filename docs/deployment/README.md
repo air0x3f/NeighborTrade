@@ -1,5 +1,9 @@
 # 本地部署与验证
 
+## V14 · 隔离部署
+
+在根目录执行 python scripts/v14.py up，随后 demo 和 status。独立项目 neighbortrade-v14，首选回环 18015。stop 保留卷。升级与回退见[数据库操作](../database/v14.md)。旧版本端口仅服务对应代码。
+
 ## V13-R1
 
 使用 python scripts/v13r1.py up 和 status，默认 18024。独立卷及密钥位于本版 Compose 项目与 .secrets/v13r1。只读状态不需要导入数据库。升级前参阅[备份与恢复](../database/v13r1.md)。 [交接与复演](../delivery/V13-R1交接.md)
