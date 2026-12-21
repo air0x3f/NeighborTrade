@@ -1,0 +1,26 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+title V14 · 改期、取消与核销竞争
+actor 买家
+actor 卖家
+participant 约定服务
+participant 核销服务
+database MySQL
+买家 -> 约定服务 : 提交新点位和时间
+约定服务 -> MySQL : 保存待确认版本，旧版本仍生效
+par 双方确认新版本
+ 卖家 -> 约定服务 : 最终确认
+ 约定服务 -> MySQL : 锁定交易组、商品、预约和约定
+ 约定服务 -> MySQL : 校验开放与冲突，替换有效版本并提交
+else 尝试核销
+ 卖家 -> 核销服务 : 确认当前挑战
+ 核销服务 -> MySQL : 同序锁交易根，复查状态和有效版
+ alt 仍有效且未消费
+ 核销服务 -> MySQL : 消费、站内通知、聊天事件同事务
+ else 已换版或进入取消
+ 核销服务 --> 卖家 : 拒绝旧码
+ end
+end
+@enduml

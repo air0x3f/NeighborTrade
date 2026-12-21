@@ -154,7 +154,8 @@
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\ProductLifecycleService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\ProductManagementService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\ProductReviewValidationService.java",
-      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\PublicProductService.java"
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\PublicProductService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\spaces\\SpaceController.java"
     ],
     "reservation": [
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\CancellationController.java",
@@ -188,6 +189,7 @@
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\ExchangeOfferPoller.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\ExchangeService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\HandoverService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\MeetController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\ReservationService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\ReservationSnapshotCleanupService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\ReservationSnapshotImageService.java",
@@ -1157,6 +1159,41 @@
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\engagement\\PeopleController.java"
     },
     {
+      "method": "GET",
+      "path": "/api/spaces",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\spaces\\SpaceController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/spaces",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\spaces\\SpaceController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/spaces/requests",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\spaces\\SpaceController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/spaces/{space}/membership",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\spaces\\SpaceController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/spaces/spots",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\spaces\\SpaceController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/spaces/spots",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\spaces\\SpaceController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/spaces/nearby",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\spaces\\SpaceController.java"
+    },
+    {
       "method": "POST",
       "path": "/api/reservations/{reservationId}/cancellation-requests",
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\CancellationController.java"
@@ -1345,6 +1382,16 @@
       "method": "POST",
       "path": "/api/reservations/{reservation}/handover-events",
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\TradeCoordinationController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/meet/{root}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\MeetController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/my/meet/{root}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\MeetController.java"
     },
     {
       "method": "GET",

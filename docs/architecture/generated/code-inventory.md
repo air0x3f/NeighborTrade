@@ -10,8 +10,8 @@
 | dispute | 15 |
 | negotiation | 12 |
 | notification | 11 |
-| product | 81 |
-| reservation | 38 |
+| product | 82 |
+| reservation | 39 |
 | review | 13 |
 | user | 22 |
 
@@ -210,6 +210,13 @@
 | GET | /api/people/{userId} | backend\src\main\java\com\neighbortrade\module\product\engagement\PeopleController.java |
 | GET | /api/people/{userId}/members | backend\src\main\java\com\neighbortrade\module\product\engagement\PeopleController.java |
 | GET | /api/people/{userId}/products | backend\src\main\java\com\neighbortrade\module\product\engagement\PeopleController.java |
+| GET | /api/spaces | backend\src\main\java\com\neighbortrade\module\product\spaces\SpaceController.java |
+| POST | /api/spaces | backend\src\main\java\com\neighbortrade\module\product\spaces\SpaceController.java |
+| GET | /api/spaces/requests | backend\src\main\java\com\neighbortrade\module\product\spaces\SpaceController.java |
+| POST | /api/spaces/{space}/membership | backend\src\main\java\com\neighbortrade\module\product\spaces\SpaceController.java |
+| GET | /api/spaces/spots | backend\src\main\java\com\neighbortrade\module\product\spaces\SpaceController.java |
+| POST | /api/spaces/spots | backend\src\main\java\com\neighbortrade\module\product\spaces\SpaceController.java |
+| GET | /api/spaces/nearby | backend\src\main\java\com\neighbortrade\module\product\spaces\SpaceController.java |
 | POST | /api/reservations/{reservationId}/cancellation-requests | backend\src\main\java\com\neighbortrade\module\reservation\controller\CancellationController.java |
 | GET | /api/reservations/{reservationId}/cancellation-requests | backend\src\main\java\com\neighbortrade\module\reservation\controller\CancellationController.java |
 | GET | /api/cancellation-requests/{id} | backend\src\main\java\com\neighbortrade\module\reservation\controller\CancellationController.java |
@@ -248,6 +255,8 @@
 | GET | /api/my/handover-schedule | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeCoordinationController.java |
 | GET | /api/reservations/{reservation}/handover-events | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeCoordinationController.java |
 | POST | /api/reservations/{reservation}/handover-events | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeCoordinationController.java |
+| GET | /api/my/meet/{root} | backend\src\main\java\com\neighbortrade\module\reservation\service\MeetController.java |
+| POST | /api/my/meet/{root} | backend\src\main\java\com\neighbortrade\module\reservation\service\MeetController.java |
 | GET | /api/people/{userId}/credit | backend\src\main\java\com\neighbortrade\module\review\community\PublicCreditController.java |
 | GET | /api/people/{userId}/reviews | backend\src\main\java\com\neighbortrade\module\review\community\PublicCreditController.java |
 | GET | /api/my/review-center | backend\src\main\java\com\neighbortrade\module\review\community\ReviewCenterController.java |

@@ -4,7 +4,8 @@ info:
   description: 真实 Spring MVC 路由与 DTO 导出。Long ID 须无损解析；当前通知仅 IN_APP。业务状态门禁见专项契约。
   version: 0.1.0
 servers:
-- url: /
+- url: http://localhost
+  description: Generated server url
 paths:
   /api/products/{productId}:
     get:
@@ -837,6 +838,185 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/ApiResponseTradeArrangementResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/spaces:
+    get:
+      tags:
+      - space-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Space_list
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+      - name: kind
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+      - name: mine
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - space-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Space_save
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Space'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/spaces/{space}/membership:
+    post:
+      tags:
+      - space-controller
+      description: 角色门禁：hasAnyRole('USER','ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Space_change
+      parameters:
+      - name: space
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Change'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/spaces/spots:
+    get:
+      tags:
+      - space-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Space_spots
+      parameters:
+      - name: space
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 0
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - space-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Space_spot
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Spot'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
         '401':
           description: 未认证或登录失效
         '403':
@@ -2172,6 +2352,71 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/meet/{root}:
+    get:
+      tags:
+      - meet-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Meet_status
+      parameters:
+      - name: root
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - meet-controller
+      description: 角色门禁：hasRole('USER') and @accountAccessService.requireCapability(#p0,'TRADING')；数据归属和状态约束仍由应用服务验证。
+      operationId: Meet_act
+      parameters:
+      - name: root
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Input'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
         '401':
           description: 未认证或登录失效
         '403':
@@ -4700,6 +4945,126 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/ApiResponseTradeArrangementResponse'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/spaces/requests:
+    get:
+      tags:
+      - space-controller
+      description: 角色门禁：hasRole('ADMIN')；数据归属和状态约束仍由应用服务验证。
+      operationId: Space_requests
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/spaces/nearby:
+    get:
+      tags:
+      - space-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Space_nearby
+      parameters:
+      - name: lat
+        in: query
+        required: false
+        schema:
+          type: number
+          format: double
+      - name: lng
+        in: query
+        required: false
+        schema:
+          type: number
+          format: double
+      - name: radius
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 5
+      - name: space
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 0
+      - name: unknown
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - name: gift
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - name: graduation
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 0
+      - name: preferred
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 0
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
         '401':
           description: 未认证或登录失效
         '403':
@@ -7724,6 +8089,14 @@ components:
         deliveryMode:
           pattern: ANY|MAIL|MEET
           type: string
+        spaceId:
+          type: integer
+          format: int64
+        membersOnly:
+          type: boolean
+        graduationUntil:
+          type: string
+          format: date-time
     ApiResponseProductOwnerResponse:
       type: object
       properties:
@@ -8249,6 +8622,117 @@ components:
         handoverEndAt:
           type: string
           format: date-time
+    Space:
+      required:
+      - area
+      - description
+      - kind
+      - name
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        revision:
+          type: integer
+          format: int32
+        name:
+          maxLength: 80
+          minLength: 0
+          type: string
+        kind:
+          pattern: SCHOOL|CAMPUS|ESTATE
+          type: string
+        area:
+          maxLength: 80
+          minLength: 0
+          type: string
+        description:
+          maxLength: 500
+          minLength: 0
+          type: string
+        lat:
+          maximum: 90
+          minimum: -90
+          type: number
+          format: double
+        lng:
+          maximum: 180
+          minimum: -180
+          type: number
+          format: double
+        active:
+          type: boolean
+    ApiResponseObject:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: object
+        timestamp:
+          type: string
+          format: date-time
+    Change:
+      required:
+      - action
+      type: object
+      properties:
+        action:
+          type: string
+        revision:
+          type: integer
+          format: int32
+        target:
+          type: integer
+          format: int64
+        evidence:
+          maxLength: 120
+          minLength: 0
+          type: string
+    Spot:
+      required:
+      - accessibility
+      - closes
+      - location
+      - name
+      - opens
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        revision:
+          type: integer
+          format: int32
+        spaceId:
+          type: integer
+          format: int64
+        name:
+          maxLength: 80
+          minLength: 0
+          type: string
+        location:
+          maxLength: 120
+          minLength: 0
+          type: string
+        opens:
+          type: string
+          format: time-local
+        closes:
+          type: string
+          format: time-local
+        accessibility:
+          maxLength: 160
+          minLength: 0
+          type: string
+        active:
+          type: boolean
+        closedUntil:
+          type: string
+          format: date-time
     SellerReservationActionRequest:
       type: object
       properties:
@@ -8484,6 +8968,9 @@ components:
         handoverEndAt:
           type: string
           format: date-time
+        spotId:
+          type: integer
+          format: int64
     CreateReviewRequest:
       required:
       - rating
@@ -8798,6 +9285,14 @@ components:
         deliveryMode:
           pattern: ANY|MAIL|MEET
           type: string
+        spaceId:
+          type: integer
+          format: int64
+        membersOnly:
+          type: boolean
+        graduationUntil:
+          type: string
+          format: date-time
     Command:
       type: object
       properties:
@@ -8967,6 +9462,18 @@ components:
         timestamp:
           type: string
           format: date-time
+    Input:
+      type: object
+      properties:
+        arrangement:
+          type: integer
+          format: int64
+        action:
+          type: string
+        code:
+          type: string
+        challenge:
+          type: string
     Batch:
       type: object
       properties:
@@ -9827,18 +10334,6 @@ components:
           type: string
         deliveryUnknown:
           type: boolean
-    ApiResponseObject:
-      type: object
-      properties:
-        code:
-          type: string
-        message:
-          type: string
-        data:
-          type: object
-        timestamp:
-          type: string
-          format: date-time
     ApiResponseListReservationDetailResponse:
       type: object
       properties:

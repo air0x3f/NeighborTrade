@@ -1,0 +1,15 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+title V14 · 每个出示方向独立核销
+[*] --> 未签发
+未签发 --> 待核销 : 面交生效且在时段内
+待核销 --> 待核销 : 间隔五秒刷新，替换挑战
+待核销 --> 不可用 : 过期、申请取消、版本变化或错误五次
+不可用 --> 待核销 : 重新具备资格并签发
+待核销 --> 已核销 : 核对后明确确认
+已核销 --> 已核销 : 同一挑战重试
+已核销 --> [*]
+note right of 已核销 : 不代替双方完成或责任判断
+@enduml

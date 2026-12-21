@@ -1,0 +1,36 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+title V14 · 社区与面交新增关系
+hide circle
+entity local_spaces {
+ * id
+ name, kind, area
+ lat, lng, active
+}
+entity space_members {
+ * space_id, user_id
+ state, verification, preferred
+}
+entity public_spots {
+ * id
+ space_id, opens, closes
+ closed_until
+}
+entity meet_proofs {
+ * reservation_id, presenter
+ verifier, arrangement_id
+ challenge, digest, expires
+ attempts, consumed
+}
+local_spaces ||--o{ space_members
+users ||--o{ space_members
+local_spaces ||--o{ public_spots
+local_spaces |o--o{ products
+public_spots |o--o{ trade_arrangements
+trade_arrangements ||--o{ meet_proofs
+reservations ||--o{ meet_proofs
+users ||--o{ meet_proofs : 出示与核销
+users ||--o{ space_actions : 审计
+@enduml
