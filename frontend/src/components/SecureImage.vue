@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, onBeforeUnmount } from "vue";
-import { imageBlob } from "../core/api";
+import { getAccessToken, imageBlob, listingImage } from "../core/api";
 const props = defineProps<{
   src?: string | null;
   alt?: string;
@@ -22,7 +22,7 @@ watch(
     failed.value = false;
     url.value = "";
     if (!props.src) return;
-    if (!props.private) {
+    if (!props.private && !getAccessToken()) {
       if (/^\/api\/products\/\d+\/images\/\d+$/.test(props.src))
         url.value = props.src;
       else failed.value = true;
@@ -31,7 +31,10 @@ watch(
     controller = new AbortController();
     const active = controller;
     try {
-      const blob = await imageBlob(props.src, active.signal);
+      const blob = await (props.private ? imageBlob : listingImage)(
+        props.src,
+        active.signal,
+      );
       if (active.signal.aborted) return;
       objectUrl = URL.createObjectURL(blob);
       url.value = objectUrl;

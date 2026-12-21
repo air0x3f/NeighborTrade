@@ -3,6 +3,7 @@ import {
   api,
   asId,
   imageBlob,
+  listingImage,
   downloadEvidence,
   parseResponse,
   setAccessToken,
@@ -86,6 +87,23 @@ describe("precise identifiers and safe transport", () => {
       imageBlob("https://example.com/image", new AbortController().signal),
     ).rejects.toThrow();
     expect(fetcher).not.toHaveBeenCalled();
+  });
+  it("sends member identity only to a validated listing image route", async () => {
+    const fetcher = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(new Uint8Array([1]), {
+        headers: { "Content-Type": "image/png" },
+      }),
+    );
+    setAccessToken("fixture");
+    const signal = new AbortController().signal;
+    expect(() =>
+      listingImage("/api/products/1/images/2?redirect=1", signal),
+    ).toThrow();
+    await listingImage("/api/products/1/images/2", signal);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(
+      new Headers(fetcher.mock.calls[0]![1]!.headers).get("Authorization"),
+    ).toBe("Bearer fixture");
   });
   it("loads only the exact authenticated exchange snapshot image route", async () => {
     const fetcher = vi.spyOn(globalThis, "fetch").mockResolvedValue(

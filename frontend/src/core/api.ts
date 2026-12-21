@@ -272,6 +272,14 @@ export async function imageBlob(
     !/^\/api\/exchanges\/\d+\/snapshots\/\d+\/images\/\d+\/content$/.test(path)
   )
     throw new Error("Unsupported private image URL");
+  return loadImage(path, signal);
+}
+export function listingImage(path: string, signal: AbortSignal): Promise<Blob> {
+  if (!/^\/api\/products\/\d+\/images\/\d+$/.test(path))
+    throw new Error("Unsupported listing image URL");
+  return loadImage(path, signal);
+}
+function loadImage(path: string, signal: AbortSignal): Promise<Blob> {
   const h = headers(null);
   h.set("Accept", "image/*");
   return request(

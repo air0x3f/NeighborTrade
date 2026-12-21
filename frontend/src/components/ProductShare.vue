@@ -29,13 +29,16 @@ async function prepare() {
   card.value = "";
   try {
     const p = await api<Product>("/api/products/" + props.product.id);
-    publicTitle.value = safeText(p.title);
+    publicTitle.value = p.pricing?.membersOnly
+      ? "社区成员闲置"
+      : safeText(p.title);
     const code = await import("qrcode");
     qr.value = await code.toDataURL(link.value, {
       width: 480,
       margin: 4,
       errorCorrectionLevel: "M",
     });
+    if (p.pricing?.membersOnly) return;
     const canvas = document.createElement("canvas");
     canvas.width = 800;
     canvas.height = 1000;
@@ -71,12 +74,7 @@ async function prepare() {
     ctx.fillStyle = "#216243";
     ctx.fillText(tradePrice(p.price, p.intentType), 42, 853, 450);
     ctx.font = "26px sans-serif";
-    ctx.fillText(
-      conditions[p.conditionCode] + " · " + safeText(p.locationText),
-      42,
-      925,
-      450,
-    );
+    ctx.fillText(conditions[p.conditionCode], 42, 925, 450);
     const image = new Image();
     image.src = qr.value;
     await image.decode();
@@ -117,6 +115,9 @@ async function share(copy: boolean) {
         :closable="false"
       /><el-button v-if="error" @click="prepare">重新生成</el-button>
       <template v-if="qr">
+        <p v-if="product.pricing?.membersOnly">
+          仅分享链接，接收方仍须具备社区访问资格。
+        </p>
         <img :src="card || qr" :alt="card ? '商品分享卡片' : '商品二维码'" />
         <el-input :model-value="link" readonly aria-label="商品公开链接" />
         <div class="links">
