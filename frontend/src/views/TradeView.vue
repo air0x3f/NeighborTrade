@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import MeetPanel from "../components/MeetPanel.vue";
+import { fits } from "../core/local";
 import ContactLink from "../components/ContactLink.vue";
 
 import ReviewCenter from "../components/ReviewCenter.vue";
@@ -57,6 +59,7 @@ const form = reactive({
   tradeMethod: "IN_PERSON",
   handoverAt: null as Date | null,
   handoverEndAt: null as Date | null,
+  spotId: "",
   handoverLocation: "",
   shippingAddress: "",
   contactNote: "",
@@ -86,6 +89,18 @@ const eventLabels: Record<string, string> = {
   NOT_SUPPORTED: "材料不支持",
   INSUFFICIENT: "材料不足",
 };
+const spots = ref<any[]>([]);
+onMounted(async () => {
+  try {
+    for (let page = 0; ; page++) {
+      const a = await api<any[]>("/api/spaces/spots?page=" + page);
+      spots.value.push(...a.slice(0, 20));
+      if (a.length < 21) break;
+    }
+  } catch (e) {
+    ElMessage.warning(errorText(e));
+  }
+});
 const effectiveSlot = computed(() =>
   arrangements.value.find(
     (a) =>
@@ -209,6 +224,7 @@ function openProposal() {
       (constraint.value === "MAIL" ? "MAIL" : "IN_PERSON"),
     handoverAt: utcDate(current?.handoverAt),
     handoverEndAt: utcDate(current?.handoverEndAt),
+    spotId: "",
     handoverLocation: current?.handoverLocation || "",
     shippingAddress: current?.shippingAddress || "",
     contactNote: current?.contactNote || "",
@@ -245,6 +261,8 @@ async function submitProposal() {
   try {
     await api(base + "/trade-arrangements", "POST", {
       ...form,
+      spotId:
+        form.tradeMethod === "IN_PERSON" && form.spotId ? form.spotId : null,
       handoverAt: form.handoverAt?.toISOString() || null,
       handoverEndAt: form.handoverEndAt?.toISOString() || null,
       expectedLatestVersion: Math.max(
@@ -395,6 +413,13 @@ onMounted(load);
         >
       </div>
     </section>
+    <MeetPanel
+      v-if="effectiveSlot"
+      :key="String(id) + effectiveSlot.id"
+      :root="String(id)"
+      :arrangement="String(effectiveSlot.id)"
+      :enabled="accepted && windowState?.action === 'CHECK_IN'"
+    />
     <section
       v-if="effectiveSlot || handoverEvents.length"
       class="panel section-gap"
@@ -784,10 +809,41 @@ onMounted(load);
             placeholder="选择交接结束时间" /></el-form-item
         ><el-form-item
           v-if="form.tradeMethod === 'IN_PERSON'"
+          label="公共交接点"
+        >
+          <el-select
+            clearable
+            v-model="form.spotId"
+            placeholder="先选时间，推荐开放时段内的公共点"
+            @change="
+              form.handoverLocation =
+                spots.find((s) => String(s.id) === form.spotId)?.location || ''
+            "
+          >
+            <el-option
+              v-for="s in spots.filter((s) =>
+                fits(s, form.handoverAt, form.handoverEndAt),
+              )"
+              :key="s.id"
+              :value="String(s.id)"
+              :label="
+                s.community +
+                ' · ' +
+                s.name +
+                ' · ' +
+                s.location +
+                ' · ' +
+                s.accessibility
+              "
+            /> </el-select
+          >公共点按北京时间开放，双方均可使用。 </el-form-item
+        ><el-form-item
+          v-if="form.tradeMethod === 'IN_PERSON'"
           label="交接地点"
           required
           ><el-input
             v-model="form.handoverLocation"
+            :readonly="!!form.spotId"
             maxlength="255" /></el-form-item
         ><el-form-item v-else label="邮寄地址" required
           ><el-input

@@ -4,6 +4,11 @@ export const router = createRouter({
   history: createWebHistory(),
   routes: [
     {
+      path: "/spaces",
+      component: () => import("../views/SpacesView.vue"),
+      meta: { title: "社区与附近" },
+    },
+    {
       path: "/negotiations/:id?",
       component: () => import("../views/NegotiationsView.vue"),
       meta: { title: "议价中心", roles: ["USER"] },

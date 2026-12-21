@@ -27,6 +27,9 @@ export interface Photo {
 }
 export interface Product {
   pricing?: {
+    spaceId?: string;
+    membersOnly?: boolean;
+    graduationUntil?: string;
     deliveryMode?: string;
     negotiable: boolean;
     bundleOffer: boolean;

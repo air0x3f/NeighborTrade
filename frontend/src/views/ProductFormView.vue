@@ -16,7 +16,22 @@ const route = useRoute(),
   categories = ref<Category[]>([]),
   area = ref<string[]>([]),
   version = ref<string | undefined>();
+const spaces = ref<any[]>([]);
+onMounted(async () => {
+  try {
+    for (let page = 0; ; page++) {
+      const list = await api<any[]>("/api/spaces?mine=true&page=" + page);
+      spaces.value.push(...list.slice(0, 20));
+      if (list.length < 21) break;
+    }
+  } catch (e) {
+    error.value = errorText(e);
+  }
+});
 const form = reactive({
+  spaceId: String(route.query.space || ""),
+  membersOnly: false,
+  graduationUntil: "" as string | null,
   title: "",
   description: "",
   categoryId: "",
@@ -54,6 +69,9 @@ async function initialize() {
         description: p.description,
         categoryId: p.category?.id,
         price: p.price,
+        spaceId: String(p.pricing?.spaceId || ""),
+        membersOnly: !!p.pricing?.membersOnly,
+        graduationUntil: p.pricing?.graduationUntil || "",
         deliveryMode: p.pricing?.deliveryMode || "",
         negotiable: !!p.pricing?.negotiable,
         bundleOffer: !!p.pricing?.bundleOffer,
@@ -98,6 +116,12 @@ async function save() {
   try {
     const body = {
       ...form,
+      spaceId: form.spaceId || 0,
+      membersOnly: !!form.spaceId && form.membersOnly,
+      graduationUntil:
+        form.spaceId && form.graduationUntil
+          ? new Date(form.graduationUntil).toISOString()
+          : null,
       deliveryMode: form.deliveryMode || undefined,
       negotiable: form.intentType === "SALE" && form.negotiable,
       bundleOffer:
@@ -166,7 +190,23 @@ async function save() {
               :key="value"
               :label="label"
               :value="value" /></el-select></el-form-item
-        ><el-form-item label="交付方式">
+        ><el-form-item label="关联社区"
+          ><el-select v-model="form.spaceId" clearable placeholder="不关联社区"
+            ><el-option
+              v-for="s in spaces"
+              :key="s.id"
+              :label="s.name"
+              :value="String(s.id)" /></el-select
+          ><RouterLink to="/spaces">我的社区</RouterLink></el-form-item
+        >
+        <el-form-item v-if="form.spaceId" label="展示范围"
+          ><el-checkbox v-model="form.membersOnly">仅社区成员可见</el-checkbox
+          ><el-date-picker
+            v-model="form.graduationUntil"
+            type="datetime"
+            placeholder="毕业季截止时间（90 天内可选）"
+        /></el-form-item>
+        <el-form-item label="交付方式">
           <el-select v-model="form.deliveryMode" placeholder="待双方确认">
             <el-option label="仅当面交接" value="MEET" /><el-option
               label="仅自行邮寄"

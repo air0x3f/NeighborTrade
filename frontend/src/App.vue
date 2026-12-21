@@ -143,6 +143,9 @@ onBeforeUnmount(() => {
         <RouterLink to="/" class="nav-item"
           ><span class="nav-icon">▦</span>商品大厅</RouterLink
         >
+        <RouterLink class="nav-item" to="/spaces"
+          ><span class="nav-icon">◎</span>社区与附近</RouterLink
+        >
         <template v-if="hasRole('USER')">
           <RouterLink class="nav-item" to="/negotiations"
             ><span class="nav-icon">⇄</span>议价中心
@@ -265,7 +268,7 @@ onBeforeUnmount(() => {
               ? 'private'
               : auth.user?.id || 'guest') +
             ':' +
-            route.fullPath
+            (route.path === '/spaces' ? route.path : route.fullPath)
           "
         />
       </main>
