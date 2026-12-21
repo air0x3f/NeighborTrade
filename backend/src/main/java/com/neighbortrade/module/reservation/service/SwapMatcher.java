@@ -96,22 +96,25 @@ public class SwapMatcher implements com.neighbortrade.common.contract.SwapNotice
 
     // Candidate and item budgets are independent. Keep whole groups intact when applying visibility.
     private record Pool(Wish wish,List<Map<String,Object>> pieces){}
-    private Map<Long,Pool> pools(long user,long after){
+    private Map<Long,Pool> pools(long user,List<Long> page){
+        // IDs originate exclusively in the indexed server-side seek below.
+        var selected=new ArrayList<>(page); selected.add(user);
+        String ids=String.join(",",selected.stream().map(String::valueOf).toList());
         var rows=db.rows("""
             WITH pool AS (
               SELECT user_id,criteria FROM swap_wishes w
-              WHERE enabled=1 AND (user_id=? OR user_id>?) AND
+              WHERE enabled=1 AND user_id IN (%s) AND
               (demand_id IS NULL OR EXISTS(SELECT 1 FROM demands d WHERE d.id=w.demand_id AND d.revision=w.demand_version
                 AND d.state='PUBLISHED' AND d.expires>UTC_TIMESTAMP(3)))
               AND NOT EXISTS(SELECT 1 FROM chat_blocks WHERE (owner=? AND peer=w.user_id) OR (owner=w.user_id AND peer=?))
               AND NOT EXISTS(SELECT 1 FROM punishments b WHERE b.user_id=w.user_id AND b.status='ACTIVE'
                 AND b.scope_code IN ('ALL','ACCOUNT','LOGIN','TRADING','COMMUNICATION')
                 AND b.start_at<=UTC_TIMESTAMP(3) AND (b.is_permanent=1 OR b.end_at>UTC_TIMESTAMP(3)))
-              ORDER BY (user_id=?) DESC,user_id LIMIT 102
+
             )
             SELECT w.criteria,
-            """+COLUMNS+" FROM pool w JOIN swap_choices i ON i.user_id=w.user_id JOIN products p ON p.id=i.product_id AND p.seller_id=i.user_id AND p.trade_version=i.revision "+
-            JOINS+" WHERE "+AVAILABLE+" AND "+ProductVisibilityPolicy.scope(user)+" ORDER BY w.user_id,p.id",user,after,user,user,user);
+            """.formatted(ids)+COLUMNS+" FROM pool w JOIN swap_choices i ON i.user_id=w.user_id JOIN products p ON p.id=i.product_id AND p.seller_id=i.user_id AND p.trade_version=i.revision "+
+            JOINS+" WHERE "+AVAILABLE+" AND "+ProductVisibilityPolicy.scope(user)+" ORDER BY w.user_id,p.id",user,user);
         var result=new TreeMap<Long,Pool>();
         for(var r:rows)result.computeIfAbsent(id(r,"seller_id"),k->new Pool(decode(r),new ArrayList<>())).pieces.add(r);
         return result;
@@ -123,7 +126,7 @@ public class SwapMatcher implements com.neighbortrade.common.contract.SwapNotice
         int quality=List.of("POOR","FAIR","GOOD","LIKE_NEW","NEW").indexOf(p.get("condition_code"))+1;
         String title=p.get("title").toString();
         if(quality<want.minimum() || !want.categories().isEmpty() && !want.categories().contains(id(p,"category_id")) ||
-           !any(want.keywords(),title) || !any(want.area(),Objects.toString(p.get("city_code"),"")))return 0;
+           !any(want.keywords(),title) || !want.area().isBlank() && !Arrays.asList(want.area().split("[,，、 ]+")).contains(Objects.toString(p.get("city_code"),"")))return 0;
         return 60+quality*5+(!want.prefer().isBlank()&&any(want.prefer(),title)?15:0);
     }
     private record Choice(List<Long> ids,int score,String titles,String mode){}
@@ -151,9 +154,18 @@ public class SwapMatcher implements com.neighbortrade.common.contract.SwapNotice
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(raw.getBytes(StandardCharsets.UTF_8)));
         }catch(NoSuchAlgorithmException e){throw new IllegalStateException(e);}
     }
+    public Map<String,Object> totals(long user){
+        return db.one("""
+           SELECT COUNT(*) AS trades,COALESCE(SUM((SELECT COUNT(*) FROM exchange_snapshots s WHERE s.proposal_id=e.id)),0) AS pieces
+           FROM exchange_proposals e WHERE e.status='COMPLETED' AND (proposer_id=? OR counterparty_id=?)
+           """,user,user);
+    }
     public record Results(List<Card> cards,long next,int scanned){}
     public Results matches(long user,long after){
-        var pool=pools(user,after);
+        require(after>=0);
+        var page=db.rows("SELECT user_id FROM swap_wishes WHERE enabled=1 AND user_id>? AND user_id<>? ORDER BY user_id LIMIT 101",after,user)
+            .stream().map(row->id(row,"user_id")).toList();
+        var pool=pools(user,page.stream().limit(100).toList());
         var own=pool.remove(user);
         if(own==null)return new Results(List.of(),0,0);
         var decisions=new HashMap<String,String>();
@@ -167,10 +179,10 @@ public class SwapMatcher implements com.neighbortrade.common.contract.SwapNotice
             (pool.isEmpty()?"NULL": "")+") AND "+ProductVisibilityPolicy.scope(0).replace("sm.user_id=0","sm.user_id=w.user_id"),user))
             allowed.computeIfAbsent(id(row,"user_id"),k->new HashSet<>()).add(id(row,"id"));
         List<Card> result=new ArrayList<>();
-        long last=0;int scanned=0;
+
         for(var entry:pool.entrySet()){
-            if(scanned==100)break;
-            long peer=entry.getKey();last=peer;scanned++;
+
+            long peer=entry.getKey();
             Pool other=entry.getValue();
             var give=choices(own,other.wish);
             var take=choices(other,own.wish);
@@ -194,7 +206,7 @@ public class SwapMatcher implements com.neighbortrade.common.contract.SwapNotice
             if(best!=null)result.add(best);
         }
         result.sort(Comparator.comparingInt(Card::score).reversed().thenComparingLong(Card::peer));
-        return new Results(result,pool.size()>100?last:0,scanned);
+        return new Results(result,page.size()>100?page.get(99):0,Math.min(page.size(),100));
     }
     @Transactional
     public void decide(long user,String key,String action,long after){

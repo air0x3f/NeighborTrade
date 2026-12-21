@@ -13,6 +13,10 @@ public class SwapController {
     private final SwapMatcher matches;
     public SwapController(SwapMatcher matches){this.matches=matches;}
 
+    @GetMapping("/totals")
+    public ApiResponse<Object> totals(@AuthenticationPrincipal AuthenticatedUser a){
+        return ApiResponse.success(JsonProjection.view(matches.totals(a.id())));
+    }
     @GetMapping("/stock")
     public ApiResponse<Object> stock(@AuthenticationPrincipal AuthenticatedUser a,@RequestParam(required=false) Long seller,
                                       @RequestParam(required=false) Long before){

@@ -36,7 +36,7 @@ public class TradeReceiptService {
             LEFT JOIN exchange_proposals e ON e.first_reservation_id=r.id OR e.second_reservation_id=r.id OR e.id=(SELECT proposal_id FROM exchange_snapshots WHERE leg_id=r.id) WHERE r.id=?
             """,leg),"root");
         var head=db.one("""
-            SELECT r.*,u.display_name AS buyer,v.display_name AS seller,e.second_reservation_id AS secondLeg,
+            SELECT r.*,u.display_name AS buyer,v.display_name AS seller,e.second_reservation_id AS secondLeg,e.chain_id AS chain,
              e.created_at AS proposed,d.id AS deal,d.turn,d.original,d.latest,d.changed
             FROM reservations r JOIN users u ON u.id=r.buyer_id JOIN users v ON v.id=r.seller_id
             LEFT JOIN exchange_proposals e ON e.first_reservation_id=r.id LEFT JOIN negotiations d ON d.trade_id=r.id WHERE r.id=?
@@ -46,14 +46,14 @@ public class TradeReceiptService {
         boolean swap=head.get("secondLeg")!=null;
         Long deal=head.get("deal")==null?null:id(head,"deal");
         var lines=db.rows("""
-            SELECT r.id,r.product_id,s.title,s.intent_type,s.price,COALESCE(i.final_price,s.price) AS agreed,
+            SELECT r.id,r.product_id,r.seller_id,s.title,s.intent_type,s.price,COALESCE(i.final_price,s.price) AS agreed,
              (SELECT id FROM reservation_snapshot_images im WHERE im.snapshot_id=s.id ORDER BY sort_order,id LIMIT 1) AS image
             FROM reservations r JOIN reservation_snapshots s ON s.reservation_id=r.id
             LEFT JOIN negotiation_items i ON i.trade_leg=r.id
             WHERE r.id=? OR r.id=? OR r.id IN(SELECT reservation_id FROM reservation_bundle_items WHERE bundle_id=?) OR r.id IN(SELECT s.leg_id FROM exchange_snapshots s JOIN exchange_proposals e ON e.id=s.proposal_id WHERE e.first_reservation_id=?)
             ORDER BY r.product_id
             """,root,head.get("secondLeg"),root,root).stream().map(r->new Line(id(r,"id"),id(r,"product_id"),
-                r.get("title").toString(),r.get("intent_type").toString(),(BigDecimal)r.get("price"),(BigDecimal)r.get("agreed"),
+                (swap && head.get("chain")!=null?(id(r,"seller_id")==id(head,"buyer_id")?"提案方交付 · ":"接收方交付 · "):"")+r.get("title"),r.get("intent_type").toString(),(BigDecimal)r.get("price"),(BigDecimal)r.get("agreed"),
                 r.get("image")==null?null:id(r,"image"))).toList();
         current(!lines.isEmpty());
         var original=lines.stream().map(Line::price).reduce(BigDecimal.ZERO,BigDecimal::add);

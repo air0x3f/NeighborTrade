@@ -80,6 +80,7 @@ public class ExchangeService {
         var item=eligible(p);
         if(item.sellerId()!=owner)throw new ApiException(ErrorCode.FORBIDDEN);
         var row=db.one("SELECT trade_version,intent_type,delivery_mode FROM products p WHERE p.id=? AND "+
+            "(p.space_id IS NULL OR EXISTS(SELECT 1 FROM space_members m JOIN local_spaces l ON l.id=m.space_id WHERE l.active=1 AND m.state='JOINED' AND m.user_id=p.seller_id AND m.space_id=p.space_id)) AND "+
             com.neighbortrade.module.product.domain.ProductVisibilityPolicy.scope(peer)+" AND "+
             com.neighbortrade.module.product.domain.ProductVisibilityPolicy.scope(owner),p);
         if(!"EXCHANGE".equals(row.get("intent_type")) || revision!=null && revision!=id(row,"trade_version"))
@@ -147,6 +148,7 @@ public class ExchangeService {
         long proposal=id(row,"id"),a=id(row,"proposer_id"),b=id(row,"counterparty_id");
         parties(a,b);
         var list=items(proposal);
+        if(list.size()<2 || list.size()>10)throw new ApiException(ErrorCode.CONFLICT);
         Delivery mode=Delivery.any().and(row.get("preference"));
         for(var s:list){
             long p=id(s,"product_id");

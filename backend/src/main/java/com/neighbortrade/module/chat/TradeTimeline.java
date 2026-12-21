@@ -46,6 +46,10 @@ public class TradeTimeline {
         String key="sys-"+s.hash(List.of(e.business(),e.id(),type,
             type.endsWith("COMPLETION_REQUESTED")?e.key():""));
         if(!s.rows("SELECT id FROM chat_messages WHERE thread_id=? AND client_key=? FOR UPDATE",thread,key).isEmpty())return;
+        if("EXCHANGE".equals(e.business())){
+            var parts=s.rows("SELECT side,COUNT(*) qty FROM exchange_snapshots WHERE proposal_id=? GROUP BY side ORDER BY side",e.id());
+            if(parts.size()==2)type+=":"+e.id()+":"+num(parts.get(0),"qty")+":"+num(parts.get(1),"qty");
+        }
         long seq=messages.advance(thread,false);
         s.db().update("""
             INSERT INTO chat_messages(id,thread_id,seq,client_key,fingerprint,kind,body,product_id,trade_id)
