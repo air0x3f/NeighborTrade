@@ -43,11 +43,11 @@ def main():
             bootstrap=subprocess.Popen(['java','-jar',str(jar),'--spring.main.web-application-type=none','--neighbortrade.tasks.enabled=false'],cwd=ROOT/'backend',env=env,stdout=log,stderr=subprocess.STDOUT)
             deadline=time.monotonic()+90
             while time.monotonic()<deadline:
-                state=sql('SELECT COUNT(*) FROM neighbortrade_backend_test.flyway_schema_history WHERE success=1 AND version IN (\'1\',\'2\',\'3\',\'4\',\'5\',\'6\',\'7\',\'8\',\'9\',\'10\',\'11\',\'12\',\'13\',\'14\',\'15\',\'16\');',check=False)
-                if state.returncode==0 and state.stdout.strip()=='16':break
-                if bootstrap.poll() is not None:raise RuntimeError('Migration JVM exited before V16; review the private runner migration log.')
+                state=sql('SELECT COUNT(*) FROM neighbortrade_backend_test.flyway_schema_history WHERE success=1 AND version IN (\'1\',\'2\',\'3\',\'4\',\'5\',\'6\',\'7\',\'8\',\'9\',\'10\',\'11\',\'12\',\'13\',\'14\',\'15\',\'16\',\'17\');',check=False)
+                if state.returncode==0 and state.stdout.strip()=='17':break
+                if bootstrap.poll() is not None:raise RuntimeError('Migration JVM exited before V17; review the private runner migration log.')
                 time.sleep(1)
-            else:raise RuntimeError('CI migration did not reach V16')
+            else:raise RuntimeError('CI migration did not reach V17')
             bootstrap.terminate();bootstrap.wait(timeout=20);bootstrap=None
         grants=(ROOT/'backend/scripts/grant-app.sql').read_text(encoding='utf-8').replace('neighbortrade_dev.','neighbortrade_backend_test.').replace("@'127.0.0.1'","@'%'")
         sql(grants)
