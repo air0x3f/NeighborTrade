@@ -51,7 +51,7 @@ const page = ref(Number(route.query.page || 1)),
   rows = ref<Deal[]>([]),
   busy = ref(false),
   error = ref("");
-import type { History } from "../core/delivery";
+import { deliveryLabel, type History } from "../core/delivery";
 import { onBeforeUnmount } from "vue";
 interface Price {
   revision: number;
@@ -265,7 +265,8 @@ onMounted(() => load());
           }}
         </div>
         <div v-for="p in d.items" :key="p.product_id" class="deal-caption">
-          {{ p.title }} {{ yuan(p.price) }}
+          {{ p.title }} {{ yuan(p.price) }} ·
+          {{ deliveryLabel(p.delivery_mode) }}
           {{ p.final_price != null ? " → " + yuan(p.final_price) : "" }}
         </div>
       </div>

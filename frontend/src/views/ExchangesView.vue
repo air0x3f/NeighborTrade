@@ -12,7 +12,9 @@ import type { Id, Product, Page, Photo } from "../core/models";
 import SecureImage from "../components/SecureImage.vue";
 import StateTag from "../components/StateTag.vue";
 import TradeView from "./TradeView.vue";
+import { deliveryLabel } from "../core/delivery";
 interface Snapshot {
+  deliveryMode?: string;
   id: Id;
   side: string;
   intentType?: string;
@@ -254,6 +256,9 @@ watch(
           提案时快照
         </p>
         <h2>{{ s.title }}</h2>
+        <p v-if="record.status === 'OFFERED'">
+          交付 · {{ deliveryLabel(s.deliveryMode) }}，具体地点和费用另议。
+        </p>
         <p class="pre-wrap">{{ s.description }}</p>
         <p v-if="s.intentType">提案时意向：{{ intentLabel(s.intentType) }}</p>
         <p v-if="s.exchangeTerms">交换条件：{{ s.exchangeTerms }}</p>

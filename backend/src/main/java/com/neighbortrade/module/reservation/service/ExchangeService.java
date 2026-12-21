@@ -72,7 +72,7 @@ public class ExchangeService {
     }
     public Map<String,Object> detail(AuthenticatedUser actor,long proposal) {
         var row=db.one("SELECT * FROM exchange_proposals WHERE id=?",proposal);participant(actor,row);var result=new LinkedHashMap<>(row);
-        var snapshots=db.rows("SELECT * FROM exchange_snapshots WHERE proposal_id=? ORDER BY side",proposal);
+        var snapshots=db.rows("SELECT s.*,p.delivery_mode FROM exchange_snapshots s JOIN exchange_proposals e ON e.id=s.proposal_id LEFT JOIN products p ON p.id=IF(s.side='OFFERED',e.offered_product_id,e.target_product_id) AND p.trade_version=IF(s.side='OFFERED',e.offered_revision,e.target_revision) WHERE s.proposal_id=? ORDER BY s.side",proposal);
         for(var snapshot:snapshots) {
             var list=db.rows("SELECT id,mime_type,sort_order FROM exchange_snapshot_images WHERE snapshot_id=? ORDER BY sort_order,id",id(snapshot,"id"));
             for(var image:list)image.put("image_url","/api/exchanges/"+proposal+"/snapshots/"+id(snapshot,"id")+"/images/"+id(image,"id")+"/content");

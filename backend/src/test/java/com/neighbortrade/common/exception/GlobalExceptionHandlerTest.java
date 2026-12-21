@@ -23,6 +23,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(GlobalExceptionHandlerTest.TestErrorController.class)
 class GlobalExceptionHandlerTest {
 
+    @Test void jsonOnlyClientCannotSelectPdf() throws Exception {
+        mockMvc.perform(get("/api/trading/1/receipt.pdf").accept(MediaType.APPLICATION_JSON))
+            .andExpect(status().isNotAcceptable()).andExpect(content().string(""));
+    }
+
     @Autowired
     private MockMvc mockMvc;
 

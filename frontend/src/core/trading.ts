@@ -126,6 +126,7 @@ export interface Deal {
   reason?: string;
   rounds?: Round[];
   items?: {
+    delivery_mode?: string;
     product_id: string;
     title: string;
     price: number;

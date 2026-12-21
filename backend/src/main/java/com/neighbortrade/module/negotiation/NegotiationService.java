@@ -262,7 +262,7 @@ public class NegotiationService implements BusinessTaskHandler {
         """;
     public Map<String,Object> detail(long user,long deal){
         var row=db.one(HEAD+" WHERE d.id=? AND ? IN (d.buyer,d.seller)",deal,user);
-        row.put("items",db.rows("SELECT * FROM negotiation_items WHERE deal_id=? ORDER BY product_id",deal));
+        row.put("items",db.rows("SELECT i.*,p.delivery_mode FROM negotiation_items i LEFT JOIN products p ON p.id=i.product_id AND p.trade_version=i.revision WHERE i.deal_id=? ORDER BY i.product_id",deal));
         row.put("rounds",db.rows("SELECT * FROM offer_rounds WHERE deal_id=? ORDER BY turn",deal));
         return row;
     }

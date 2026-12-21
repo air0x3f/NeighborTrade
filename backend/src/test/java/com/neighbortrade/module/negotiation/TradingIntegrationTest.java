@@ -119,6 +119,15 @@ class TradingIntegrationTest extends CompletedTradeFixture {
           """,id,seller,category,price,price==0?"GIFT":"SALE",flexible,flexible);
         return id;
     }
+    @Test void utcCohortBoundaries(){
+        long d=start(buyer);
+        for(int days:List.of(7,30)){
+            jdbc.update("UPDATE negotiations SET created=UTC_DATE()-INTERVAL ? DAY WHERE id=?",days-1,d);
+            assertThat(id(analytics.offers(seller,null,days),"sessions")).isOne();
+            jdbc.update("UPDATE negotiations SET created=created-INTERVAL 1000 MICROSECOND WHERE id=?",d);
+            assertThat(id(analytics.offers(seller,null,days),"sessions")).isZero();
+        }
+    }
     @Test void receiptAndStatistics() throws Exception{
         long deal=start(buyer);
         var done=act(seller,deal,1,"ACCEPT",null);
