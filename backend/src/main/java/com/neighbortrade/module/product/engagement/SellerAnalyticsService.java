@@ -41,7 +41,7 @@ public class SellerAnalyticsService {
                 SELECT i.id,i.views,COALESCE((SELECT SUM(views) FROM product_activity_daily d
                     WHERE d.product_id=i.id AND activity_day BETWEEN UTC_DATE()-INTERVAL 6 DAY AND UTC_DATE()),0),
                     i.favorites,(SELECT COUNT(*) FROM reservations r %s
-                    WHERE r.product_id=i.id AND x.id IS NULL AND y.id IS NULL)
+                    WHERE r.product_id=i.id AND x.id IS NULL AND y.id IS NULL AND NOT EXISTS(SELECT 1 FROM exchange_snapshots z WHERE z.leg_id=r.id))
                 FROM items i
                 """.formatted(METRICS,EXCHANGE);
         var result=db.query(sql,repo.params().addValue("uid",uid).addValue("ids",keys),
@@ -142,7 +142,7 @@ public class SellerAnalyticsService {
             WHERE r.status='COMPLETED' AND r.seller_id=:uid AND s.intent_type='SALE'
              AND r.created_at>=DATE_SUB(UTC_DATE(),INTERVAL :days DAY)
              AND NOT EXISTS(SELECT 1 FROM negotiation_items i WHERE i.trade_leg=r.id)
-             AND NOT EXISTS(SELECT 1 FROM exchange_proposals e WHERE r.id IN(e.first_reservation_id,e.second_reservation_id))
+             AND NOT EXISTS(SELECT 1 FROM exchange_snapshots z WHERE z.leg_id=r.id) AND NOT EXISTS(SELECT 1 FROM exchange_proposals e WHERE r.id IN(e.first_reservation_id,e.second_reservation_id))
             """+(product==null?"":" AND r.product_id=:product"),args));
         String incoming="""
             FROM offer_rounds o JOIN negotiations d ON o.deal_id=d.id

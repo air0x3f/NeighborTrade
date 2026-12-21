@@ -33,7 +33,7 @@ public class TradeReceiptService {
         long root=id(db.one("""
             SELECT COALESCE(i.bundle_id,e.first_reservation_id,r.id) AS root FROM reservations r
             LEFT JOIN reservation_bundle_items i ON i.reservation_id=r.id
-            LEFT JOIN exchange_proposals e ON e.first_reservation_id=r.id OR e.second_reservation_id=r.id WHERE r.id=?
+            LEFT JOIN exchange_proposals e ON e.first_reservation_id=r.id OR e.second_reservation_id=r.id OR e.id=(SELECT proposal_id FROM exchange_snapshots WHERE leg_id=r.id) WHERE r.id=?
             """,leg),"root");
         var head=db.one("""
             SELECT r.*,u.display_name AS buyer,v.display_name AS seller,e.second_reservation_id AS secondLeg,
@@ -50,16 +50,16 @@ public class TradeReceiptService {
              (SELECT id FROM reservation_snapshot_images im WHERE im.snapshot_id=s.id ORDER BY sort_order,id LIMIT 1) AS image
             FROM reservations r JOIN reservation_snapshots s ON s.reservation_id=r.id
             LEFT JOIN negotiation_items i ON i.trade_leg=r.id
-            WHERE r.id=? OR r.id=? OR r.id IN(SELECT reservation_id FROM reservation_bundle_items WHERE bundle_id=?)
+            WHERE r.id=? OR r.id=? OR r.id IN(SELECT reservation_id FROM reservation_bundle_items WHERE bundle_id=?) OR r.id IN(SELECT s.leg_id FROM exchange_snapshots s JOIN exchange_proposals e ON e.id=s.proposal_id WHERE e.first_reservation_id=?)
             ORDER BY r.product_id
-            """,root,head.get("secondLeg"),root).stream().map(r->new Line(id(r,"id"),id(r,"product_id"),
+            """,root,head.get("secondLeg"),root,root).stream().map(r->new Line(id(r,"id"),id(r,"product_id"),
                 r.get("title").toString(),r.get("intent_type").toString(),(BigDecimal)r.get("price"),(BigDecimal)r.get("agreed"),
                 r.get("image")==null?null:id(r,"image"))).toList();
         current(!lines.isEmpty());
         var original=lines.stream().map(Line::price).reduce(BigDecimal.ZERO,BigDecimal::add);
         var amount=lines.stream().map(Line::agreed).reduce(BigDecimal.ZERO,BigDecimal::add);
         if(deal!=null)current(amount.compareTo((BigDecimal)head.get("latest"))==0 && original.compareTo((BigDecimal)head.get("original"))==0);
-        String type=swap?"一换一":lines.size()>1?"组合交易":original.signum()==0?"赠送":"单件交易";
+        String type=swap?(lines.size()>2?"多件换物":"一换一"):lines.size()>1?"组合交易":original.signum()==0?"赠送":"单件交易";
         String source=swap?"交换参考价":deal!=null?"第 "+head.get("turn")+" 轮议价":original.signum()==0?"赠送":"公开标价";
         var events=new ArrayList<Event>();
         if(deal!=null){

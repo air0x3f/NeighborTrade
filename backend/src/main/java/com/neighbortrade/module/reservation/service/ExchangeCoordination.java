@@ -19,7 +19,10 @@ public class ExchangeCoordination implements ReservationGroupPort {
         this.waitlist=waitlist;
     }
     public Optional<Map<String,Object>> find(long reservation) {
-        return db.rows("SELECT * FROM exchange_proposals WHERE first_reservation_id=? OR second_reservation_id=?",reservation,reservation).stream().findFirst();
+        return db.rows("SELECT * FROM exchange_proposals WHERE first_reservation_id=? OR second_reservation_id=? OR id=(SELECT proposal_id FROM exchange_snapshots WHERE leg_id=?)",reservation,reservation,reservation).stream().findFirst();
+    }
+    private List<Map<String,Object>> members(Map<String,Object> group) {
+        return db.rows("SELECT product_id,leg_id FROM exchange_snapshots WHERE proposal_id=? AND leg_id IS NOT NULL ORDER BY product_id",id(group,"id"));
     }
     @Override public void requirePrimary(long reservation) {
         find(reservation).ifPresent(row->{ if(id(row,"first_reservation_id")!=reservation)throw new ApiException(ErrorCode.CONFLICT,"Use the primary reservation of this exchange"); });
@@ -43,6 +46,15 @@ public class ExchangeCoordination implements ReservationGroupPort {
             return;
         }
         var found=find(reservation);if(found.isEmpty())return;var head=found.get();
+        if(head.get("chain_id")!=null){
+            requirePrimary(reservation);
+            var all=members(head);
+            for(var item:all)db.one("SELECT id FROM products WHERE id=? FOR UPDATE",id(item,"product_id"));
+            for(long leg:all.stream().mapToLong(i->id(i,"leg_id")).sorted().toArray())
+                db.one("SELECT id FROM reservations WHERE id=? FOR UPDATE",leg);
+            db.one("SELECT id FROM exchange_proposals WHERE id=? FOR UPDATE",id(head,"id"));
+            return;
+        }
         List<Long> products=new ArrayList<>(List.of(id(head,"offered_product_id"),id(head,"target_product_id")));products.sort(Long::compare);
         for(long product:products)db.one("SELECT id FROM products WHERE id=? FOR UPDATE",product);
         List<Long> reservations=new ArrayList<>(List.of(id(head,"first_reservation_id"),id(head,"second_reservation_id")));reservations.sort(Long::compare);
@@ -76,7 +88,14 @@ public class ExchangeCoordination implements ReservationGroupPort {
             return;
         }
         var found=find(reservation);if(found.isEmpty())return;requirePrimary(reservation);var row=found.get();
-        updateLeg(id(row,"second_reservation_id"),from,to,reason);
+        if(row.get("chain_id")==null)updateLeg(id(row,"second_reservation_id"),from,to,reason);
+        else for(var item:members(row)){
+            long leg=id(item,"leg_id");
+            if(leg!=reservation){
+                updateLeg(leg,from,to,reason);
+                if(Set.of("CANCELLED","FORCE_TERMINATED").contains(to))waitlist.advanceLocked(id(item,"product_id"));
+            }
+        }
         db.change("UPDATE exchange_proposals SET status=? WHERE id=?",to,id(row,"id"));
     }
     @Override public void completePartner(long reservation) {
@@ -90,6 +109,10 @@ public class ExchangeCoordination implements ReservationGroupPort {
         }
         var found=find(reservation);if(found.isEmpty())return;var row=found.get();
         transitionPartner(reservation,"ACCEPTED","COMPLETED","Both parties confirmed exchange completion");
+        if(row.get("chain_id")!=null){
+            for(var i:members(row))if(id(i,"leg_id")!=reservation)sell(id(i,"product_id"));
+            return;
+        }
         var leg=db.one("SELECT product_id FROM reservations WHERE id=?",id(row,"second_reservation_id"));
         sell(id(leg,"product_id"));
     }

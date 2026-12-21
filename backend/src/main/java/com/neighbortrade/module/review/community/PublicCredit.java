@@ -31,7 +31,7 @@ public class PublicCredit {
         LEFT JOIN exchange_proposals y ON y.second_reservation_id=rv.id
         LEFT JOIN reservation_bundle_items b ON b.reservation_id=rv.id
         """;
-    static final String UNIQUE=" y.id IS NULL AND (b.bundle_id IS NULL OR b.bundle_id=rv.id) ";
+    static final String UNIQUE=" y.id IS NULL AND (x.id IS NOT NULL OR NOT EXISTS(SELECT 1 FROM exchange_snapshots z WHERE z.leg_id=rv.id)) AND (b.bundle_id IS NULL OR b.bundle_id=rv.id) ";
     public record Trades(long completed,long sold,long bought,long exchanges,long gifts){}
     public record Ratings(BigDecimal accuracy,BigDecimal conditionMatch,BigDecimal communication,BigDecimal punctuality,
             BigDecimal fulfillment,long sellerCount,Long sellerRate,long sellerPositive,long published){}

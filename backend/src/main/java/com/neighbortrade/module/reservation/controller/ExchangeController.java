@@ -23,5 +23,9 @@ public class ExchangeController {
     @GetMapping("/exchanges/{id}/snapshots/{snapshot}/images/{image}/content") public ResponseEntity<byte[]> image(@AuthenticationPrincipal AuthenticatedUser a,@PathVariable long id,@PathVariable long snapshot,@PathVariable long image) {
         var content=service.image(a,id,snapshot,image);return ResponseEntity.ok().contentType(MediaType.parseMediaType(content.mimeType())).cacheControl(CacheControl.noStore().cachePrivate()).header("X-Content-Type-Options","nosniff").body(content.bytes());
     }
+    @PostMapping("/exchanges/sets")
+    public ApiResponse<Long> propose(@AuthenticationPrincipal AuthenticatedUser a,@RequestBody ExchangeService.SetOffer command) {
+        return ApiResponse.success(service.propose(a,command));
+    }
     public record Proposal(@NotNull @Positive Long offeredProductId,@NotNull @Positive Long targetProductId,@NotBlank @Size(max=2000) String message,@NotBlank @Pattern(regexp="[0-9a-fA-F-]{36}") String idempotencyKey) { }
 }
