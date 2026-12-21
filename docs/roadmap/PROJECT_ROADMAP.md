@@ -1,5 +1,9 @@
 # NeighborTrade 版本计划
 
+## V15 智能匹配和多件换物（开发中）
+
+[验收矩阵](../quality/v15-acceptance-checklist.md)
+
 ## V14 · 校园社区、附近商品与面交核销（本地验收完成，远端及标签见交付报告）
 
 [验收矩阵](../quality/v14-acceptance-checklist.md)
