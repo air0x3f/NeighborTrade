@@ -1,5 +1,9 @@
 # NeighborTrade 版本计划
 
+## V14 · 校园社区、附近商品与面交核销（开发中）
+
+[验收矩阵](../quality/v14-acceptance-checklist.md)
+
 ## V13-R1 · 本地回归完成，发布状态见交付报告
 
 [验收矩阵](../quality/v13r1-acceptance-checklist.md)
