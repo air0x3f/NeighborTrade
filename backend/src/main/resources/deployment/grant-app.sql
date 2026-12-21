@@ -81,3 +81,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`negotiations` TO 'nei
 GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`negotiation_items` TO 'neighbortrade_app'@'127.0.0.1';
 GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`offer_rounds` TO 'neighbortrade_app'@'127.0.0.1';
 GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`offer_commands` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`local_spaces` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`space_members` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`public_spots` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`meet_proofs` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`space_actions` TO 'neighbortrade_app'@'127.0.0.1';
