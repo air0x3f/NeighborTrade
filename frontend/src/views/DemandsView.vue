@@ -217,6 +217,17 @@ async function act(action: string, title: string, r?: Reply) {
     <div class="deal-bar">
       <h1>{{ id ? "需求详情" : "求购与求换" }}</h1>
       <div class="deal-actions">
+        <RouterLink
+          v-if="user"
+          :to="
+            item?.kind === 'SWAP' && owner
+              ? '/exchanges?demand=' + id
+              : item?.kind === 'SWAP'
+                ? '/exchanges?peer=' + item.owner_id
+                : '/exchanges'
+          "
+          >换物条件与匹配</RouterLink
+        >
         <RouterLink v-if="id" to="/demands">需求大厅</RouterLink
         ><el-button v-if="user && !id" type="primary" @click="show = true"
           >发布需求</el-button

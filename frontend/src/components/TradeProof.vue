@@ -103,7 +103,7 @@ function printPage() {
         <div class="deal-caption">
           原标价 {{ yuan(value.original) }} · 优惠 ¥{{ saving }} ·
           {{
-            value.type === "一换一"
+            ["一换一", "多件换物"].includes(value.type)
               ? "仅作交换参考"
               : value.status === "PENDING"
                 ? "等待卖家确认"

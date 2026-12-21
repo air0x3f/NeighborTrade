@@ -427,10 +427,17 @@ onMounted(load);
         "
         >用我的物品提出换物</el-button
       >
+      <RouterLink
+        v-if="
+          p.intentType === 'EXCHANGE' && p.seller && !mine && hasRole('USER')
+        "
+        :to="'/exchanges?peer=' + p.seller.id + '&take=' + p.id"
+        >多件换物与匹配建议</RouterLink
+      >
       <p class="small-note">
         {{
           p.intentType === "EXCHANGE"
-            ? "请登录后提出完整换物提案；对方接受时两件物品一起占用。"
+            ? "双方接受后整组物品一起占用。"
             : "预约后由卖家在24小时内响应；交接方式由双方共同约定。"
         }}
       </p>

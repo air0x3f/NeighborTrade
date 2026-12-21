@@ -134,9 +134,19 @@ export function moment(time: string, now = new Date()) {
     t
   );
 }
-export function messageLabel(kind: string, code?: string) {
+export function messageLabel(kind: string, code?: string): string | undefined {
   if (kind !== "SYSTEM")
     return kind === "IMAGE" ? "[图片]" : kind === "PRODUCT" ? "[商品]" : code;
+  const swap = code?.match(/^(EXCHANGE_[A-Z_]+):(\d+):([1-5]):([1-5])$/);
+  if (swap)
+    return (
+      messageLabel(kind, swap[1]) +
+      " · " +
+      swap[3] +
+      " 换 " +
+      swap[4] +
+      " · 查看双方清单"
+    );
   const names: Record<string, string> = {
     RESERVATION_CREATED: "买家已发起预约",
     RESERVATION_ACCEPTED: "卖家已接受预约",

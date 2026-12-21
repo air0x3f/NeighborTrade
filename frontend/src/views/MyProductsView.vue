@@ -53,7 +53,8 @@ onMounted(load);
     </div>
     <RouterLink to="/publish" class="button-link">发布闲置</RouterLink>
   </div>
-  <SellerOverview compact />
+  <RouterLink to="/exchanges">管理换物条件与组合</RouterLink
+  ><SellerOverview compact />
   <el-alert v-if="error" :title="error" type="error" :closable="false"
     ><el-button @click="load">重试</el-button></el-alert
   >

@@ -399,7 +399,7 @@ onMounted(load);
     </section>
     <section class="panel section-gap">
       <p v-if="props.reservationId">
-        以下约定、取消、完成与评价均针对整笔换物，两件商品同时处理。
+        以下约定、取消、完成与评价均针对整笔换物，清单内全部商品同时处理。
       </p>
       <div class="button-row">
         <el-button

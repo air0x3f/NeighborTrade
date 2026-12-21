@@ -106,7 +106,9 @@ async function open(n: Notice) {
           "/" +
           n.businessId,
       );
-    } else if (n.businessType === "EXCHANGE")
+    } else if (n.notificationType === "SWAP_MATCH")
+      await router.push("/exchanges");
+    else if (n.businessType === "EXCHANGE")
       await router.push("/exchanges/" + n.businessId);
     else if (routes[n.businessType])
       await router.push(
@@ -140,6 +142,7 @@ onMounted(load);
   <div class="page-heading">
     <span class="eyebrow">消息与进展</span>
     <h1>消息中心</h1>
+    <RouterLink to="/exchanges">换物推荐和订阅</RouterLink>
     <p>查看已送达的站内通知，及时处理交易进展。</p>
   </div>
   <el-alert v-if="error" :title="error" type="error" :closable="false" />

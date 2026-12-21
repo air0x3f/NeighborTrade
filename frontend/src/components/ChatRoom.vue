@@ -565,7 +565,14 @@ onBeforeUnmount(() => {
             >
           </div>
           <div v-else-if="m.kind === 'SYSTEM'" class="im-center">
-            <RouterLink :to="m.tradeId ? '/trades/' + m.tradeId : '/exchanges'"
+            <RouterLink
+              :to="
+                m.body?.match(/^EXCHANGE_[A-Z_]+:(\d+):[1-5]:[1-5]$/)
+                  ? '/exchanges/' + m.body.split(':')[1]
+                  : m.tradeId
+                    ? '/trades/' + m.tradeId
+                    : '/exchanges'
+              "
               >交易进度 · {{ summary(m) }} ›</RouterLink
             >
           </div>

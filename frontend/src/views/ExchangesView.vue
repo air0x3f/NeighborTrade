@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SwapCentre from "../components/SwapCentre.vue";
 import ContactLink from "../components/ContactLink.vue";
 
 import { ref, reactive, computed, onMounted, watch } from "vue";
@@ -16,6 +17,8 @@ import { deliveryLabel } from "../core/delivery";
 interface Snapshot {
   deliveryMode?: string;
   id: Id;
+  productId: string;
+  conditionCode: string;
   side: string;
   intentType?: string;
   exchangeTerms?: string;
@@ -34,6 +37,11 @@ interface Exchange {
   offerMessage: string;
   expiresAt: string;
   firstReservationId?: Id;
+  chainId?: string;
+  turn?: number;
+  preference?: string;
+  versions?: { id: string; turn: number }[];
+  previousItems?: { productId: string; title: string }[];
   snapshots: Snapshot[];
 }
 const route = useRoute(),
@@ -107,7 +115,7 @@ async function act(action: string) {
   try {
     await ElMessageBox.confirm(
       action === "accept"
-        ? "接受后两件商品会同时占用；后续取消和完成均按整笔换物处理。"
+        ? "接受后清单内全部商品会同时占用；后续取消和完成均按整笔换物处理。"
         : "确认结束这个尚未接受的换物提案？",
       "确认操作",
       { type: "warning" },
@@ -149,10 +157,11 @@ watch(
       }}
     </h1>
     <p>
-      一件换一件。双方确认接受时同时占用两件商品，共同约定、共同取消、共同完成；平台不提供支付或物流托管。
+      双方各选一至五件。接受时同时占用全部商品，共同约定、共同取消、共同完成；平台不提供支付或物流托管。
     </p>
   </div>
   <el-alert v-if="error" :title="error" type="error" :closable="false" />
+  <SwapCentre v-if="mode === 'list'" :key="route.fullPath" />
   <section v-if="mode === 'new' && target" class="panel">
     <h2>想交换的物品：{{ target.title }}</h2>
     <el-form label-position="top" @submit.prevent="create">
@@ -225,6 +234,48 @@ watch(
         :trade="record.firstReservationId || undefined"
         label="联系换物方"
       /><StateTag :value="record.status" />
+      <div v-if="record.chainId">
+        <p>第 {{ record.turn }} 版 · {{ deliveryLabel(record.preference) }}</p>
+        <RouterLink
+          v-for="v in record.versions"
+          :key="v.id"
+          :to="'/exchanges/' + v.id"
+        >
+          第 {{ v.turn }} 版
+        </RouterLink>
+        <p v-if="record.previousItems">
+          新增
+          {{
+            record.snapshots
+              .filter(
+                (s) =>
+                  !record?.previousItems?.some(
+                    (i) => i.productId === s.productId,
+                  ),
+              )
+              .map((s) => s.title)
+              .join("、") || "无"
+          }}
+          · 移除
+          {{
+            record.previousItems
+              .filter(
+                (i) =>
+                  !record?.snapshots.some((s) => s.productId === i.productId),
+              )
+              .map((i) => i.title)
+              .join("、") || "无"
+          }}
+        </p>
+        <RouterLink
+          v-if="
+            record.status === 'OFFERED' &&
+            auth.user?.id === record.counterpartyId
+          "
+          :to="'/exchanges?counter=' + record.id"
+          >调整组合并提出新版本</RouterLink
+        >
+      </div>
       <p>{{ record.offerMessage }}</p>
       <p class="muted">提案响应截止：{{ date(record.expiresAt) }}</p>
       <div v-if="record.status === 'OFFERED'" class="button-row">
@@ -253,7 +304,7 @@ watch(
       <section v-for="s in record.snapshots" :key="s.id" class="panel">
         <p class="muted">
           {{ s.side === "OFFERED" ? "提案人提供的物品" : "对方提供的物品" }} ·
-          提案时快照
+          提案时快照 · {{ s.conditionCode }}
         </p>
         <h2>{{ s.title }}</h2>
         <p v-if="record.status === 'OFFERED'">
