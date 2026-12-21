@@ -42,6 +42,10 @@ class MeetIntegrationTest extends CompletedTradeFixture {
     }
     @Test void consumeTwiceHasOneRecordAndNoCompletion()throws Exception{
         slot=active(0);var req=issue();
+        var status=mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/my/meet/"+reservation)
+            .header("Authorization",token(buyer))).andReturn().getResponse();
+        assertThat(status.getStatus()).isEqualTo(200);
+        assertThat(status.getContentAsString()).doesNotContain("\"digest\"","\"challenge\"",req.challenge());
         send(buyer,reservation,req,409);
         send(outsider,reservation,req,403);
         send(seller,reservation+500,req,404);
