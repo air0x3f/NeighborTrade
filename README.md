@@ -2,7 +2,7 @@
 
 交付文件统一放在本项目根目录的 `交付资料` 文件夹；先看其中 `00-文件导航.md`。详见[文件目录说明](docs/delivery/文件目录说明.md)。后续工作全部在本项目目录下进行。
 
-S26051405 孙鹏 · 个人项目。当前版本 **V13**，Flyway V14。新增正式出价和多轮还价、组合优惠、求购求换、成交快照、凭证和议价分析。沿用私聊、图片与商品卡片、交易进度、跨端同步、聊天举报和案件举证。[双用户演示](docs/user/双用户演示.md) · [通信协议](docs/api/websocket-protocol-v12.md) · [性能实测](docs/quality/v13-concurrency-report.md)。可从商品详情进入卖家主页，关注上新，在交易完成后进行双盲评价、回复和追加。头像先审后公开，私人资料与治理记录独立保留。保留 V11-B 的商品发现、互动和经营分析能力。
+S26051405 孙鹏 · 个人项目。当前版本 **V13-R1**，Flyway V15。[交付方式与历史分页](docs/architecture/v13r1.md)。新增正式出价和多轮还价、组合优惠、求购求换、成交快照、凭证和议价分析。沿用私聊、图片与商品卡片、交易进度、跨端同步、聊天举报和案件举证。[双用户演示](docs/user/双用户演示.md) · [通信协议](docs/api/websocket-protocol-v12.md) · [性能实测](docs/quality/v13r1-concurrency-report.md)。可从商品详情进入卖家主页，关注上新，在交易完成后进行双盲评价、回复和追加。头像先审后公开，私人资料与治理记录独立保留。保留 V11-B 的商品发现、互动和经营分析能力。
 
 本项目于 2026-12-13 首次纳入 Git。克隆后从本页的启动命令开始，交付资料另行提供。[版本管理与核验方法](docs/delivery/Git版本核验.md)
 
@@ -10,26 +10,26 @@ S26051405 孙鹏 · 个人项目。当前版本 **V13**，Flyway V14。新增正
 
 V10 追加商品候补、线下交接日程防冲突、签到和未到场复核、同卖家组合预约，以及案件领取与转交。见 [V10 架构补充](docs/architecture/trade-coordination-v10.md)。
 
-## 启动 V13
+## 启动 V13-R1
 
 启动 Docker Desktop 的 Linux 容器引擎，在本仓库根目录的 PowerShell 运行以下两行。要求 Python 3.10+，首次构建需要网络。
 
 ```powershell
-python scripts/v13.py up
-python scripts/v13.py status
+python scripts/v13r1.py up
+python scripts/v13r1.py status
 ```
 
-打开 [邻里易物](http://127.0.0.1:18014/)。当前机器已初始化样例。全新部署可执行一次 `python scripts/v13.py demo`，本机凭据仅见 `.secrets/v13/demo-accounts.json`。停止使用 `python scripts/v13.py stop`，数据继续保留。旧版 18013 配套 v12.0.0，18012 仅配套 v11.3.0，18011 仅配套 v11.2.0 源码运行，不要把本版接入旧卷。
+打开 [邻里易物](http://127.0.0.1:18024/)。如有端口冲突，以脚本输出和 .secrets/v13r1/port 为准。原 18014 继续使用原 V13 源码。全新部署可执行一次 `python scripts/v13r1.py demo`，本机凭据仅见 `.secrets/v13r1/demo-accounts.json`。停止使用 `python scripts/v13r1.py stop`，数据继续保留。旧版 18013 配套 v12.0.0，18012 仅配套 v11.3.0，18011 仅配套 v11.2.0 源码运行，不要把本版接入旧卷。
 
 ## 当前验证
 
-- 真实 MySQL 8.4.13 升级与全新迁移均到 V14。80 表，820 列，180 外键，256 个 CHECK，15 个生成列。运行时 OpenAPI 193 条路径、220 个操作。
-- [验收矩阵](docs/quality/v13-acceptance-checklist.md) · [浏览器记录与截图](docs/quality/v13-verification.md) · [测试统计](docs/quality/v13-regression-report.md) · [隐私审查](docs/quality/v13-security-privacy-review.md)
-- [版本交接](docs/delivery/V13交接.md) · [架构专题](docs/architecture/negotiation-trading-v13.md) · [数据字典](docs/architecture/数据字典-全部80表.md) · [接口](docs/api/v13.md) · [迭代规划](docs/roadmap/PROJECT_ROADMAP.md) · [变更](CHANGELOG.md)
+- 真实 MySQL 8.4.13 升级与全新迁移均到 V15。80 表，825 列，180 外键，258 个 CHECK，15 个生成列。运行时 OpenAPI 195 条路径、222 个操作。
+- [验收矩阵](docs/quality/v13r1-acceptance-checklist.md) · [浏览器记录与截图](docs/quality/v13r1-verification.md) · [测试统计](docs/quality/v13r1-regression-report.md) · [隐私审查](docs/quality/v13r1-security-privacy-review.md)
+- [版本交接](docs/delivery/V13-R1交接.md) · [架构专题](docs/architecture/v13r1.md) · [数据字典](docs/architecture/数据字典-全部80表.md) · [接口](docs/api/v13r1.md) · [迭代规划](docs/roadmap/PROJECT_ROADMAP.md) · [变更](CHANGELOG.md)
 - [上一版 V11-C](docs/delivery/V11-C交接.md) · [V11-B](docs/delivery/V11-B交接.md)
 - 历史记录按版本留存，见 [V11-A](docs/quality/v11a-ui-polish.md)、[12 月 13 日验证](docs/quality/2026-12-13-verification.md)、[V10](docs/quality/trade-coordination-verification.md)。
 
-部署：[本地说明](docs/deployment/README.md) · [服务器部署手册](docs/deployment/服务器部署手册.md)；用户：[使用说明](docs/user/使用说明.md)；管理员：[操作说明](docs/admin/管理员操作说明.md)；API：[完整契约](docs/api/openapi.yaml)；[架构与 40 份 ADR](docs/architecture/架构设计说明书.md)。
+部署：[本地说明](docs/deployment/README.md) · [服务器部署手册](docs/deployment/服务器部署手册.md)；用户：[使用说明](docs/user/使用说明.md)；管理员：[操作说明](docs/admin/管理员操作说明.md)；API：[完整契约](docs/api/openapi.yaml)；[架构与 ADR](docs/architecture/架构设计说明书.md)。
 
 录制与提交按[本人操作与提交指南](docs/delivery/本人操作与提交指南.md)执行。已有构建产物的本机启动与读负载结果见[运行实测](docs/quality/local-runtime-probe.md)。
 

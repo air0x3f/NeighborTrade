@@ -1,5 +1,11 @@
 # 本地部署与验证
 
+## V13-R1
+
+使用 python scripts/v13r1.py up 和 status，默认 18024。独立卷及密钥位于本版 Compose 项目与 .secrets/v13r1。只读状态不需要导入数据库。升级前参阅[备份与恢复](../database/v13r1.md)。 [交接与复演](../delivery/V13-R1交接.md)
+
+以下为原阶段材料。
+
 **V13 更新**　产品 V13 使用 python scripts/v13.py up，独立项目 neighbortrade-v13，宿主端口 18014。 [操作和版本边界](../delivery/V13交接.md)
 
 ---
