@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/assistant/listing")
 public class ListingAdvisor {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(ListingAdvisor.class);
     // The original topic endpoint accepts only a noun. Draft generation requires separate consent.
     @Value("${neighbortrade.listing.vision:false}")
     private boolean vision;
@@ -108,12 +109,16 @@ public class ListingAdvisor {
         boolean valid = false;
         try {
             String photo = input.withPhoto() ? ListingDraft.clean(input.jpeg()) : "";
-            var reply = client.draft(ListingDraft.PROMPT, input.message(), photo);
-            if (reply.truncated()) return ListingDraft.LOCAL;
+            var reply = client.draft(input.prompt(), input.message(), photo);
+            if (reply.truncated()) {
+                LOG.warn("Listing draft rejected: TRUNCATED");
+                return ListingDraft.LOCAL;
+            }
             var suggestion = ListingDraft.validate(reader.readTree(reply.answer()), input, client.mode().name());
             valid = suggestion != ListingDraft.LOCAL;
             return suggestion;
         } catch (java.io.IOException | RuntimeException unavailable) {
+            LOG.warn("Listing draft failed: {}", unavailable.getClass().getSimpleName());
             return ListingDraft.LOCAL;
         } finally {
             result(valid);

@@ -49,6 +49,43 @@ class ListingDraftTest {
         assertThat(new ListingDraft.ListingInput("键盘","其他",true,false,null).allowed(true)).isFalse();
     }
 
+    @Test void textUsesFourFieldsAndKeepsPublicShape() throws Exception {
+        var plain = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.readTree(VALID);
+        plain.remove("observation");
+        var result = ListingDraft.validate(plain, text, "REMOTE");
+        assertThat(result.source()).isEqualTo("REMOTE");
+        assertThat(result.observation()).isEmpty();
+        assertThat(result.description()).contains("划痕");
+        assertThat(plain.size()).isEqualTo(4);
+        assertThat(ListingDraft.validate(mapper.readTree(VALID), text, "LOCAL").source()).isEqualTo("LOCAL");
+        var photo = new ListingDraft.ListingInput("键盘","精简",true,true,image(32));
+        assertThat(ListingDraft.validate(plain, photo, "REMOTE")).isSameAs(ListingDraft.LOCAL);
+    }
+
+    @Test void textCannotSubstituteUnknownFieldsOrInventObservations() throws Exception {
+        var plain = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.readTree(VALID);
+        plain.put("observation", "防尘罩为同色系软质材料");
+        assertThat(ListingDraft.validate(plain, text, "REMOTE")).isSameAs(ListingDraft.LOCAL);
+        plain.remove("observation");
+        plain.put("unknown", "");
+        assertThat(ListingDraft.validate(plain, text, "REMOTE")).isSameAs(ListingDraft.LOCAL);
+        plain.remove("description");
+        assertThat(ListingDraft.validate(plain, text, "REMOTE")).isSameAs(ListingDraft.LOCAL);
+    }
+
+    @Test void paragraphsKeepBreaksButCannotSplitBlockedContent() throws Exception {
+        var segmented = new ListingDraft.ListingInput("键盘","分段",true,false,"");
+        assertThat(segmented.prompt()).contains("当前要求分段").doesNotContain("observation");
+        assertThat(text.prompt()).doesNotContain("当前要求分段");
+        var draft = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.readTree(VALID);
+        draft.put("description", "键盘\n有划痕");
+        assertThat(ListingDraft.validate(draft, text, "REMOTE").description()).isEqualTo("键盘\n有划痕");
+        for (String blocked : List.of("微\n信", "保\r\n修", "键盘\t有划痕")) {
+            draft.put("description", blocked);
+            assertThat(ListingDraft.validate(draft, text, "REMOTE")).isSameAs(ListingDraft.LOCAL);
+        }
+    }
+
     @Test void compatibleHttpAndConsent() throws Exception {
         var received = new AtomicReference<JsonNode>();
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
@@ -56,7 +93,7 @@ class ListingDraftTest {
             var request = mapper.readTree(exchange.getRequestBody());
             received.set(request);
             var message = request.path("messages").get(1).get("content");
-            String response = message.isArray()?VALID.replace("\"\"","\"疑似黑色\""):VALID;
+            String response = message.isArray()?VALID.replace("\"\"","\"疑似黑色\""):VALID.replace("\"observation\":\"\",","");
             byte[] bytes = mapper.writeValueAsBytes(Map.of("choices", List.of(Map.of("message",Map.of("content",response)))));
             exchange.sendResponseHeaders(200,bytes.length);
             try(var output=exchange.getResponseBody()){output.write(bytes);}
@@ -70,8 +107,10 @@ class ListingDraftTest {
             assertThat(received.get()).isNull();
             assertThat(adviser.generate(1,text).description()).isEqualTo("键盘有划痕");
             assertThat(received.get().path("messages").get(1).get("content").isTextual()).isTrue();
+            assertThat(received.get().at("/messages/0/content").asText()).contains("四个字段").doesNotContain("observation");
             ReflectionTestUtils.setField(adviser,"vision",true);
             assertThat(adviser.generate(1,photo).observation()).isEqualTo("疑似黑色");
+            assertThat(received.get().at("/messages/0/content").asText()).contains("五个字段", "observation");
             assertThat(received.get().at("/messages/1/content/1/image_url/url").asText()).startsWith("data:image/jpeg;base64,");
             assertThat(received.get().path("enable_thinking").asBoolean(true)).isFalse();
             assertThat(adviser.generate(1,text)).isSameAs(ListingDraft.LOCAL);
