@@ -1,5 +1,9 @@
 # NeighborTrade（邻里易物）
 
+## V16 图文草稿增补
+
+[百炼本机配置与复演](docs/deployment/V16-百炼接入.md)。在原单项提示基础上新增有独立授权的图文草稿接口。服务商实测须另行核对，原 V16 交付目录为历史候选快照。
+
 ## V16 辅助发布、搜索与挂牌参考
 
 [操作指南](docs/user/使用说明.md) · [架构与边界](docs/architecture/v16.md) · [验收矩阵](docs/quality/v16-acceptance-checklist.md) · [交接](docs/delivery/V16交接.md)

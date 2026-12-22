@@ -18,7 +18,8 @@
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\AssistantConversation.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\AssistantModelClient.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\AssistantService.java",
-      "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\ListingAdvisor.java"
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\ListingAdvisor.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\ListingDraft.java"
     ],
     "chat": [
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java",
@@ -426,6 +427,11 @@
     {
       "method": "POST",
       "path": "/api/assistant/listing",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\ListingAdvisor.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/assistant/listing/draft",
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\ListingAdvisor.java"
     },
     {

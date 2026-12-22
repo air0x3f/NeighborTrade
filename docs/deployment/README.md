@@ -1,5 +1,9 @@
 # 本地部署与验证
 
+## V16 图文模型可选配置
+
+参阅[北京地域百炼接入步骤](V16-百炼接入.md)。新增服务端开关 neighbortrade.listing.vision，默认为 false。下文 10 次以内指新进程的默认配置示例，发布助手的图文和核实提示共享限额。
+
 ## V16 辅助发布、搜索与挂牌参考
 
 Windows 运行 Docker Desktop，项目根目录执行 python scripts/v16.py up、python scripts/v16.py demo、python scripts/v16.py status。停止用 python scripts/v16.py stop。默认 18017，冲突时查看 .secrets/v16/port。仅当前实例使用 .secrets/v16/assistant/assistant.properties。默认不需要模型。

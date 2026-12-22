@@ -4112,6 +4112,35 @@ paths:
           description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
       security:
       - bearerAuth: []
+  /api/assistant/listing/draft:
+    post:
+      tags:
+      - listing-advisor
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: ListingAdvisor_draft
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListingInput'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListingSuggestion'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
   /api/assistant/chat:
     post:
       tags:
@@ -10228,6 +10257,46 @@ components:
         timestamp:
           type: string
           format: date-time
+    ListingInput:
+      type: object
+      properties:
+        brief:
+          type: string
+        style:
+          type: string
+        consent:
+          type: boolean
+        photoConsent:
+          type: boolean
+        jpeg:
+          type: string
+    ApiResponseListingSuggestion:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/ListingSuggestion'
+        timestamp:
+          type: string
+          format: date-time
+    ListingSuggestion:
+      type: object
+      properties:
+        source:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        observation:
+          type: string
+        verify:
+          type: string
     Question:
       required:
       - message
