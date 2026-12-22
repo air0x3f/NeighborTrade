@@ -1,5 +1,11 @@
 # NeighborTrade（邻里易物）
 
+## V16 辅助发布、搜索与挂牌参考
+
+[操作指南](docs/user/使用说明.md) · [架构与边界](docs/architecture/v16.md) · [验收矩阵](docs/quality/v16-acceptance-checklist.md) · [交接](docs/delivery/V16交接.md)
+
+运行 python scripts/v16.py up 后执行 python scripts/v16.py demo，默认 http://127.0.0.1:18017/ 。当前为候选版，离线功能可用，外部模型未实测。
+
 交付文件统一放在本项目根目录的 `交付资料` 文件夹；先看其中 `00-文件导航.md`。详见[文件目录说明](docs/delivery/文件目录说明.md)。后续工作全部在本项目目录下进行。
 
 S26051405 孙鹏 · 个人项目。当前版本 **V15**，Flyway V17。[双向匹配与多件换物](docs/architecture/v15.md)。[校园社区、附近商品与面交核销](docs/architecture/v14.md)。[交付方式与历史分页](docs/architecture/v13r1.md)。新增正式出价和多轮还价、组合优惠、求购求换、成交快照、凭证和议价分析。沿用私聊、图片与商品卡片、交易进度、跨端同步、聊天举报和案件举证。[双用户演示](docs/user/双用户演示.md) · [通信协议](docs/api/websocket-protocol-v12.md) · [性能实测](docs/quality/v13r1-concurrency-report.md)。可从商品详情进入卖家主页，关注上新，在交易完成后进行双盲评价、回复和追加。头像先审后公开，私人资料与治理记录独立保留。保留 V11-B 的商品发现、互动和经营分析能力。

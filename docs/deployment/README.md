@@ -1,5 +1,20 @@
 # 本地部署与验证
 
+## V16 辅助发布、搜索与挂牌参考
+
+Windows 运行 Docker Desktop，项目根目录执行 python scripts/v16.py up、python scripts/v16.py demo、python scripts/v16.py status。停止用 python scripts/v16.py stop。默认 18017，冲突时查看 .secrets/v16/port。仅当前实例使用 .secrets/v16/assistant/assistant.properties。默认不需要模型。
+
+服务端配置模板如下。保持空白为本地模式。获授权后按实际供应商填写兼容基础地址、模型与凭据，核对服务费用，再设定单进程最大尝试次数并重启后端。原问答使用同一模型参数，calls 仅控制新增的核实项。关闭时设 0 并重启。不得向仓库提交本机配置。
+
+~~~properties
+neighbortrade.assistant.base-url=
+neighbortrade.assistant.model=
+neighbortrade.assistant.api-key=
+neighbortrade.listing.calls=0
+~~~
+
+无密钥时检查 /api/assistant/listing/status 的 text 和 vision 均关闭。真实验证须用授权的演示物品，在发布页选择本次同意，检查 REMOTE 与合法 topic。不要把 RULE 回退当作服务正常。
+
 ## V15 · 本机独立栈
 
 Docker Linux 引擎启动后在项目根目录执行 python scripts/v15.py up，随后 demo 和 status。独立项目 neighbortrade-v15，默认回环端口 18016，冲突时采用 .secrets/v15/port。停止用 python scripts/v15.py stop，保留卷。[数据库恢复](../database/v15.md)。
