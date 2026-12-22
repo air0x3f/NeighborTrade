@@ -13,7 +13,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/assistant/listing")
 public class ListingAdvisor {
-    // No arbitrary text, photos, prices, addresses or account identifiers cross this boundary.
+    // The original topic endpoint accepts only a noun. Draft generation requires separate consent.
+    @Value("${neighbortrade.listing.vision:false}")
+    private boolean vision;
     static final List<String> GOODS = List.of("显示器","键盘","耳机","鼠标","手机","电脑","书籍","台灯","书桌","吉他","电饭锅","球拍","背包");
     static final List<String> TOPICS = List.of("尺寸","接口","配件","材质","版本","容量");
     private final ObjectReader reader = new ObjectMapper().reader()
@@ -36,7 +38,8 @@ public class ListingAdvisor {
     public record Capabilities(boolean text, boolean vision, String contract) {}
 
     private Capabilities capabilities() {
-        return new Capabilities(budget > 0 && client.mode()!=AssistantConversation.ModelMode.DISABLED, false, "topic-v1");
+        boolean active = budget > 0 && client.mode()!=AssistantConversation.ModelMode.DISABLED;
+        return new Capabilities(active, active && vision, "topic-v1");
     }
 
     private synchronized boolean reserve(long user) {
@@ -87,6 +90,31 @@ public class ListingAdvisor {
             return new Advice(client.mode().name(),topic);
         } catch (java.io.IOException | RuntimeException unavailable) {
             return local;
+        } finally {
+            result(valid);
+        }
+    }
+
+    @PostMapping("/draft")
+    public ApiResponse<ListingDraft.ListingSuggestion> draft(@AuthenticationPrincipal AuthenticatedUser user,
+                                                        @RequestBody ListingDraft.ListingInput input) {
+        return ApiResponse.success(generate(user.id(), input));
+    }
+
+    ListingDraft.ListingSuggestion generate(long user, ListingDraft.ListingInput input) {
+        var capabilities = capabilities();
+        if (!capabilities.text() || !input.allowed(capabilities.vision()) || !reserve(user))
+            return ListingDraft.LOCAL;
+        boolean valid = false;
+        try {
+            String photo = input.withPhoto() ? ListingDraft.clean(input.jpeg()) : "";
+            var reply = client.draft(ListingDraft.PROMPT, input.message(), photo);
+            if (reply.truncated()) return ListingDraft.LOCAL;
+            var suggestion = ListingDraft.validate(reader.readTree(reply.answer()), input, client.mode().name());
+            valid = suggestion != ListingDraft.LOCAL;
+            return suggestion;
+        } catch (java.io.IOException | RuntimeException unavailable) {
+            return ListingDraft.LOCAL;
         } finally {
             result(valid);
         }

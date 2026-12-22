@@ -14,6 +14,39 @@ class LocalSecretTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         (root/'backend').mkdir();(root/'backend/pom.xml').write_text('<project/>');(root/'docker-compose.yml').write_text('services: {}')
         return root
+    def test_bailian_workspace_and_key_are_local_only(self):
+        from unittest.mock import patch
+        import configure_bailian as config
+        from io import StringIO
+        root = self.fixture()
+        target = root / 'assistant' / 'assistant.properties'
+        url = 'https://ws-example.cn-beijing.maas.aliyuncs.com/compatible-mode/v1'
+        dummy = 'sk-' + 'workspace.' + 'x' * 24
+        with patch.dict(config.os.environ), patch.object(config, 'secret_folder', return_value=root), \
+                patch.object(config.sys.stdin, 'isatty', return_value=True), \
+                patch.object(config, 'getpass', return_value=dummy), \
+                patch('builtins.input', side_effect=['YES',url]), patch('sys.stdout', new_callable=StringIO) as stdout:
+            config.main()
+            self.assertNotIn(dummy, stdout.getvalue())
+            self.assertIn(url, target.read_text())
+            self.assertIn(dummy, target.read_text())
+            with self.assertRaises(SystemExit):
+                config.main()
+            self.assertIn(dummy, target.read_text())
+
+    def test_bailian_rejects_wrong_base_before_prompting_for_key(self):
+        from unittest.mock import patch
+        import configure_bailian as config
+        root = self.fixture()
+        with patch.dict(config.os.environ), patch.object(config, 'secret_folder', return_value=root), \
+                patch.object(config.sys.stdin, 'isatty', return_value=True), patch.object(config, 'getpass') as prompt, \
+                patch('builtins.input', side_effect=['YES','https://ws-example.cn-beijing.maas.aliyuncs.com/apps/anthropic']), \
+                patch('builtins.print'):
+            with self.assertRaises(SystemExit):
+                config.main()
+            prompt.assert_not_called()
+            self.assertFalse((root / 'assistant' / 'assistant.properties').exists())
+
     def test_random_values_are_distinct_and_existing_credentials_are_preserved(self):
         root=self.fixture();self.assertEqual(set(prepare(root)),set(NAMES));folder=root/'.secrets'
         values={name:(folder/name).read_bytes() for name in NAMES};self.assertEqual(len(set(values.values())),4)

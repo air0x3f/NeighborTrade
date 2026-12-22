@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, onBeforeUnmount, watch } from "vue";
+import {
+  nextTick,
+  computed,
+  ref,
+  onMounted,
+  onBeforeUnmount,
+  watch,
+} from "vue";
 import { api, getSessionVersion } from "../core/api";
 import { compose, topics, itemName } from "../core/advice";
 import type { Category } from "../core/models";
@@ -65,9 +72,11 @@ watch(
 );
 onMounted(async () => {
   try {
-    enabled.value = (
-      await api<{ text: boolean }>("/api/assistant/listing/status")
-    ).text;
+    const capabilities = await api<{ text: boolean; vision: boolean }>(
+      "/api/assistant/listing/status",
+    );
+    enabled.value = capabilities.text;
+    vision.value = capabilities.vision;
   } catch {
     enabled.value = false;
   }
@@ -87,6 +96,7 @@ function accept<K extends keyof Draft>(key: K, value: Draft[K]) {
 }
 async function generate() {
   cancel();
+  suggestion.value = undefined;
   const raw =
     [
       props.form.description,
@@ -158,6 +168,135 @@ async function assess() {
     if (priceRequest === request) waiting.value = false;
   }
 }
+type ModelDraft = {
+  source: string;
+  title: string;
+  description: string;
+  category: string;
+  observation: string;
+  verify: string;
+};
+const vision = ref(false),
+  allowText = ref(false),
+  allowPhoto = ref(false);
+const suggestion = ref<ModelDraft>();
+function invalidate() {
+  cancel();
+  allowText.value = false;
+  allowPhoto.value = false;
+}
+watch(
+  [
+    text,
+    style,
+    image,
+    () => props.form.title,
+    () => props.form.description,
+    () => props.form.defects,
+  ],
+  invalidate,
+);
+watch([allowText, allowPhoto], () => {
+  if (working.value) cancel();
+});
+async function thumbnail(url: string) {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const scale = Math.min(
+    1,
+    768 / Math.max(img.naturalWidth, img.naturalHeight),
+  );
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("preview");
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  const jpeg = canvas.toDataURL("image/jpeg", 0.76).split(",")[1];
+  if (!jpeg || jpeg.length > 600000) throw new Error("size");
+  return jpeg;
+}
+async function modelDraft() {
+  if (
+    !allowText.value ||
+    working.value ||
+    props.busy ||
+    !enabled.value ||
+    session !== getSessionVersion()
+  )
+    return;
+  consent.value = false;
+  await nextTick();
+  if (working.value || !allowText.value) return;
+  cancel();
+  const request = (active = new AbortController());
+  const brief = text.value.trim().replace(/[\r\n]+/g, " ");
+  const withPhoto = vision.value && allowPhoto.value && !!image.value;
+  working.value = true;
+  let prepared = false;
+  try {
+    const jpeg = withPhoto ? await thumbnail(image.value) : "";
+    if (request.signal.aborted) return;
+    prepared = true;
+    const data = await api<ModelDraft>(
+      "/api/assistant/listing/draft",
+      "POST",
+      {
+        brief,
+        style: style.value,
+        consent: true,
+        photoConsent: withPhoto,
+        jpeg,
+      },
+      undefined,
+      request.signal,
+    );
+    if (request.signal.aborted || session !== getSessionVersion()) return;
+    if (data.source === "RULE") {
+      hint.value =
+        "模型未返回有效草稿。请检查隐私信息、调用额度或配置，仍可使用本地建议。";
+      return;
+    }
+    const category = props.categories.find(
+      (c) => c.name.trim() === data.category,
+    );
+    const original = [props.form.description, text.value]
+      .filter(Boolean)
+      .join("\n");
+    draft.value = {
+      ...snapshot(),
+      title: data.title,
+      categoryId: category?.id || props.form.categoryId,
+      description: compose(
+        [
+          data.description,
+          original && !data.description.includes(original)
+            ? "本人补充：" + original
+            : "",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+        props.form.defects,
+        "分段",
+      ),
+    };
+    suggestion.value = data;
+  } catch {
+    if (!request.signal.aborted)
+      hint.value = prepared
+        ? "模型暂时不可用，保留原表单，可继续本地整理。"
+        : "图片处理失败，请取消图片授权后用文字生成。";
+  } finally {
+    if (active === request) {
+      working.value = false;
+      allowText.value = false;
+      allowPhoto.value = false;
+    }
+  }
+}
 function preview(e: Event) {
   const file = (e.target as HTMLInputElement).files?.[0];
   if (image.value) URL.revokeObjectURL(image.value);
@@ -180,12 +319,16 @@ onBeforeUnmount(() => {
   <details class="help">
     <summary>发布助手 · 整理描述与挂牌参考</summary>
     <p>
-      本地规则只整理本人提供的文字。暂无图片理解，选图仅供对照，不上传。正式图片仍在保存后添加。
+      本地建议不外发资料。{{
+        vision
+          ? "选图默认只在本机预览，需另行授权才会发送压缩副本。"
+          : "暂无图片理解，选图仅供对照，不上传。"
+      }}正式图片仍在保存后添加。
     </p>
     <input
       type="file"
       accept="image/jpeg,image/png,image/webp"
-      aria-label="本地对照图片"
+      aria-label="发布助手图片"
       @change="preview"
     />
     <img
@@ -208,14 +351,47 @@ onBeforeUnmount(() => {
         >{{ v }}</el-radio-button
       ></el-radio-group
     >
+    <section v-if="enabled" class="ai-panel">
+      <strong>模型草稿 · 需本人核实</strong>
+      <p>
+        仅发送上方补充文字（最多 300
+        字）和整理风格。请删除联系方式、地址、报价和其他私人资料。调用可能计费。
+      </p>
+      <label
+        ><input
+          type="checkbox"
+          v-model="allowText"
+        />同意将上方文字和风格发送给配置的模型用于本次起草</label
+      >
+      <label v-if="vision && image"
+        ><input
+          type="checkbox"
+          v-model="allowPhoto"
+        />同时发送图片副本。我有权使用该图，已检查无人脸、票据、地址或隐私文字</label
+      >
+      <el-button
+        :disabled="
+          busy ||
+          working ||
+          !allowText ||
+          (!text.trim() && !allowPhoto) ||
+          text.trim().length > 300
+        "
+        @click="modelDraft"
+        >{{ allowPhoto ? "生成图文草稿" : "生成文字草稿" }}</el-button
+      >
+    </section>
     <p v-if="enabled && item">
       <label
-        ><input type="checkbox" v-model="consent" />同意将物品类型「{{
+        ><input
+          type="checkbox"
+          v-model="consent"
+        />仅为下方「生成建议」另行授权，将物品类型「{{
           item
         }}」发给配置的模型以选择核实项，不发送描述、图片、价格和账号。取消勾选仅在本地处理。</label
       >
     </p>
-    <p v-else>仅本地处理 · 暂无可用的模型提示</p>
+    <p v-else-if="!enabled">仅本地处理 · 暂无可用的模型提示</p>
     <div class="tools">
       <el-button
         type="primary"
@@ -242,7 +418,16 @@ onBeforeUnmount(() => {
     </div>
     <p role="status">{{ hint }} {{ msg }}</p>
     <div v-if="draft" class="compare">
-      <b>本地草稿 · 建议标签 {{ item || "待确认" }}</b>
+      <b
+        >{{
+          suggestion
+            ? suggestion.source === "REMOTE"
+              ? "云端模型草稿"
+              : "本机模型草稿"
+            : "本地草稿"
+        }}
+        · 建议标签 {{ suggestion?.category || item || "待确认" }}</b
+      >
       <p>
         需本人核实型号、规格、配件、维修和功能状态。{{
           ["显示器", "电脑", "键盘", "耳机"].includes(item)
@@ -252,6 +437,10 @@ onBeforeUnmount(() => {
               : "建议补齐尺寸和使用情况。"
         }}请保留原有瑕疵，未确认的信息留空。
       </p>
+      <p v-if="suggestion?.observation">
+        从图片推测，未采纳：{{ suggestion.observation }}
+      </p>
+      <p v-if="suggestion">需本人核实：{{ suggestion.verify }}</p>
       <p>已提供缺陷：{{ form.defects || "待补充" }}</p>
       <p>原标题：{{ form.title || "未填" }}</p>
       <el-input
@@ -326,6 +515,18 @@ onBeforeUnmount(() => {
   </details>
 </template>
 <style scoped>
+.ai-panel {
+  padding: 14px;
+  background: #fff;
+  border: 1px solid #b6d7ce;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+.ai-panel label {
+  display: block;
+  margin: 8px 0;
+}
+
 .help {
   background: #f3f8f6;
   border: 1px solid #cfe4de;

@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.Set;
 
@@ -55,9 +56,27 @@ public class AssistantModelClient {
     }
 
     Reply complete(List<Message> messages, int timeout, int tokens) {
+        return post(new Completion(model, messages, false, tokens), timeout);
+    }
+
+    Reply draft(String instructions, String text, String jpeg) {
+        Object content = jpeg.isEmpty() ? text : List.of(
+                Map.of("type", "text", "text", text),
+                Map.of("type", "image_url", "image_url", Map.of("url", "data:image/jpeg;base64," + jpeg)));
+        var payload = new java.util.HashMap<String, Object>();
+        payload.put("model", model);
+        payload.put("stream", false);
+        payload.put("max_tokens", 450);
+        if (model.startsWith("qwen3")) payload.put("enable_thinking", false);
+        payload.put("messages", List.of(Map.of("role", "system", "content", instructions),
+                Map.of("role", "user", "content", content)));
+        return post(payload, 18000);
+    }
+
+    private Reply post(Object request, int timeout) {
         HttpURLConnection connection = null;
         try {
-            byte[] payload = json.writeValueAsBytes(new Completion(model, messages, false, tokens));
+            byte[] payload = json.writeValueAsBytes(request);
             connection = (HttpURLConnection) endpoint.toURL().openConnection();
             connection.setInstanceFollowRedirects(false);
             connection.setConnectTimeout(3000);

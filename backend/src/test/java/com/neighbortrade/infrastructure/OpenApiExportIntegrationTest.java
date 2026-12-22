@@ -65,4 +65,16 @@ class OpenApiExportIntegrationTest {
         var upload=paths.path("/api/my/products/{productId}/images").path("post").path("responses");
         assertThat(upload.has("200")).isTrue();assertThat(upload.has("201")).isTrue();
     }
+
+    @Test void listingSchemasDoNotShadowMeetOrProductSuggestions() throws Exception {
+        var doc = contract();
+        var schemas = doc.at("/components/schemas");
+        assertThat(schemas.at("/Input/properties/challenge").isMissingNode()).isFalse();
+        assertThat(schemas.at("/Suggestion/properties/productId").isMissingNode()).isFalse();
+        assertThat(schemas.at("/ListingInput/properties/photoConsent/type").asText()).isEqualTo("boolean");
+        assertThat(schemas.at("/ListingSuggestion/properties/observation/type").asText()).isEqualTo("string");
+        var request = doc.path("paths").path("/api/assistant/listing/draft").path("post").path("requestBody");
+        assertThat(request.path("content").path("application/json").path("schema").path("$ref").asText())
+                .isEqualTo("#/components/schemas/ListingInput");
+    }
 }
