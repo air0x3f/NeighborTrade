@@ -1,0 +1,26 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+title 自然语言只生成草稿
+start
+:中文输入在当前页面解析;
+if (条件冲突或无效？) then (是)
+:提示手动修改;
+stop
+else (否)
+:展示条件及未应用项;
+endif
+if (本人确认？) then (是)
+if (换物？) then (是)
+:编辑意愿并选择本人商品;
+:主动保存才参与 V15 匹配;
+else (否)
+:调整分类、地区或移除标签;
+:应用筛选并查询可见商品;
+endif
+else (否)
+:保留现有操作;
+endif
+stop
+@enduml

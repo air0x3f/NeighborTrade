@@ -1,0 +1,23 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+title 辅助发布与出站边界
+actor 卖家
+participant "本地草稿" as D
+participant "建议适配层" as G
+participant "配置模型" as M
+participant "商品服务" as S
+卖家 -> D : 文字及图片对照
+D -> D : 规则整理、缺陷保留、真实分类
+opt 有文本配置、额度与本次同意
+D -> G : 物品类型枚举、同意标志
+G -> G : 校验、限流和熔断
+G -> M : 固定提示与类型枚举
+M --> G : topic 候选
+G --> D : 合法核实项或本地回退
+end
+卖家 -> D : 逐项采纳、修改或撤销
+卖家 -> S : 保存资料、提交审核
+note over S : 审核通过后仍需本人上架
+@enduml

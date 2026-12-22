@@ -1,0 +1,20 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+title 挂牌参考的固定分组
+start
+:当前公开分类与成色;
+:近九十天的公开可用出售品;
+:排除专属、占用、演示标记和越界价格;
+if (10 至 1000 条且至少 5 名卖家？) then (是)
+:计算四分位数与中位数;
+:只显示区间、样本档位和中位数;
+if (采纳？) then (是)
+:仅填写表单标价;
+endif
+else (否)
+:提示暂无可靠参考;
+endif
+stop
+@enduml

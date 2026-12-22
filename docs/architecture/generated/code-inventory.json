@@ -17,7 +17,8 @@
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\AssistantController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\AssistantConversation.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\AssistantModelClient.java",
-      "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\AssistantService.java"
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\AssistantService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\ListingAdvisor.java"
     ],
     "chat": [
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\chat\\ChatController.java",
@@ -76,6 +77,7 @@
     "product": [
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\CategoryController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\MyProductController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\PriceGuideController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\ProductImageController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\ProductImageManagementController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\ProductManagementController.java",
@@ -146,6 +148,7 @@
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\ImageFormatDetector.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\ImageValidationService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\LocalProductImageStorage.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\PriceGuideService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\ProductAuditService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\ProductImageAccessService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\service\\ProductImageCleanupService.java",
@@ -414,6 +417,16 @@
       "method": "POST",
       "path": "/api/assistant/chat",
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\AssistantController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/assistant/listing/status",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\ListingAdvisor.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/assistant/listing",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\assistant\\ListingAdvisor.java"
     },
     {
       "method": "POST",
@@ -894,6 +907,11 @@
       "method": "GET",
       "path": "/api/my/products",
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\MyProductController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/price-guide",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\PriceGuideController.java"
     },
     {
       "method": "GET",

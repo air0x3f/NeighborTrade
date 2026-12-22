@@ -5,12 +5,12 @@
 | 模块 | Java 文件数 |
 |---|---|
 | admin | 11 |
-| assistant | 4 |
+| assistant | 5 |
 | chat | 8 |
 | dispute | 15 |
 | negotiation | 12 |
 | notification | 11 |
-| product | 82 |
+| product | 84 |
 | reservation | 41 |
 | review | 13 |
 | user | 22 |
@@ -61,6 +61,8 @@
 | GET | /api/admin/cancellation-reviews/{id} | backend\src\main\java\com\neighbortrade\module\admin\controller\CancellationReviewController.java |
 | GET | /api/assistant/status | backend\src\main\java\com\neighbortrade\module\assistant\AssistantController.java |
 | POST | /api/assistant/chat | backend\src\main\java\com\neighbortrade\module\assistant\AssistantController.java |
+| GET | /api/assistant/listing/status | backend\src\main\java\com\neighbortrade\module\assistant\ListingAdvisor.java |
+| POST | /api/assistant/listing | backend\src\main\java\com\neighbortrade\module\assistant\ListingAdvisor.java |
 | POST | /api/chat/ticket | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
 | GET | /api/chat/settings | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
 | PUT | /api/chat/settings | backend\src\main\java\com\neighbortrade\module\chat\ChatController.java |
@@ -157,6 +159,7 @@
 | GET | /api/categories/tree | backend\src\main\java\com\neighbortrade\module\product\controller\CategoryController.java |
 | GET | /api/my/products/{productId} | backend\src\main\java\com\neighbortrade\module\product\controller\MyProductController.java |
 | GET | /api/my/products | backend\src\main\java\com\neighbortrade\module\product\controller\MyProductController.java |
+| GET | /api/my/price-guide | backend\src\main\java\com\neighbortrade\module\product\controller\PriceGuideController.java |
 | GET | /api/products/{productId}/images/{imageId} | backend\src\main\java\com\neighbortrade\module\product\controller\ProductImageController.java |
 | POST | /api/my/products/{productId}/images | backend\src\main\java\com\neighbortrade\module\product\controller\ProductImageManagementController.java |
 | GET | /api/my/products/{productId}/images/{imageId}/content | backend\src\main\java\com\neighbortrade\module\product\controller\ProductImageManagementController.java |
