@@ -51,13 +51,17 @@ public class AssistantModelClient {
     }
 
     public Reply complete(List<Message> messages) {
+        return complete(messages, 20000, 500);
+    }
+
+    Reply complete(List<Message> messages, int timeout, int tokens) {
         HttpURLConnection connection = null;
         try {
-            byte[] payload = json.writeValueAsBytes(new Completion(model, messages, false, 500));
+            byte[] payload = json.writeValueAsBytes(new Completion(model, messages, false, tokens));
             connection = (HttpURLConnection) endpoint.toURL().openConnection();
             connection.setInstanceFollowRedirects(false);
             connection.setConnectTimeout(3000);
-            connection.setReadTimeout(20000);
+            connection.setReadTimeout(timeout);
             connection.setRequestMethod("POST");
             connection.setRequestProperty("Content-Type", "application/json");
             connection.setRequestProperty("Accept", "application/json");

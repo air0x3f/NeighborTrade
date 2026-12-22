@@ -436,4 +436,23 @@ public class ProductReadRepository {
     public ProductDetailRow(Long id, Long sellerId, String sellerDisplayName, UserStatus sellerStatus, Long categoryId, String categoryCode, String categoryName, boolean categoryActive, String title, String description, BigDecimal price, ConditionCode conditionCode, String defects, String usageDescription, String repairHistory, String provinceCode, String cityCode, String districtCode, String locationText, AuditStatus auditStatus, ListingStatus listingStatus, LocalDateTime publishedAt, LocalDateTime delistedAt, LocalDateTime createdAt, LocalDateTime updatedAt, boolean hasActiveReservation, boolean hasCompletedReservation) { this(id, sellerId, sellerDisplayName, sellerStatus, categoryId, categoryCode, categoryName, categoryActive, title, description, price, conditionCode, defects, usageDescription, repairHistory, provinceCode, cityCode, districtCode, locationText, auditStatus, listingStatus, publishedAt, delistedAt, createdAt, updatedAt, hasActiveReservation, hasCompletedReservation, "SALE", null); }
 
     }
+    // Fixed public cohort. Never query offers, receipts, or member-only listings.
+    public List<BigDecimal> publicPrices(long category, ConditionCode condition) {
+        String sql = """
+                WITH cohort AS (
+                  SELECT p.price, p.seller_id FROM products p
+                  JOIN users s ON s.id=p.seller_id JOIN categories c ON c.id=p.category_id
+                  WHERE %s AND NOT %s AND p.members_only=0
+                  AND p.category_id=:category AND p.condition_code=:quality AND p.intent_type='SALE'
+                  AND p.price BETWEEN 1 AND 100000 AND p.published_at BETWEEN UTC_TIMESTAMP() - INTERVAL 90 DAY AND UTC_TIMESTAMP()
+                  AND LEFT(s.username,8)<>'demo_nt_' AND p.title NOT LIKE '%%演示%%'
+                  LIMIT 1001
+                )
+                SELECT price FROM cohort WHERE EXISTS (
+                  SELECT 1 FROM cohort HAVING COUNT(*) BETWEEN 10 AND 1000 AND COUNT(DISTINCT seller_id)>=5
+                ) ORDER BY price
+                """.formatted(ProductVisibilityPolicy.PUBLIC_VISIBILITY_SQL, ACTIVE_RESERVATION_EXISTS);
+        return jdbcTemplate.queryForList(sql, new MapSqlParameterSource("category", category)
+                .addValue("quality",condition.name()).addValue("activeStatuses",ReservationStatus.occupyingCodes()), BigDecimal.class);
+    }
 }
