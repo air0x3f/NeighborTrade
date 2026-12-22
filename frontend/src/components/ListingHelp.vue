@@ -8,7 +8,7 @@ import {
   watch,
 } from "vue";
 import { api, getSessionVersion } from "../core/api";
-import { compose, topics, itemName } from "../core/advice";
+import { compose, mergeDraft, topics, itemName } from "../core/advice";
 import type { Category } from "../core/models";
 type Draft = {
   title: string;
@@ -271,16 +271,9 @@ async function modelDraft() {
       title: data.title,
       categoryId: category?.id || props.form.categoryId,
       description: compose(
-        [
-          data.description,
-          original && !data.description.includes(original)
-            ? "本人补充：" + original
-            : "",
-        ]
-          .filter(Boolean)
-          .join("\n"),
+        mergeDraft(data.description, original),
         props.form.defects,
-        "分段",
+        style.value,
       ),
     };
     suggestion.value = data;

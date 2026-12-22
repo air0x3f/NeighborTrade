@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { topics, interpret, itemName, compose, swapDraft } from "./advice";
+import { topics, interpret, itemName, compose, mergeDraft, swapDraft } from "./advice";
 import { marketSearch } from "./market";
 const cases = {
   calibration: [
@@ -94,4 +94,16 @@ describe("R16.1 independent labels", () => {
     });
     expect(swapDraft("想换6件手机").errors.length).toBeGreaterThan(0);
   });
+});
+
+it("avoids repeating the same facts after punctuation changes", () => {
+  const text = "白色台灯，灯座有划痕。附充电线。";
+  expect(mergeDraft(text, "白色台灯，灯座有划痕，附充电线。")).toBe(text);
+  expect(mergeDraft(text, "白色台灯，灯座有划痕\n附充电线")).toBe(text);
+});
+it("keeps omitted damage, negation and decimal differences", () => {
+  expect(mergeDraft("无划痕", "划痕")).toContain("本人补充：划痕");
+  for (const original of ["台灯有划痕", "台灯不含线", "线长1.5米"]) {
+    expect(mergeDraft("台灯含线，线长15米", original)).toContain("本人补充：" + original);
+  }
 });

@@ -17,6 +17,15 @@ export const topics: Record<string, string> = {
 export function itemName(text: string) {
   return Object.keys(topics).find((x) => text.includes(x)) || "";
 }
+export function mergeDraft(generated: string, original: string) {
+  // Only ignore sentence separators. Keep numbers, qualifiers and defect wording intact.
+  const sentences = (s: string) =>
+    s.trim().replace(/[，。；\n]+/g, "。").replace(/。$/, "");
+  if (!original.trim() || sentences(generated) === sentences(original))
+    return generated;
+  return generated + "\n本人补充：" + original;
+}
+
 export function compose(text: string, defects: string, style: string) {
   const lines = text
     .trim()
