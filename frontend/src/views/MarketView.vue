@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IntentHelp from "../components/IntentHelp.vue";
 import ContactLink from "../components/ContactLink.vue";
 
 import PersonLink from "../components/PersonLink.vue";
@@ -153,6 +154,15 @@ onMounted(async () => {
     </div>
     <p>正在寻找，也许刚好有人闲置。</p>
   </section>
+  <IntentHelp
+    @search="
+      (v) => {
+        Object.assign(filters, marketSearch({}).filters, v);
+        area = [];
+        expanded = true;
+      }
+    "
+  />
   <form class="filter-panel market-filters" @submit.prevent="search">
     <SearchBox ref="box" v-model="filters.keyword" @choose="search" />
     <button

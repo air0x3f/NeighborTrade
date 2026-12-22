@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IntentHelp from "../components/IntentHelp.vue";
 import { ref, computed, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -238,6 +239,7 @@ function submit() {
     <el-alert v-if="error" :title="error" type="error" @close="error = ''" />
     <details :open="!wish.revision || !!route.query.demand">
       <summary>我能提供 · 我想得到</summary>
+      <IntentHelp swap @wish="(v) => Object.assign(wish, v)" />
       <el-form label-position="top" @submit.prevent="save">
         <el-form-item label="可提供的交换商品，最多五件">
           <el-select

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ListingHelp from "../components/ListingHelp.vue";
 import { activeIntent } from "../core/intent";
 import { ref, reactive, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -165,6 +166,7 @@ async function save() {
   <el-skeleton v-if="initializing" :rows="6" animated />
   <el-button v-else-if="!ready" @click="initialize">重新加载资料</el-button>
   <div v-else class="panel form-panel">
+    <ListingHelp :form="form" :categories="categories" :busy="busy" />
     <el-form :disabled="busy" label-position="top" @submit.prevent="save"
       ><div class="form-grid">
         <el-form-item label="物品名称" required class="span-2"

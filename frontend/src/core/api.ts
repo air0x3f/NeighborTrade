@@ -196,6 +196,7 @@ export async function api<T>(
   method = "GET",
   body?: unknown,
   extra?: Record<string, string>,
+  signal?: AbortSignal,
 ): Promise<T> {
   if (!path.startsWith("/api/") || path.startsWith("//"))
     throw new Error("Only same-origin API paths are allowed");
@@ -243,6 +244,7 @@ export async function api<T>(
       if (!("data" in envelope)) throw httpError(response.status);
       return envelope.data as T;
     },
+    signal,
   );
 }
 export async function pendingAvatar(
