@@ -86,6 +86,37 @@ class ListingDraftTest {
         }
     }
 
+    private static final String VISION = """
+        {"observation":"疑似黑色","category":"电脑办公","verify":"请确认接口"}
+        """;
+
+    @Test void visionIsReadOnlyWithOrWithoutUserText() throws Exception {
+        for (String brief : List.of("", "红色背包，背带有磨损")) {
+            var input = new ListingDraft.ListingInput(brief, "分段", true, true, image(32));
+            assertThat(input.message()).doesNotContain("背包", "分段");
+            assertThat(input.prompt()).doesNotContain("title", "description", "当前要求分段");
+            var result = ListingDraft.validate(mapper.readTree(VISION), input, "REMOTE");
+            assertThat(result.source()).isEqualTo("REMOTE");
+            assertThat(result.title()).isEmpty();
+            assertThat(result.description()).isEmpty();
+            assertThat(result.observation()).isEqualTo("疑似黑色");
+            assertThat(result.category()).isEqualTo("电脑办公");
+        }
+    }
+
+    @Test void rejectVisionCopyAndMalformedObservations() throws Exception {
+        var input = new ListingDraft.ListingInput("键盘", "精简", true, true, image(32));
+        for (var invalid : List.of(VALID.replace("键盘","图书"), VISION.replace("疑似黑色",""),
+                VISION.replace("电脑办公","不存在"), VISION.replace("observation","title"),
+                VISION.replace("verify","description"), VISION.replace("疑似黑色","保修"))) {
+            assertThat(ListingDraft.validate(mapper.readTree(invalid), input, "REMOTE")).isSameAs(ListingDraft.LOCAL);
+        }
+        var injected = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.readTree(VISION);
+        injected.put("title", "图书").put("description", "整组书籍");
+        assertThat(ListingDraft.validate(injected, input, "REMOTE")).isSameAs(ListingDraft.LOCAL);
+        assertThat(ListingDraft.validate(mapper.readTree(VISION), text, "REMOTE")).isSameAs(ListingDraft.LOCAL);
+    }
+
     @Test void compatibleHttpAndConsent() throws Exception {
         var received = new AtomicReference<JsonNode>();
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
@@ -93,7 +124,7 @@ class ListingDraftTest {
             var request = mapper.readTree(exchange.getRequestBody());
             received.set(request);
             var message = request.path("messages").get(1).get("content");
-            String response = message.isArray()?VALID.replace("\"\"","\"疑似黑色\""):VALID.replace("\"observation\":\"\",","");
+            String response = message.isArray()?VISION:VALID.replace("\"observation\":\"\",","");
             byte[] bytes = mapper.writeValueAsBytes(Map.of("choices", List.of(Map.of("message",Map.of("content",response)))));
             exchange.sendResponseHeaders(200,bytes.length);
             try(var output=exchange.getResponseBody()){output.write(bytes);}
@@ -110,7 +141,8 @@ class ListingDraftTest {
             assertThat(received.get().at("/messages/0/content").asText()).contains("四个字段").doesNotContain("observation");
             ReflectionTestUtils.setField(adviser,"vision",true);
             assertThat(adviser.generate(1,photo).observation()).isEqualTo("疑似黑色");
-            assertThat(received.get().at("/messages/0/content").asText()).contains("五个字段", "observation");
+            assertThat(received.get().at("/messages/0/content").asText()).contains("三个字符串字段", "observation");
+            assertThat(received.get().at("/messages/1/content/0/text").asText()).doesNotContain("键盘","分段");
             assertThat(received.get().at("/messages/1/content/1/image_url/url").asText()).startsWith("data:image/jpeg;base64,");
             assertThat(received.get().path("enable_thinking").asBoolean(true)).isFalse();
             assertThat(adviser.generate(1,text)).isSameAs(ListingDraft.LOCAL);

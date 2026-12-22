@@ -176,3 +176,15 @@ export function swapDraft(input: string) {
     },
   };
 }
+
+// Do not spread model output here. Even a legacy reply may include generated copy.
+export function readPhotoAdvice(data: {
+  category: string;
+  observation: string;
+  verify: string;
+}) {
+  const { category, observation, verify } = data;
+  if (![category, observation, verify].every((s) => typeof s === "string" && s.trim()))
+    return undefined;
+  return { category, observation, verify };
+}

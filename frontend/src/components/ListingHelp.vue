@@ -8,7 +8,7 @@ import {
   watch,
 } from "vue";
 import { api, getSessionVersion } from "../core/api";
-import { compose, mergeDraft, topics, itemName } from "../core/advice";
+import { compose, mergeDraft, readPhotoAdvice, topics, itemName } from "../core/advice";
 import type { Category } from "../core/models";
 type Draft = {
   title: string;
@@ -180,6 +180,10 @@ const vision = ref(false),
   allowText = ref(false),
   allowPhoto = ref(false);
 const suggestion = ref<ModelDraft>();
+const photoAdvice = ref<ReturnType<typeof readPhotoAdvice>>();
+watch(image, () => {
+  photoAdvice.value = undefined;
+});
 function invalidate() {
   cancel();
   allowText.value = false;
@@ -235,6 +239,7 @@ async function modelDraft() {
   const request = (active = new AbortController());
   const brief = text.value.trim().replace(/[\r\n]+/g, " ");
   const withPhoto = vision.value && allowPhoto.value && !!image.value;
+  if (withPhoto) photoAdvice.value = undefined;
   working.value = true;
   let prepared = false;
   try {
@@ -245,8 +250,8 @@ async function modelDraft() {
       "/api/assistant/listing/draft",
       "POST",
       {
-        brief,
-        style: style.value,
+        brief: withPhoto ? "" : brief,
+        style: withPhoto ? "精简" : style.value,
         consent: true,
         photoConsent: withPhoto,
         jpeg,
@@ -258,6 +263,16 @@ async function modelDraft() {
     if (data.source === "RULE") {
       hint.value =
         "模型未返回有效草稿。请检查隐私信息、调用额度或配置，仍可使用本地建议。";
+      return;
+    }
+    // Image output cannot enter the draft, form, undo stack or text-only prompt.
+    if (withPhoto) {
+      photoAdvice.value = readPhotoAdvice(data);
+      if (!photoAdvice.value) hint.value = "图片观察不完整，请自行核实。";
+      return;
+    }
+    if (data.observation?.trim()) {
+      hint.value = "文字回复含图片推测，未生成草稿。";
       return;
     }
     const category = props.categories.find(
@@ -347,20 +362,19 @@ onBeforeUnmount(() => {
     <section v-if="enabled" class="ai-panel">
       <strong>模型草稿 · 需本人核实</strong>
       <p>
-        仅发送上方补充文字（最多 300
-        字）和整理风格。请删除联系方式、地址、报价和其他私人资料。调用可能计费。
+        文字草稿仅发送补充文字（最多 300 字）和风格。图片观察仅发送图片副本，不读取文字草稿。两项分别调用，可能计费。请先删除私人资料。
       </p>
       <label
         ><input
           type="checkbox"
           v-model="allowText"
-        />同意将上方文字和风格发送给配置的模型用于本次起草</label
+        />同意按所选方式调用模型一次</label
       >
       <label v-if="vision && image"
         ><input
           type="checkbox"
           v-model="allowPhoto"
-        />同时发送图片副本。我有权使用该图，已检查无人脸、票据、地址或隐私文字</label
+        />本次仅发送图片副本。我有权使用该图，已检查无人脸、票据、地址或隐私文字</label
       >
       <el-button
         :disabled="
@@ -368,12 +382,20 @@ onBeforeUnmount(() => {
           working ||
           !allowText ||
           (!text.trim() && !allowPhoto) ||
-          text.trim().length > 300
+          (!allowPhoto && text.trim().length > 300)
         "
         @click="modelDraft"
-        >{{ allowPhoto ? "生成图文草稿" : "生成文字草稿" }}</el-button
+        >{{ allowPhoto ? "查看图片推测" : "生成文字草稿" }}</el-button
       >
     </section>
+    <aside v-if="photoAdvice" class="photo-advice" aria-live="polite">
+      <strong>图片推测 · 仅供核实</strong>
+      <p>{{ photoAdvice.observation }}</p>
+      <p>可能的分类：{{ photoAdvice.category }}，请核实后手动选择。</p>
+      <p>待核实：{{ photoAdvice.verify }}</p>
+      <p>以上内容不会填入商品或文字草稿。请在上方自行填写已确认的事实。</p>
+      <el-button @click="photoAdvice = undefined">关闭图片推测</el-button>
+    </aside>
     <p v-if="enabled && item">
       <label
         ><input
@@ -429,9 +451,6 @@ onBeforeUnmount(() => {
               ? "建议补齐版次和笔记情况。"
               : "建议补齐尺寸和使用情况。"
         }}请保留原有瑕疵，未确认的信息留空。
-      </p>
-      <p v-if="suggestion?.observation">
-        从图片推测，未采纳：{{ suggestion.observation }}
       </p>
       <p v-if="suggestion">需本人核实：{{ suggestion.verify }}</p>
       <p>已提供缺陷：{{ form.defects || "待补充" }}</p>
@@ -550,6 +569,13 @@ img {
 }
 .tools button {
   margin: 0;
+}
+.photo-advice {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--el-color-warning);
+  background: var(--el-color-warning-light-9);
+  overflow-wrap: anywhere;
 }
 .compare {
   background: white;
