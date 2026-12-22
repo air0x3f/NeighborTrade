@@ -8,7 +8,7 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import { api, asId } from "../core/api";
 import { ownedProducts } from "../core/owned-products";
 import { auth } from "../core/auth";
-import { date, errorText, intentLabel } from "../core/display";
+import { date, errorText, intentLabel, conditions } from "../core/display";
 import type { Id, Product, Page, Photo } from "../core/models";
 import SecureImage from "../components/SecureImage.vue";
 import StateTag from "../components/StateTag.vue";
@@ -304,7 +304,7 @@ watch(
       <section v-for="s in record.snapshots" :key="s.id" class="panel">
         <p class="muted">
           {{ s.side === "OFFERED" ? "提案人提供的物品" : "对方提供的物品" }} ·
-          提案时快照 · {{ s.conditionCode }}
+          提案时快照 · {{ conditions[s.conditionCode] || "未注明" }}
         </p>
         <h2>{{ s.title }}</h2>
         <p v-if="record.status === 'OFFERED'">

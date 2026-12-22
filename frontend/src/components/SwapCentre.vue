@@ -4,7 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { api, getSessionVersion } from "../core/api";
 
-import { errorText } from "../core/display";
+import { errorText, conditions } from "../core/display";
 import type { Category } from "../core/models";
 import ContactLink from "./ContactLink.vue";
 import { validSet, filterCards } from "../core/swap";
@@ -71,7 +71,14 @@ const methods: [string, string][] = [
   ["MEET", "面交"],
   ["MAIL", "邮寄"],
 ];
-const quality = ["不限", "较旧", "一般", "良好", "近新", "全新"];
+const quality = [
+  "不限",
+  conditions.POOR,
+  conditions.FAIR,
+  conditions.GOOD,
+  conditions.LIKE_NEW,
+  conditions.NEW,
+];
 function flatten(items: Category[]): Category[] {
   return items.flatMap((x) => [x, ...flatten(x.children || [])]);
 }
@@ -337,7 +344,8 @@ function submit() {
             <div v-for="p in list" :key="p.id" class="piece">
               <el-checkbox :value="p.id">{{ p.title }}</el-checkbox>
               <p>
-                {{ p.conditionCode }} · {{ p.defects || "未填写缺陷" }} ·
+                {{ conditions[p.conditionCode] || "未注明" }} ·
+                {{ p.defects || "未填写缺陷" }} ·
                 {{ p.exchangeTerms }}
               </p>
             </div> </el-checkbox-group
