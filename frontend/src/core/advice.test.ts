@@ -76,6 +76,8 @@ describe("R16.1 independent labels", () => {
   it.each([
     "500至10元鼠标",
     "拒绝面交键盘",
+    "-30元以内键盘",
+    "至少10元以内耳机",
     "免费100元以上耳机",
     "1.234元以内吉他",
     "面交邮寄手机",
@@ -83,7 +85,7 @@ describe("R16.1 independent labels", () => {
     "",
   ])("reject %s", (s) => expect(interpret(s).errors.length).toBeGreaterThan(0));
   it("limits", () => {
-    expect(interpret("同城近九天耳机").notes.length).toBeGreaterThan(0);
+    expect(interpret("同城近九天耳机").notes.length).toBe(2);
     expect(swapDraft("想换两件九成新耳机，可以面交").draft).toEqual({
       keywords: "耳机",
       minimum: 4,

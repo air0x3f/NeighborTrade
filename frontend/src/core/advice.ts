@@ -75,13 +75,13 @@ export function interpret(input: string) {
       notes.push(x + "需要手动选择地区或社区，未使用定位");
       return "";
     })
-    .replace(/近(\d+|三十|[一三七])天(?:发布)?/g, (x, n) => {
+    .replace(/近(\d+|三十|[一二三四五六七八九十])天(?:发布)?/g, (x, n) => {
       const d = ranges[n] || n;
       if (["1", "3", "7", "30"].includes(d)) set("publishedDays", d);
       else notes.push("未应用：" + x);
       return "";
     });
-  if (/\d\s*(万|千|美元|美金)|-\d+元$/.test(s) && !/\d-\d+元$/.test(s))
+  if (/\d\s*(万|千|美元|美金)|(?:^|[^0-9\s])\s*-\s*\d+元|^\s*-\d+/.test(s))
     errors.push("请用非负人民币元填写金额");
   function money(k: string, v: string) {
     if (!/^\d{1,8}(\.\d{1,2})?$/.test(v))
@@ -97,6 +97,13 @@ export function interpret(input: string) {
     .replace(
       /(至少|不低于|最多|不超过|低于|高于)?\s*([\d.]+)\s*元\s*(以内|以下|以上|起)?/g,
       (x, a, n, b) => {
+        if (
+          ((a === "至少" || a === "不低于" || a === "高于") &&
+            (b === "以内" || b === "以下")) ||
+          ((a === "最多" || a === "不超过" || a === "低于") &&
+            (b === "以上" || b === "起"))
+        )
+          errors.push("金额方向冲突");
         if (!a && !b) {
           notes.push("未指定上下限，请确认金额");
           return "";
@@ -119,6 +126,8 @@ export function interpret(input: string) {
   s = s.replace(/可以|支持|想要|我想找|我想换|求换|[的、,。;，\s]/g, "");
   if (s.length > 100) errors.push("关键词过长");
   if (s) raw.keyword = s;
+  if (/包邮|保修|自取|附近|公里|小时/.test(s))
+    notes.push("未支持的条件仅作为关键词保留，请核对");
   const allowed = marketSearch(raw).filters;
   const values = Object.fromEntries(
     Object.entries(allowed).filter(([k, v]) => raw[k] && v === raw[k]),

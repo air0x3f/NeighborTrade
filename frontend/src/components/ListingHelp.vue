@@ -23,7 +23,7 @@ const text = ref(""),
   working = ref(false),
   waiting = ref(false);
 const draft = ref<Draft>(),
-  history = ref<Draft[]>([]),
+  history = ref<Partial<Draft>[]>([]),
   guide = ref<{ band: string; lower: number; median: number; upper: number }>(),
   msg = ref("");
 const source = computed(() =>
@@ -46,6 +46,10 @@ function reset() {
 }
 watch([text, style, () => props.form.defects], reset);
 watch(consent, cancel);
+watch(item, () => {
+  consent.value = false;
+  cancel();
+});
 watch(
   [
     () => props.form.categoryId,
@@ -78,14 +82,20 @@ function snapshot(): Draft {
 }
 function accept<K extends keyof Draft>(key: K, value: Draft[K]) {
   if (session !== getSessionVersion() || props.busy) return;
-  history.value.push(snapshot());
+  history.value.push({ [key]: props.form[key] });
   Object.assign(props.form, { [key]: value });
 }
 async function generate() {
   cancel();
   const raw =
-    [props.form.description, text.value].filter(Boolean).join("\n") ||
-    props.form.title;
+    [
+      props.form.description,
+      text.value && !props.form.description.includes(text.value)
+        ? text.value
+        : "",
+    ]
+      .filter(Boolean)
+      .join("\n") || props.form.title;
   const match = props.categories.find((c) =>
     c.name.trim().endsWith(topics[item.value] || "未匹配"),
   );
@@ -224,7 +234,7 @@ onBeforeUnmount(() => {
         v-if="history.length"
         :disabled="busy"
         @click="
-          Object.assign(form, history[0]);
+          for (const prior of history.reverse()) Object.assign(form, prior);
           history = [];
         "
         >恢复原稿</el-button
@@ -234,7 +244,13 @@ onBeforeUnmount(() => {
     <div v-if="draft" class="compare">
       <b>本地草稿 · 建议标签 {{ item || "待确认" }}</b>
       <p>
-        需本人核实型号、规格、配件、维修和功能状态。请保留原有瑕疵，未确认的信息留空。
+        需本人核实型号、规格、配件、维修和功能状态。{{
+          ["显示器", "电脑", "键盘", "耳机"].includes(item)
+            ? "建议补齐接口和连接方式。"
+            : item === "书籍"
+              ? "建议补齐版次和笔记情况。"
+              : "建议补齐尺寸和使用情况。"
+        }}请保留原有瑕疵，未确认的信息留空。
       </p>
       <p>已提供缺陷：{{ form.defects || "待补充" }}</p>
       <p>原标题：{{ form.title || "未填" }}</p>
