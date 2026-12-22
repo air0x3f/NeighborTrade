@@ -11,7 +11,7 @@
 | negotiation | 12 |
 | notification | 11 |
 | product | 82 |
-| reservation | 39 |
+| reservation | 41 |
 | review | 13 |
 | user | 22 |
 
@@ -233,6 +233,7 @@
 | POST | /api/exchanges/{id}/withdraw | backend\src\main\java\com\neighbortrade\module\reservation\controller\ExchangeController.java |
 | GET | /api/reservations/{id}/exchange | backend\src\main\java\com\neighbortrade\module\reservation\controller\ExchangeController.java |
 | GET | /api/exchanges/{id}/snapshots/{snapshot}/images/{image}/content | backend\src\main\java\com\neighbortrade\module\reservation\controller\ExchangeController.java |
+| POST | /api/exchanges/sets | backend\src\main\java\com\neighbortrade\module\reservation\controller\ExchangeController.java |
 | POST | /api/reservations | backend\src\main\java\com\neighbortrade\module\reservation\controller\ReservationController.java |
 | GET | /api/reservations/{reservationId} | backend\src\main\java\com\neighbortrade\module\reservation\controller\ReservationController.java |
 | GET | /api/reservations/{reservationId}/snapshot-images/{imageId}/content | backend\src\main\java\com\neighbortrade\module\reservation\controller\ReservationController.java |
@@ -240,6 +241,12 @@
 | POST | /api/reservations/{reservationId}/withdraw | backend\src\main\java\com\neighbortrade\module\reservation\controller\ReservationController.java |
 | POST | /api/seller/reservations/{reservationId}/accept | backend\src\main\java\com\neighbortrade\module\reservation\controller\SellerReservationController.java |
 | POST | /api/seller/reservations/{reservationId}/reject | backend\src\main\java\com\neighbortrade\module\reservation\controller\SellerReservationController.java |
+| GET | /api/my/swaps/totals | backend\src\main\java\com\neighbortrade\module\reservation\controller\SwapController.java |
+| GET | /api/my/swaps/stock | backend\src\main\java\com\neighbortrade\module\reservation\controller\SwapController.java |
+| GET | /api/my/swaps/wish | backend\src\main\java\com\neighbortrade\module\reservation\controller\SwapController.java |
+| POST | /api/my/swaps/wish | backend\src\main\java\com\neighbortrade\module\reservation\controller\SwapController.java |
+| GET | /api/my/swaps | backend\src\main\java\com\neighbortrade\module\reservation\controller\SwapController.java |
+| POST | /api/my/swaps/{key}/{action} | backend\src\main\java\com\neighbortrade\module\reservation\controller\SwapController.java |
 | POST | /api/reservations/{reservationId}/trade-arrangements | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeArrangementController.java |
 | GET | /api/reservations/{reservationId}/trade-arrangements | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeArrangementController.java |
 | GET | /api/trade-arrangements/{id} | backend\src\main\java\com\neighbortrade\module\reservation\controller\TradeArrangementController.java |

@@ -2059,6 +2059,98 @@ paths:
           description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
       security:
       - bearerAuth: []
+  /api/my/swaps/{key}/{action}:
+    post:
+      tags:
+      - swap-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Swap_feedback
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: action
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: after
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/swaps/wish:
+    get:
+      tags:
+      - swap-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Swap_wish
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseWish'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - swap-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Swap_update
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Wish'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseWish'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
   /api/my/searches:
     get:
       tags:
@@ -2712,6 +2804,35 @@ paths:
         schema:
           type: integer
           format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/exchanges/sets:
+    post:
+      tags:
+      - exchange-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Exchange_propose
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetOffer'
+        required: true
       responses:
         '200':
           description: OK
@@ -5938,6 +6059,96 @@ paths:
           type: integer
           format: int32
           default: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/swaps:
+    get:
+      tags:
+      - swap-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Swap_cards
+      parameters:
+      - name: after
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseResults'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/swaps/totals:
+    get:
+      tags:
+      - swap-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Swap_totals
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/my/swaps/stock:
+    get:
+      tags:
+      - swap-controller
+      description: 角色门禁：hasRole('USER')；数据归属和状态约束仍由应用服务验证。
+      operationId: Swap_stock
+      parameters:
+      - name: seller
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: before
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
       responses:
         '200':
           description: OK
@@ -9341,6 +9552,59 @@ components:
         timestamp:
           type: string
           format: date-time
+    Wish:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            type: integer
+            format: int64
+        categories:
+          type: array
+          items:
+            type: integer
+            format: int64
+        keywords:
+          type: string
+        prefer:
+          type: string
+        area:
+          type: string
+        minimum:
+          type: integer
+          format: int32
+        mode:
+          type: string
+        count:
+          type: integer
+          format: int32
+        combine:
+          type: boolean
+        whole:
+          type: boolean
+        enabled:
+          type: boolean
+        subscribe:
+          type: boolean
+        demand:
+          type: integer
+          format: int64
+        revision:
+          type: integer
+          format: int64
+    ApiResponseWish:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Wish'
+        timestamp:
+          type: string
+          format: date-time
     Term:
       type: object
       properties:
@@ -9538,6 +9802,31 @@ components:
         idempotencyKey:
           minLength: 1
           pattern: '[0-9a-fA-F-]{36}'
+          type: string
+    SetOffer:
+      type: object
+      properties:
+        give:
+          type: array
+          items:
+            type: integer
+            format: int64
+        take:
+          type: array
+          items:
+            type: integer
+            format: int64
+        message:
+          type: string
+        preference:
+          type: string
+        hours:
+          type: integer
+          format: int32
+        previous:
+          type: integer
+          format: int64
+        key:
           type: string
     Draft:
       type: object
@@ -10990,6 +11279,60 @@ components:
         total:
           type: integer
           format: int64
+    ApiResponseResults:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Results'
+        timestamp:
+          type: string
+          format: date-time
+    Card:
+      type: object
+      properties:
+        fingerprint:
+          type: string
+        peer:
+          type: integer
+          format: int64
+        give:
+          type: array
+          items:
+            type: integer
+            format: int64
+        take:
+          type: array
+          items:
+            type: integer
+            format: int64
+        reason:
+          type: string
+        score:
+          type: integer
+          format: int32
+        mutual:
+          type: boolean
+        saved:
+          type: boolean
+        mode:
+          type: string
+    Results:
+      type: object
+      properties:
+        cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/Card'
+        next:
+          type: integer
+          format: int64
+        scanned:
+          type: integer
+          format: int32
     ApiResponsePageResponseReviewResponse:
       type: object
       properties:

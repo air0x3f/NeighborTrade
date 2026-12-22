@@ -163,6 +163,7 @@
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\ExchangeController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\ReservationController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\SellerReservationController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\SwapController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\TradeArrangementController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\TradeCoordinationController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\domain\\TradeArrangementTerms.java",
@@ -195,6 +196,7 @@
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\ReservationSnapshotImageService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\ReservationTaskAdapter.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\ReservationTransactionRetry.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\SwapMatcher.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\TradeArrangementService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\service\\WaitlistService.java"
     ],
@@ -1275,6 +1277,11 @@
     },
     {
       "method": "POST",
+      "path": "/api/exchanges/sets",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\ExchangeController.java"
+    },
+    {
+      "method": "POST",
       "path": "/api/reservations",
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\ReservationController.java"
     },
@@ -1307,6 +1314,36 @@
       "method": "POST",
       "path": "/api/seller/reservations/{reservationId}/reject",
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\SellerReservationController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/swaps/totals",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\SwapController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/swaps/stock",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\SwapController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/swaps/wish",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\SwapController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/my/swaps/wish",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\SwapController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/my/swaps",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\SwapController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/my/swaps/{key}/{action}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\reservation\\controller\\SwapController.java"
     },
     {
       "method": "POST",

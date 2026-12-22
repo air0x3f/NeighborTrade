@@ -1,0 +1,20 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+title V15 两个组合争用同一件商品
+actor 甲
+actor 乙
+participant 交易服务
+database MySQL
+甲 -> 交易服务 : 接受提案一
+交易服务 -> MySQL : 按商品 ID 升序锁全组
+乙 -> 交易服务 : 接受部分重叠的反向提案
+交易服务 -> MySQL : 同序等待冲突商品
+交易服务 -> MySQL : 复核提案、候补、版本和双方资格
+交易服务 -> MySQL : 建立全部预约、关联快照、写入 Outbox
+交易服务 -> MySQL : 提交，释放锁
+交易服务 --> 甲 : 返回主预约
+交易服务 -> MySQL : 发现有效占用，回滚第二笔
+交易服务 --> 乙 : 冲突，重新选件
+@enduml

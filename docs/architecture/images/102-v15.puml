@@ -1,0 +1,43 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+title V15 换物偏好与履约实体
+entity users
+entity swap_wishes {
+* user_id
+revision
+demand_id
+criteria
+}
+entity swap_choices {
+* user_id
+* product_id
+revision
+}
+entity swap_feedback
+entity exchange_proposals {
+* id
+previous_id
+chain_id
+turn
+first_reservation_id
+second_reservation_id
+}
+entity exchange_snapshots {
+* id
+proposal_id
+product_id
+leg_id
+}
+users ||--o| swap_wishes
+users ||--o{ swap_feedback
+demands |o--o{ swap_wishes
+swap_wishes ||--o{ swap_choices
+products ||--o{ swap_choices
+products ||--o{ exchange_snapshots
+exchange_proposals ||--|{ exchange_snapshots
+exchange_proposals |o--o| exchange_proposals : 前版
+exchange_snapshots |o--o| reservations : 接受后
+reservations ||--o| reservation_snapshots
+@enduml
