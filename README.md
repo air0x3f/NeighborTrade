@@ -2,30 +2,30 @@
 
 交付文件统一放在本项目根目录的 `交付资料` 文件夹；先看其中 `00-文件导航.md`。详见[文件目录说明](docs/delivery/文件目录说明.md)。后续工作全部在本项目目录下进行。
 
-S26051405 孙鹏 · 个人项目。当前版本 **V14**，Flyway V16。[校园社区、附近商品与面交核销](docs/architecture/v14.md)。[交付方式与历史分页](docs/architecture/v13r1.md)。新增正式出价和多轮还价、组合优惠、求购求换、成交快照、凭证和议价分析。沿用私聊、图片与商品卡片、交易进度、跨端同步、聊天举报和案件举证。[双用户演示](docs/user/双用户演示.md) · [通信协议](docs/api/websocket-protocol-v12.md) · [性能实测](docs/quality/v13r1-concurrency-report.md)。可从商品详情进入卖家主页，关注上新，在交易完成后进行双盲评价、回复和追加。头像先审后公开，私人资料与治理记录独立保留。保留 V11-B 的商品发现、互动和经营分析能力。
+S26051405 孙鹏 · 个人项目。当前版本 **V15**，Flyway V17。[双向匹配与多件换物](docs/architecture/v15.md)。[校园社区、附近商品与面交核销](docs/architecture/v14.md)。[交付方式与历史分页](docs/architecture/v13r1.md)。新增正式出价和多轮还价、组合优惠、求购求换、成交快照、凭证和议价分析。沿用私聊、图片与商品卡片、交易进度、跨端同步、聊天举报和案件举证。[双用户演示](docs/user/双用户演示.md) · [通信协议](docs/api/websocket-protocol-v12.md) · [性能实测](docs/quality/v13r1-concurrency-report.md)。可从商品详情进入卖家主页，关注上新，在交易完成后进行双盲评价、回复和追加。头像先审后公开，私人资料与治理记录独立保留。保留 V11-B 的商品发现、互动和经营分析能力。
 
 本项目于 2026-12-13 首次纳入 Git。克隆后从本页的启动命令开始，交付资料另行提供。[版本管理与核验方法](docs/delivery/Git版本核验.md)
 
-已实现：出售/赠送/交换独立选择与筛选、商品图片和审核、普通预约、完整一件换一件、不可变快照、版本化约定、协商取消、双方完成与评价、站内通知、案件举证与责任决定、申诉/新证据多轮复审、处罚独立复核、账号关联人工审查及受限账号救济。已完成物品可复制文字资料为新ID草稿，重新审核上架，原历史保留。
+已实现：出售/赠送/交换独立选择与筛选、商品图片和审核、普通预约、一换一和多件换物、不可变快照、版本化约定、协商取消、双方完成与评价、站内通知、案件举证与责任决定、申诉/新证据多轮复审、处罚独立复核、账号关联人工审查及受限账号救济。已完成物品可复制文字资料为新ID草稿，重新审核上架，原历史保留。
 
 V10 追加商品候补、线下交接日程防冲突、签到和未到场复核、同卖家组合预约，以及案件领取与转交。见 [V10 架构补充](docs/architecture/trade-coordination-v10.md)。
 
-## 启动 V14
+## 启动 V15
 
 启动 Docker Desktop 的 Linux 容器引擎，在本仓库根目录的 PowerShell 运行以下两行。要求 Python 3.10+，首次构建需要网络。
 
 ```powershell
-python scripts/v14.py up
-python scripts/v14.py status
+python scripts/v15.py up
+python scripts/v15.py status
 ```
 
-打开 [邻里易物](http://127.0.0.1:18015/)。如有端口冲突，以脚本输出和 .secrets/v14/port 为准。原 18024 保留给 V13-R1。原 18014 继续使用原 V13 源码。全新部署可执行一次 `python scripts/v14.py demo`，本机凭据仅见 `.secrets/v14/demo-accounts.json`。停止使用 `python scripts/v14.py stop`，数据继续保留。旧版 18013 配套 v12.0.0，18012 仅配套 v11.3.0，18011 仅配套 v11.2.0 源码运行，不要把本版接入旧卷。
+打开 [邻里易物](http://127.0.0.1:18016/)。如有端口冲突，以脚本输出和 .secrets/v15/port 为准。原 18015 保留给 V14。原 18024 保留给 V13-R1。原 18014 继续使用原 V13 源码。全新部署可执行一次 `python scripts/v15.py demo`，本机凭据仅见 `.secrets/v15/demo-accounts.json`。停止使用 `python scripts/v15.py stop`，数据继续保留。旧版 18013 配套 v12.0.0，18012 仅配套 v11.3.0，18011 仅配套 v11.2.0 源码运行，不要把本版接入旧卷。
 
 ## 当前验证
 
-- 真实 MySQL 8.4.13 升级与全新迁移均到 V16。85 表，870 列，190 外键，262 个 CHECK，15 个生成列。运行时 OpenAPI 201 条路径、231 个操作。
-- [验收矩阵](docs/quality/v14-acceptance-checklist.md) · [浏览器记录与截图](docs/quality/v14-verification.md) · [测试统计](docs/quality/v14-regression-report.md) · [可见性矩阵](docs/architecture/v14.md)
-- [版本交接](docs/delivery/V14交接.md) · [架构专题](docs/architecture/v14.md) · [数据字典](docs/architecture/数据字典-全部85表.md) · [接口](docs/api/v14.md) · [迭代规划](docs/roadmap/PROJECT_ROADMAP.md) · [变更](CHANGELOG.md)
+- 真实 MySQL 8.4.13 升级与全新迁移均到 V17。88 表，893 列，197 外键，265 个 CHECK，15 个生成列。运行时 OpenAPI 207 条路径、238 个操作。
+- [验收矩阵](docs/quality/v15-acceptance-checklist.md) · [浏览器记录与截图](docs/quality/v15-verification.md) · [测试统计](docs/quality/v15-regression-report.md) · [可见性矩阵](docs/architecture/v14.md)
+- [版本交接](docs/delivery/V15交接.md) · [架构专题](docs/architecture/v15.md) · [数据字典](docs/architecture/数据字典-全部88表.md) · [接口](docs/api/v15.md) · [迭代规划](docs/roadmap/PROJECT_ROADMAP.md) · [变更](CHANGELOG.md)
 - [上一版 V11-C](docs/delivery/V11-C交接.md) · [V11-B](docs/delivery/V11-B交接.md)
 - 历史记录按版本留存，见 [V11-A](docs/quality/v11a-ui-polish.md)、[12 月 13 日验证](docs/quality/2026-12-13-verification.md)、[V10](docs/quality/trade-coordination-verification.md)。
 

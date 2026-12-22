@@ -1,5 +1,9 @@
 # 本地部署与验证
 
+## V15 · 本机独立栈
+
+Docker Linux 引擎启动后在项目根目录执行 python scripts/v15.py up，随后 demo 和 status。独立项目 neighbortrade-v15，默认回环端口 18016，冲突时采用 .secrets/v15/port。停止用 python scripts/v15.py stop，保留卷。[数据库恢复](../database/v15.md)。
+
 ## V14 · 隔离部署
 
 在根目录执行 python scripts/v14.py up，随后 demo 和 status。独立项目 neighbortrade-v14，首选回环 18015。stop 保留卷。升级与回退见[数据库操作](../database/v14.md)。旧版本端口仅服务对应代码。
