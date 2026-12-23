@@ -151,8 +151,10 @@ async function load() {
   };
   data = await api("/api/ops/" + path[key]);
   if (!current() || key !== tab.value) return;
-  if (key === "数据概览") board.value = data;
-  else if (key === "审核待办") queue.value = data;
+  if (key === "数据概览") {
+    board.value = data;
+    applied.value = JSON.stringify(args());
+  } else if (key === "审核待办") queue.value = data;
   else if (key === "运行健康") health.value = data;
   else if (key === "分类维护") catalog.value = data;
   else list.value = data;
@@ -172,13 +174,17 @@ async function options() {
   spots.value = await all("/api/spaces/spots");
 }
 function switchTab(t: string, p = 0) {
+  if (busy.value) return;
   tab.value = t;
   page.value = p;
   chosen.value = [];
   feedback.value = [];
   list.value = [];
   remember();
-  void run(load);
+  void run(async () => {
+    await load();
+    if (t === "内容运营" || t === "数据概览") await options();
+  });
 }
 onMounted(() =>
   run(async () => {
@@ -189,6 +195,7 @@ onMounted(() =>
 const applied = ref(JSON.stringify(args()));
 const stale = computed(() => applied.value !== JSON.stringify(args()));
 function refresh(days?: number) {
+  if (busy.value) return;
   if (days) Object.assign(filter, windowDays(days));
   remember();
   void run(async () => {
@@ -395,8 +402,7 @@ function decide(x: Row, action: string) {
           <section class="cards">
             <template v-for="(caption, key) in metrics" :key="key">
               <article v-if="key in board.current.values">
-                <small>{{ caption }}</small
-                ><strong>{{
+                <small>{{ caption }}</small><strong>{{
                   board.current.values[key] ?? "样本受限或无数据"
                 }}</strong
                 ><small>前期 {{ board.previous.values[key] ?? "—" }}</small>
@@ -436,10 +442,11 @@ function decide(x: Row, action: string) {
                 :key="x.dayKey"
                 class="trend"
               >
-                <span>{{ x.dayKey }}</span
-                ><meter min="0" :max="peak" :value="x.completed" /><b>{{
-                  x.completed
-                }}</b>
+                <span>{{ x.dayKey }}</span><meter
+                  min="0"
+                  :max="peak"
+                  :value="x.completed"
+                /><b>{{ x.completed }}</b>
               </div>
             </article>
             <article>
@@ -477,8 +484,10 @@ function decide(x: Row, action: string) {
         ><section class="cards">
           <template v-for="(x, k) in links" :key="k"
             ><article v-if="k in queue">
-              <strong>{{ queue[k] }}</strong
-              ><button v-if="k === 'reports'" @click="switchTab('违规举报')">
+              <strong>{{ queue[k] }}</strong><button
+                v-if="k === 'reports'"
+                @click="switchTab('违规举报')"
+              >
                 违规举报 ›</button
               ><RouterLink v-else :to="x[1]!">{{ x[0] }} ›</RouterLink>
             </article></template

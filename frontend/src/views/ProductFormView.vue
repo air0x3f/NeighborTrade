@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ListingHelp from "../components/ListingHelp.vue";
 import { activeIntent } from "../core/intent";
-import { ref, reactive, onMounted } from "vue";
+import { ref, reactive, onMounted, onBeforeUnmount } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import { api } from "../core/api";
@@ -100,6 +100,18 @@ async function initialize() {
     initializing.value = false;
   }
 }
+async function refreshCatalog() {
+  if (initializing.value) return;
+  try {
+    const fresh = flatten(await api<Category[]>("/api/categories/tree"));
+    if (JSON.stringify(fresh) !== JSON.stringify(categories.value))
+      categories.value = fresh;
+  } catch {
+    ElMessage.warning("分类更新失败，请刷新后核对分类");
+  }
+}
+onMounted(() => window.addEventListener("focus", refreshCatalog));
+onBeforeUnmount(() => window.removeEventListener("focus", refreshCatalog));
 onMounted(initialize);
 async function save() {
   if (busy.value || !ready.value) return;

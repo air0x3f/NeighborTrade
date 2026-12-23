@@ -77,6 +77,9 @@ class OperationsIntegrationTest {
         var r=cmd("REPORT",target.id(),0).put("kind","USER").put("reason","描述");
         long id=service.execute(u,r);
         assertEquals(id,service.execute(u,r));
+        var reordered=r.deepCopy();
+        reordered.set("action",reordered.remove("action"));
+        assertEquals(id,service.execute(u,reordered));
         assertThrows(ApiException.class,()->service.execute(u,r.deepCopy().put("reason","修改")));
         assertThrows(ApiException.class,()->service.execute(u,r.deepCopy().put("key",UUID.randomUUID().toString())));
         assertTrue(service.reports(target,false,0).isEmpty());

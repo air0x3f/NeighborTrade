@@ -64,14 +64,23 @@ public class OperationsService {
     @Transactional(isolation=Isolation.READ_COMMITTED)
     public long execute(AuthenticatedUser u,JsonNode data){
         String action=field(data,"action",32), key=field(data,"key",36);
-        valid(key.matches("[0-9a-fA-F-]{36}"));
+        valid(key.matches("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"));
         permission(u,action);
         long actor=u.id(),target=number(data,"id"),version=number(data,"version");
-        String hash=digest(data);
+        // Key order is not part of the command. All supported payloads are flat.
+        var canonical=com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+        var names=new TreeSet<String>();
+        data.fieldNames().forEachRemaining(names::add);
+        for(String name:names){
+            valid(data.get(name).isValueNode());
+            canonical.set(name,data.get(name));
+        }
+        String hash=digest(canonical);
         one("SELECT id FROM users WHERE id=? FOR UPDATE",actor);
         var history=db.queryForList("SELECT fingerprint,result_id FROM ops_commands WHERE actor=? AND request_id=?",actor,key);
         if(!history.isEmpty()){
-            check(hash.equals(history.get(0).get("fingerprint")),CONFLICT);
+            var recorded=history.get(0).get("fingerprint");
+            check(hash.equals(recorded)||digest(data).equals(recorded),CONFLICT);
             return id(history.get(0),"result_id");
         }
         long result=switch(action){
@@ -113,7 +122,11 @@ public class OperationsService {
             db.update("INSERT INTO categories(id,category_code,name,sort_order,parent_id,is_active) VALUES(?,?,?,?,?,?)",
                     target,"OPS_"+target,name,order,optional(parent),enabled);
         }else{
-            if(!enabled)check(count("SELECT COUNT(*) FROM categories WHERE parent_id=? AND is_active=1",target)==0,CONFLICT);
+            if(!enabled){
+                check(count("SELECT COUNT(*) FROM categories WHERE parent_id=? AND is_active=1",target)==0,CONFLICT);
+                // Do not invalidate the public detail or image paths of active listings.
+                check(db.queryForList("SELECT id FROM products WHERE category_id=? AND listing_status='LISTED' LIMIT 1 FOR UPDATE",target).isEmpty(),CONFLICT);
+            }
             check(db.update("UPDATE categories SET name=?,parent_id=?,sort_order=?,is_active=? WHERE id=?",
                     name,optional(parent),order,enabled,target)==1,NOT_FOUND);
         }

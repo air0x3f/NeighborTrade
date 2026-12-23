@@ -57,6 +57,13 @@ function reset() {
   cancel();
   draft.value = undefined;
 }
+watch(
+  () => props.categories,
+  () => {
+    reset();
+    hint.value = "分类已更新，请重新核对建议。";
+  },
+);
 watch([text, style, () => props.form.defects], reset);
 watch(consent, cancel);
 watch(item, () => {
@@ -112,9 +119,13 @@ async function generate() {
     ]
       .filter(Boolean)
       .join("\n") || props.form.title;
-  const match = props.categories.find((c) =>
-    c.name.trim().endsWith(topics[item.value] || "未匹配"),
-  );
+  const match =
+    props.categories
+      .filter((c) => c.name.trim().length > 1 && raw.includes(c.name.trim()))
+      .sort((a, b) => b.name.trim().length - a.name.trim().length)[0] ??
+    props.categories.find((c) =>
+      c.name.trim().endsWith(topics[item.value] || "未匹配"),
+    );
   draft.value = {
     ...snapshot(),
     title: props.form.title || raw.split(/[，。；\n]/)[0]!.slice(0, 200),
@@ -290,7 +301,8 @@ async function modelDraft() {
     draft.value = {
       ...snapshot(),
       title: data.title,
-      categoryId: category?.id || props.form.categoryId,
+      categoryId:
+        category?.id || draft.value?.categoryId || props.form.categoryId,
       description: compose(
         mergeDraft(data.description, original),
         props.form.defects,
