@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ReportEntry from "../components/ReportEntry.vue";
 import ContactLink from "../components/ContactLink.vue";
 
 import { ref, onMounted, onBeforeUnmount } from "vue";
@@ -108,7 +109,17 @@ onBeforeUnmount(() => {
   <div v-else class="nt-stack">
     <section class="panel nt-hero nt-stack">
       <div class="nt-line">
-        <PersonLink :id="id" only large :fallback="profile.user.displayName" />
+        <ReportEntry
+          v-if="auth.user?.id !== id"
+          kind="USER"
+          :target="id"
+          :key="id"
+        /><PersonLink
+          :id="id"
+          only
+          large
+          :fallback="profile.user.displayName"
+        />
         <div class="nt-grow">
           <small
             >{{ date(profile.joinedAt).slice(0, 10) }} 加入

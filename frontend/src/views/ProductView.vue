@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ReportEntry from "../components/ReportEntry.vue";
 import { deliveryLabel } from "../core/delivery";
 import OfferDialog from "../components/OfferDialog.vue";
 import type { Part } from "../core/trading";
@@ -346,6 +347,12 @@ onMounted(load);
       />
       <p class="location">{{ p.locationText }}</p>
       <div class="seller-card">
+        <ReportEntry
+          v-if="!mine"
+          kind="PRODUCT"
+          :target="String(p.id)"
+          :key="p.id"
+        />
         <div>
           <PersonLink
             v-if="p.seller"

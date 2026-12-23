@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import OperationsFeed from "../components/OperationsFeed.vue";
 import IntentHelp from "../components/IntentHelp.vue";
 import ContactLink from "../components/ContactLink.vue";
 
@@ -143,6 +144,7 @@ onMounted(async () => {
       <span class="art-spark">✳</span>
     </div>
   </section>
+  <OperationsFeed />
   <div class="trust-strip">
     <span>✓ 审核通过后展示</span><span>✓ 交易约定有版本</span
     ><span>✓ 双方确认后完成</span>

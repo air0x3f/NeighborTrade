@@ -344,9 +344,9 @@ onMounted(load);
   <el-dialog v-model="roleOpen" title="授予用户角色" width="min(480px,94vw)"
     ><p>{{ chosen?.displayName }} · {{ chosen?.username }}</p>
     <el-select v-model="newRole"
-      ><el-option label="商品审核员" value="AUDITOR" /><el-option
-        label="管理员"
-        value="ADMIN" /><el-option
+      ><el-option label="运营人员" value="OPERATOR" /><el-option
+        label="商品审核员"
+        value="AUDITOR" /><el-option label="管理员" value="ADMIN" /><el-option
         label="普通交易用户"
         value="USER" /></el-select
     ><template #footer

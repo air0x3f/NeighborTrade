@@ -137,6 +137,15 @@ onBeforeUnmount(() => {
       >
       <p class="nav-caption">发现与流转</p>
       <nav aria-label="主导航">
+        <RouterLink
+          v-if="hasRole('ADMIN', 'AUDITOR', 'OPERATOR')"
+          class="nav-item"
+          to="/operations"
+          >运营工作台</RouterLink
+        >
+        <RouterLink v-if="hasRole('USER')" class="nav-item" to="/my/reports"
+          >我的举报</RouterLink
+        >
         <RouterLink class="nav-item" to="/demands"
           ><span class="nav-icon">◎</span>求购与求换</RouterLink
         >
@@ -268,7 +277,11 @@ onBeforeUnmount(() => {
               ? 'private'
               : auth.user?.id || 'guest') +
             ':' +
-            (route.path === '/spaces' ? route.path : route.fullPath)
+            (route.path === '/operations' || route.path === '/my/reports'
+              ? route.path + ':' + auth.user?.id
+              : route.path === '/spaces'
+                ? route.path
+                : route.fullPath)
           "
         />
       </main>

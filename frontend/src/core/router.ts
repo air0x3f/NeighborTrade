@@ -4,6 +4,16 @@ export const router = createRouter({
   history: createWebHistory(),
   routes: [
     {
+      path: "/operations",
+      component: () => import("../views/OperationsView.vue"),
+      meta: { title: "运营工作台", roles: ["ADMIN", "AUDITOR", "OPERATOR"] },
+    },
+    {
+      path: "/my/reports",
+      component: () => import("../views/OperationsView.vue"),
+      meta: { title: "我的举报", roles: ["USER"] },
+    },
+    {
       path: "/spaces",
       component: () => import("../views/SpacesView.vue"),
       meta: { title: "社区与附近" },
