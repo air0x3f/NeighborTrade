@@ -8,16 +8,17 @@
 
 Windows 运行 Docker Desktop，项目根目录执行 python scripts/v16.py up、python scripts/v16.py demo、python scripts/v16.py status。停止用 python scripts/v16.py stop。默认 18017，冲突时查看 .secrets/v16/port。仅当前实例使用 .secrets/v16/assistant/assistant.properties。默认不需要模型。
 
-服务端配置模板如下。保持空白为本地模式。获授权后按实际供应商填写兼容基础地址、模型与凭据，核对服务费用，再设定单进程最大尝试次数并重启后端。原问答使用同一模型参数，calls 仅控制新增的核实项。关闭时设 0 并重启。不得向仓库提交本机配置。
+服务端配置模板如下。保持空白为本地模式。获授权后按实际供应商填写兼容基础地址、模型与凭据，核对服务费用，再设定单进程最大尝试次数并重启后端。原问答使用同一模型参数，calls 由核实项、文字草稿和图片观察共享。关闭时设 0 并重启。不得向仓库提交本机配置。
 
 ~~~properties
 neighbortrade.assistant.base-url=
 neighbortrade.assistant.model=
 neighbortrade.assistant.api-key=
 neighbortrade.listing.calls=0
+neighbortrade.listing.vision=false
 ~~~
 
-无密钥时检查 /api/assistant/listing/status 的 text 和 vision 均关闭。真实验证须用授权的演示物品，在发布页选择本次同意，检查 REMOTE 与合法 topic。不要把 RULE 回退当作服务正常。
+无密钥时检查 /api/assistant/listing/status 的 text 和 vision 均关闭。真实验证须用授权的演示物品，在发布页选择本次同意，核实项检查 REMOTE 与合法 topic。草稿与看图请按[独立复演步骤](V16-百炼接入.md)核对字段。不要把 RULE 回退当作服务正常。
 
 ## V15 · 本机独立栈
 
