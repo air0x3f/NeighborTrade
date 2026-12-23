@@ -30,7 +30,7 @@ public final class MigrationCli {
             }
         }
         Flyway.configure().dataSource(url,"neighbortrade_migrator",migrator).locations("classpath:db/migration")
-                .target("17").baselineOnMigrate(false).cleanDisabled(true).load().migrate();
+                .target("18").baselineOnMigrate(false).cleanDisabled(true).load().migrate();
         String root=readSecret(System.getenv("BOOTSTRAP_ROOT_PASSWORD_FILE"));
         try(Connection connection=DriverManager.getConnection(url,"root",root)) {
             verifyServer(connection,url);

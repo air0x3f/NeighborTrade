@@ -9,9 +9,9 @@ def secret_folder(root: Path):
     if base.resolve()!=base:raise ValueError('Refusing redirected secrets directory')
     prefix=os.environ.get("NT_SECRET_PREFIX","")
     variant=os.environ.get("COMPOSE_PROJECT_NAME")
-    if prefix and (prefix not in ("v11c/","v12/","v13/","v13r1/","v14/","v15/","v16/") or variant!="neighbortrade-"+prefix[:-1]):
+    if prefix and (prefix not in ("v11c/","v12/","v13/","v13r1/","v14/","v15/","v16/","v17/") or variant!="neighbortrade-"+prefix[:-1]):
         raise ValueError('Invalid local variant')
-    if variant in ("neighbortrade-v11c","neighbortrade-v12","neighbortrade-v13","neighbortrade-v13r1","neighbortrade-v14","neighbortrade-v15","neighbortrade-v16") and not prefix:
+    if variant in ("neighbortrade-v11c","neighbortrade-v12","neighbortrade-v13","neighbortrade-v13r1","neighbortrade-v14","neighbortrade-v15","neighbortrade-v16","neighbortrade-v17") and not prefix:
         raise ValueError('Use the matching local version launcher')
     folder=base/prefix
     if folder.resolve()!=folder:raise ValueError('Refusing redirected variant directory')
