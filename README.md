@@ -1,5 +1,9 @@
 # NeighborTrade（邻里易物）
 
+## V17 运营管理与数据看板
+
+运行 `python scripts/v17.py up` 和 `python scripts/v17.py demo`，按输出地址登录。管理或运营身份可进入 /operations，个人举报在 /my/reports。演示前先读[交接](docs/delivery/V17交接.md)、[九项实测](docs/quality/v17-acceptance-checklist.md)、[运营口径](docs/quality/v17-metrics.md)及[五视图](docs/architecture/v17.md)。本轮为独立分支，冻结版本记录在下方。
+
 ## V16 图文草稿增补
 
 [百炼本机配置与复演](docs/deployment/V16-百炼接入.md)。文字草稿和图片推测分别授权。看图只提供只读提示，不能填入商品字段。[百炼实测与局限](docs/quality/v16-evaluation.md)记录了键盘文字和图书示意图的冲突测试。

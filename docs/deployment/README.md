@@ -1,5 +1,9 @@
 # 本地部署与验证
 
+## V17 本版入口
+
+在仓库根目录执行 `python scripts/v17.py up`、`python scripts/v17.py status` 和 `python scripts/v17.py demo`。运行端口默认 18018，冲突时以启动器输出为准。使用 `python scripts/v17.py stop` 停止，重新 up 保留同卷数据。Docker 默认地址耗尽时，先核对网络占用，再为首次 up 设置 NT_V17_NETWORK 为一个空闲私网 /27。已选网络保存在本版密钥目录。详见[交接](../delivery/V17交接.md)。
+
 ## V16 图文模型可选配置
 
 参阅[北京地域百炼接入步骤](V16-百炼接入.md)。新增服务端开关 neighbortrade.listing.vision，默认为 false。下文 10 次以内指新进程的默认配置示例，发布助手的图文和核实提示共享限额。
