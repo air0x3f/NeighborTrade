@@ -56,7 +56,12 @@ public class ListingAdvisor {
         return true;
     }
 
+    private int fallbackCount;
+    public synchronized Map<String,Object> runtimeCounts(){
+        return Map.of("mode",capabilities().text()?client.mode().name():"DISABLED","calls",used,"failures",fallbackCount);
+    }
     private synchronized void result(boolean ok) {
+        if(!ok)fallbackCount++;
         slots.release();
         if (ok) failures=0;
         else if (++failures >= 3) {

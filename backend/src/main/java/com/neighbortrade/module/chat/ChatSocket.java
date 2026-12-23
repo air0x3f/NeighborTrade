@@ -21,6 +21,7 @@ import java.util.concurrent.*;
 public class ChatSocket extends TextWebSocketHandler implements WebSocketConfigurer, HandshakeInterceptor, SubProtocolCapable {
     record Ticket(long uid,String jwt,long deadline){}
     private final Map<String,Ticket> pending=new ConcurrentHashMap<>();
+    public int connectionCount(){return online.size();}
     private final Map<String,WebSocketSession> online=new ConcurrentHashMap<>();
     private final ThreadPoolExecutor pool=new ThreadPoolExecutor(4,4,0,TimeUnit.SECONDS,
         new ArrayBlockingQueue<>(512),new ThreadPoolExecutor.AbortPolicy());

@@ -17,5 +17,5 @@ public class AdminUserController {
     @GetMapping("/audit-logs") public ApiResponse<Object> audit(@AuthenticationPrincipal AuthenticatedUser a,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size) { return ApiResponse.success(JsonProjection.view(service.audit(a,page,size))); }
     @GetMapping("/calendars") public ApiResponse<Object> calendars(@AuthenticationPrincipal AuthenticatedUser a) { return ApiResponse.success(JsonProjection.view(service.calendars(a))); }
     @PostMapping("/calendars/{year}/verify-source") public ApiResponse<com.neighbortrade.module.admin.service.CalendarSourceVerificationService.Verification> verify(@AuthenticationPrincipal AuthenticatedUser a,@PathVariable int year) { return ApiResponse.success(verification.verify(a,year)); }
-    public record Role(@NotBlank @Pattern(regexp="USER|AUDITOR|ADMIN") String role) { }
+    public record Role(@NotBlank @Pattern(regexp="USER|AUDITOR|ADMIN|OPERATOR") String role) { }
 }

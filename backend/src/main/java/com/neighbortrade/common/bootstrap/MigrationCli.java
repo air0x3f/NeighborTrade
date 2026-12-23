@@ -40,7 +40,7 @@ public final class MigrationCli {
                 applyRuntimeGrants(connection,new String(input.readAllBytes(),StandardCharsets.UTF_8),host);
             }
         }
-        System.out.println("V1-V17 validated/applied; runtime DML grants installed on 88 business tables. No migration credential is needed by the web runtime.");
+        System.out.println("V1-V18 validated/applied; runtime DML grants installed on 94 business tables. No migration credential is needed by the web runtime.");
     }
     static void validateTarget(String url) {
         if(url==null || !url.startsWith("jdbc:mysql://"))throw new IllegalArgumentException("Missing isolated JDBC target");
@@ -70,14 +70,24 @@ public final class MigrationCli {
     }
     static void applyRuntimeGrants(Connection connection,String sql,String host) throws Exception {
         if(!Set.of("%","127.0.0.1").contains(host))throw new IllegalArgumentException("Unexpected runtime account host");
-        var pattern=Pattern.compile("GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev\\.`([a-z_]+)` TO 'neighbortrade_app'@'127\\.0\\.0\\.1';");
+        var pattern=Pattern.compile("GRANT (SELECT(?:, INSERT)?(?:, UPDATE)?(?:, DELETE)?) ON neighbortrade_dev\\.`([a-z_]+)` TO 'neighbortrade_app'@'127\\.0\\.0\\.1';");
+        var rights=new java.util.HashMap<String,String>();
         var tables=new LinkedHashSet<String>();
         for(String line:sql.lines().toList()) {
             line=line.trim();if(line.isEmpty() || line.startsWith("--"))continue;
             var match=pattern.matcher(line);if(!match.matches())throw new IllegalArgumentException("Unexpected statement in runtime grants");
-            tables.add(match.group(1));
+            String name=match.group(2);
+            String permissions=switch(name){
+                case "ops_catalog" -> "SELECT, UPDATE";
+                case "ops_commands" -> "SELECT, INSERT";
+                case "ops_downloads" -> "SELECT, INSERT, DELETE";
+                case "ops_content","ops_reports","ops_participation" -> "SELECT, INSERT, UPDATE";
+                default -> "SELECT, INSERT, UPDATE, DELETE";
+            };
+            if(!permissions.equals(match.group(1)) || !tables.add(name))throw new IllegalArgumentException("Invalid table grant");
+            rights.put(name,permissions);
         }
-        if(tables.size()!=88 || tables.contains("flyway_schema_history"))throw new IllegalArgumentException("Expected exactly 88 business table grants");
+        if(tables.size()!=94 || tables.contains("flyway_schema_history"))throw new IllegalArgumentException("Expected exactly 94 business table grants");
         String grantee="'neighbortrade_app'@'"+host+"'";
         Set<String> dml=Set.of("SELECT","INSERT","UPDATE","DELETE");
         try(var statement=connection.prepareStatement("SELECT PRIVILEGE_TYPE FROM information_schema.USER_PRIVILEGES WHERE GRANTEE=? AND PRIVILEGE_TYPE<>'USAGE'")) {
@@ -93,12 +103,12 @@ public final class MigrationCli {
         }
         try(var statement=connection.prepareStatement("SELECT TABLE_NAME,PRIVILEGE_TYPE FROM information_schema.TABLE_PRIVILEGES WHERE GRANTEE=? AND TABLE_SCHEMA='neighbortrade_dev'")) {
             statement.setString(1,grantee);try(var privileges=statement.executeQuery()) {
-                while(privileges.next())if(!tables.contains(privileges.getString(1)) || !dml.contains(privileges.getString(2)))throw new IllegalStateException("Runtime account has unexpected table privileges");
+                while(privileges.next())if(!tables.contains(privileges.getString(1)) || !java.util.List.of(rights.get(privileges.getString(1)).split(", ")).contains(privileges.getString(2)))throw new IllegalStateException("Runtime account has unexpected table privileges");
             }
         }
         try(var statement=connection.createStatement()) {
             if(!broad.isEmpty())statement.execute("REVOKE "+String.join(",",broad)+" ON neighbortrade_dev.* FROM 'neighbortrade_app'@'"+host+"'");
-            for(String table:tables)statement.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`"+table+"` TO 'neighbortrade_app'@'"+host+"'");
+            for(String table:tables)statement.execute("GRANT "+rights.get(table)+" ON neighbortrade_dev.`"+table+"` TO 'neighbortrade_app'@'"+host+"'");
         }
     }
 }
