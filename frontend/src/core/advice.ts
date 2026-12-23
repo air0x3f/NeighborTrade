@@ -20,7 +20,10 @@ export function itemName(text: string) {
 export function mergeDraft(generated: string, original: string) {
   // Only ignore sentence separators. Keep numbers, qualifiers and defect wording intact.
   const sentences = (s: string) =>
-    s.trim().replace(/[，。；\n]+/g, "。").replace(/。$/, "");
+    s
+      .trim()
+      .replace(/[，。；\n]+/g, "。")
+      .replace(/。$/, "");
   if (!original.trim() || sentences(generated) === sentences(original))
     return generated;
   return generated + "\n本人补充：" + original;
@@ -184,7 +187,11 @@ export function readPhotoAdvice(data: {
   verify: string;
 }) {
   const { category, observation, verify } = data;
-  if (![category, observation, verify].every((s) => typeof s === "string" && s.trim()))
+  if (
+    ![category, observation, verify].every(
+      (s) => typeof s === "string" && s.trim(),
+    )
+  )
     return undefined;
   return { category, observation, verify };
 }

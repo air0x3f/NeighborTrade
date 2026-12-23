@@ -1,5 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { topics, interpret, itemName, compose, mergeDraft, readPhotoAdvice, swapDraft } from "./advice";
+import {
+  topics,
+  interpret,
+  itemName,
+  compose,
+  mergeDraft,
+  readPhotoAdvice,
+  swapDraft,
+} from "./advice";
 import { marketSearch } from "./market";
 const cases = {
   calibration: [
@@ -104,13 +112,24 @@ it("avoids repeating the same facts after punctuation changes", () => {
 it("keeps omitted damage, negation and decimal differences", () => {
   expect(mergeDraft("无划痕", "划痕")).toContain("本人补充：划痕");
   for (const original of ["台灯有划痕", "台灯不含线", "线长1.5米"]) {
-    expect(mergeDraft("台灯含线，线长15米", original)).toContain("本人补充：" + original);
+    expect(mergeDraft("台灯含线，线长15米", original)).toContain(
+      "本人补充：" + original,
+    );
   }
 });
 
 it("projects only read-only photo hints from legacy model replies", () => {
-  const hints = { category: "图书", observation: "可能是书", verify: "请核实书名" };
-  const old = { ...hints, title: "推测标题", description: "推测描述", categoryId: "99" };
+  const hints = {
+    category: "图书",
+    observation: "可能是书",
+    verify: "请核实书名",
+  };
+  const old = {
+    ...hints,
+    title: "推测标题",
+    description: "推测描述",
+    categoryId: "99",
+  };
   expect(readPhotoAdvice(old)).toEqual(hints);
   expect(readPhotoAdvice({ ...old, observation: "  " })).toBeUndefined();
 });

@@ -8,7 +8,13 @@ import {
   watch,
 } from "vue";
 import { api, getSessionVersion } from "../core/api";
-import { compose, mergeDraft, readPhotoAdvice, topics, itemName } from "../core/advice";
+import {
+  compose,
+  mergeDraft,
+  readPhotoAdvice,
+  topics,
+  itemName,
+} from "../core/advice";
 import type { Category } from "../core/models";
 type Draft = {
   title: string;
@@ -362,7 +368,8 @@ onBeforeUnmount(() => {
     <section v-if="enabled" class="ai-panel">
       <strong>模型草稿 · 需本人核实</strong>
       <p>
-        文字草稿仅发送补充文字（最多 300 字）和风格。图片观察仅发送图片副本，不读取文字草稿。两项分别调用，可能计费。请先删除私人资料。
+        文字草稿仅发送补充文字（最多 300
+        字）和风格。图片观察仅发送图片副本，不读取文字草稿。两项分别调用，可能计费。请先删除私人资料。
       </p>
       <label
         ><input
