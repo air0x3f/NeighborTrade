@@ -10,6 +10,7 @@
 | dispute | 15 |
 | negotiation | 12 |
 | notification | 11 |
+| operations | 4 |
 | product | 84 |
 | reservation | 41 |
 | review | 13 |
@@ -31,6 +32,9 @@
 - negotiation → product
 - negotiation → reservation
 - negotiation → user
+- operations → assistant
+- operations → chat
+- operations → product
 - product → notification
 - product → user
 - reservation → notification
@@ -157,6 +161,16 @@
 | GET | /api/my/notifications/unread-count | backend\src\main\java\com\neighbortrade\module\notification\controller\NotificationController.java |
 | POST | /api/my/notifications/{id}/read | backend\src\main\java\com\neighbortrade\module\notification\controller\NotificationController.java |
 | GET | /api/my/notifications | backend\src\main\java\com\neighbortrade\module\notification\controller\NotificationController.java |
+| GET | /api/ops/feed | backend\src\main\java\com\neighbortrade\module\operations\OperationsController.java |
+| GET | /api/ops/contents | backend\src\main\java\com\neighbortrade\module\operations\OperationsController.java |
+| GET | /api/ops/categories | backend\src\main\java\com\neighbortrade\module\operations\OperationsController.java |
+| GET | /api/ops/reports | backend\src\main\java\com\neighbortrade\module\operations\OperationsController.java |
+| POST | /api/ops/commands | backend\src\main\java\com\neighbortrade\module\operations\OperationsController.java |
+| GET | /api/ops/queue | backend\src\main\java\com\neighbortrade\module\operations\OperationsController.java |
+| GET | /api/ops/health | backend\src\main\java\com\neighbortrade\module\operations\OperationsController.java |
+| GET | /api/ops/board | backend\src\main\java\com\neighbortrade\module\operations\OperationsController.java |
+| POST | /api/ops/exports | backend\src\main\java\com\neighbortrade\module\operations\OperationsController.java |
+| GET | /api/ops/exports/{ticket} | backend\src\main\java\com\neighbortrade\module\operations\OperationsController.java |
 | GET | /api/categories/tree | backend\src\main\java\com\neighbortrade\module\product\controller\CategoryController.java |
 | GET | /api/my/products/{productId} | backend\src\main\java\com\neighbortrade\module\product\controller\MyProductController.java |
 | GET | /api/my/products | backend\src\main\java\com\neighbortrade\module\product\controller\MyProductController.java |

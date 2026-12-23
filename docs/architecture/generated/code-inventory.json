@@ -75,6 +75,12 @@
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\notification\\service\\ScheduledTaskExecutor.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\notification\\service\\ScheduledTaskFailureService.java"
     ],
+    "operations": [
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\operations\\OperationsController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\operations\\OperationsExport.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\operations\\OperationsMetrics.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\operations\\OperationsService.java"
+    ],
     "product": [
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\CategoryController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\product\\controller\\MyProductController.java",
@@ -300,6 +306,18 @@
     [
       "negotiation",
       "user"
+    ],
+    [
+      "operations",
+      "assistant"
+    ],
+    [
+      "operations",
+      "chat"
+    ],
+    [
+      "operations",
+      "product"
     ],
     [
       "product",
@@ -898,6 +916,56 @@
       "method": "GET",
       "path": "/api/my/notifications",
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\notification\\controller\\NotificationController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ops/feed",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\operations\\OperationsController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ops/contents",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\operations\\OperationsController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ops/categories",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\operations\\OperationsController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ops/reports",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\operations\\OperationsController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/ops/commands",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\operations\\OperationsController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ops/queue",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\operations\\OperationsController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ops/health",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\operations\\OperationsController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ops/board",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\operations\\OperationsController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/ops/exports",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\operations\\OperationsController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ops/exports/{ticket}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\operations\\OperationsController.java"
     },
     {
       "method": "GET",

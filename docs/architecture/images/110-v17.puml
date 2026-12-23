@@ -1,0 +1,29 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+title 访问控制与经营数据来源
+actor 访问者
+participant "会话授权" as A
+database "业务表" as D
+participant "聚合服务" as M
+participant "导出服务" as X
+访问者 -> A : 选择时间和范围
+alt 普通用户
+ A --> 访问者 : 仅公开投放与本人回执
+else 审核员
+ A --> 访问者 : 原商品、头像和评价入口
+else 运营或管理
+ A -> M : 校验角色和窗口
+ M -> D : 预约腿、不可变快照、组合、换物与议价
+ D --> M : 分根统计与出售金额
+ M -> D : 互动日桶、注册、核销和举报
+ M --> 访问者 : 本期、前期、快照、受限分组
+ opt 管理员
+  A -> X : 按筛选重算
+  X -> M : 同一口径
+  X -> D : 文件与审计
+  访问者 -> X : 下载时重验角色、所有者与五分钟期限
+ end
+end
+@enduml

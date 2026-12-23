@@ -1828,6 +1828,76 @@ paths:
         '409':
           description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
       security: []
+  /api/ops/exports:
+    post:
+      tags:
+      - operations-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Operations_create
+      parameters:
+      - name: format
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: request
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Filter'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseString'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/ops/commands:
+    post:
+      tags:
+      - operations-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Operations_command
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JsonNode'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseString'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
   /api/negotiations:
     get:
       tags:
@@ -5970,6 +6040,252 @@ paths:
         '409':
           description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
       security: []
+  /api/ops/reports:
+    get:
+      tags:
+      - operations-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Operations_reports
+      parameters:
+      - name: desk
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListMapStringObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/ops/queue:
+    get:
+      tags:
+      - operations-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Operations_queue
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseMapStringObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/ops/health:
+    get:
+      tags:
+      - operations-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Operations_health
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseMapStringObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/ops/feed:
+    get:
+      tags:
+      - operations-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Operations_feed
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: kind
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ALL
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListMapStringObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/ops/exports/{ticket}:
+    get:
+      tags:
+      - operations-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Operations_download
+      parameters:
+      - name: ticket
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: 受状态与权限约束的商品图片
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/ops/contents:
+    get:
+      tags:
+      - operations-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Operations_contents
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListMapStringObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/ops/categories:
+    get:
+      tags:
+      - operations-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Operations_categories
+      parameters:
+      - name: id
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseMapStringObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/ops/board:
+    get:
+      tags:
+      - operations-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Operations_board
+      parameters:
+      - name: filter
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Filter'
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseBoard'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
   /api/negotiations/prices/{item}:
     get:
       tags:
@@ -9626,6 +9942,37 @@ components:
         graduationUntil:
           type: string
           format: date-time
+    Filter:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        category:
+          type: integer
+          format: int64
+        space:
+          type: integer
+          format: int64
+        intent:
+          type: string
+    ApiResponseString:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    JsonNode:
+      type: object
     Command:
       type: object
       properties:
@@ -10024,18 +10371,6 @@ components:
           maxLength: 10000
           minLength: 0
           type: string
-    ApiResponseString:
-      type: object
-      properties:
-        code:
-          type: string
-        message:
-          type: string
-        data:
-          type: string
-        timestamp:
-          type: string
-          format: date-time
     Selection:
       type: object
       properties:
@@ -10345,7 +10680,7 @@ components:
       properties:
         role:
           minLength: 1
-          pattern: USER|AUDITOR|ADMIN
+          pattern: USER|AUDITOR|ADMIN|OPERATOR
           type: string
     Review:
       required:
@@ -11392,6 +11727,68 @@ components:
         timestamp:
           type: string
           format: date-time
+    ApiResponseListMapStringObject:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: object
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseBoard:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Board'
+        timestamp:
+          type: string
+          format: date-time
+    Board:
+      type: object
+      properties:
+        refreshed:
+          type: string
+        range:
+          type: string
+        current:
+          $ref: '#/components/schemas/Summary'
+        previous:
+          $ref: '#/components/schemas/Summary'
+        snapshot:
+          type: object
+          additionalProperties:
+            type: object
+    Summary:
+      type: object
+      properties:
+        values:
+          type: object
+          additionalProperties:
+            type: object
+        days:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: object
+        popular:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: object
     ApiResponsePageResponseMapStringObject:
       type: object
       properties:
@@ -11425,22 +11822,6 @@ components:
         totalPages:
           type: integer
           format: int32
-    ApiResponseListMapStringObject:
-      type: object
-      properties:
-        code:
-          type: string
-        message:
-          type: string
-        data:
-          type: array
-          items:
-            type: object
-            additionalProperties:
-              type: object
-        timestamp:
-          type: string
-          format: date-time
     ApiResponseHistoryPage:
       type: object
       properties:
@@ -12482,34 +12863,6 @@ components:
         totalPages:
           type: integer
           format: int32
-    Summary:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        reservationId:
-          type: integer
-          format: int64
-        productId:
-          type: integer
-          format: int64
-        productTitle:
-          type: string
-        buyerDisplayName:
-          type: string
-        sellerDisplayName:
-          type: string
-        requesterDisplayName:
-          type: string
-        requestReason:
-          type: string
-        deadlineAt:
-          type: string
-          format: date-time
-        escalatedAt:
-          type: string
-          format: date-time
     ApiResponseDetail:
       type: object
       properties:

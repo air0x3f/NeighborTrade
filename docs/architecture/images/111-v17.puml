@@ -1,0 +1,28 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+title 运营关系图 · Flyway V18
+entity users
+entity categories
+entity ops_catalog
+entity ops_content
+entity ops_participation
+entity ops_commands
+entity ops_downloads
+entity ops_reports
+entity products
+entity local_spaces
+entity public_spots
+categories .. ops_catalog : 全树版本
+users ||--o{ ops_commands : 操作
+users ||--o{ ops_downloads : 持有
+users ||--o{ ops_reports : 当事人和经办人
+users ||--o{ ops_content : 作者
+users ||--o{ ops_participation
+ops_content ||--o{ ops_participation : 每人一行
+products |o--o{ ops_content
+products |o--o{ ops_reports
+local_spaces |o--o{ ops_content
+public_spots |o--o{ ops_content
+@enduml

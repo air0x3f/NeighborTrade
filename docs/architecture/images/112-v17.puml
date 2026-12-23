@@ -1,0 +1,21 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+title 最后一个名额与重复请求
+actor 成员甲
+actor 成员乙
+participant "命令服务" as C
+database "MySQL" as D
+成员甲 -> C : 报名
+C -> D : 锁甲账号、查命令、锁活动
+成员乙 -> C : 报名
+C -> D : 锁乙账号、查命令、等待活动锁
+C -> D : 复核社区、点位、时间、名额
+C -> D : 写参与记录、记命令并提交
+C --> 成员甲 : 已报名
+C -> D : 乙获得锁后重新计数
+C --> 成员乙 : 名额已满，回滚
+成员甲 -> C : 同键重放
+C --> 成员甲 : 原结果，不重复占位
+@enduml
