@@ -15,6 +15,11 @@ import java.net.URLDecoder;
 
 /** One-shot migration/provisioning entry point. The web runtime never receives root/migrator secrets. */
 public final class MigrationCli {
+    static final int TARGET=18;
+    static String allowedVersions(){
+        return java.util.stream.IntStream.rangeClosed(1,TARGET).mapToObj(i->"'"+i+"'")
+                .collect(java.util.stream.Collectors.joining(","));
+    }
     private MigrationCli() { }
     public static void main(String[] args) throws Exception {
         String url=System.getenv("MIGRATION_DB_URL");
@@ -24,13 +29,13 @@ public final class MigrationCli {
             verifyServer(connection,url);
             try(var probe=connection.createStatement();var tables=probe.executeQuery("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='flyway_schema_history'")) {
                 tables.next();
-                if(tables.getInt(1)>0)try(var statement=connection.createStatement();var versions=statement.executeQuery("SELECT COUNT(*) FROM flyway_schema_history WHERE success=1 AND version NOT IN ('1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17')")) {
+                if(tables.getInt(1)>0)try(var statement=connection.createStatement();var versions=statement.executeQuery("SELECT COUNT(*) FROM flyway_schema_history WHERE success=1 AND version NOT IN ("+allowedVersions()+")")) {
                     versions.next();if(versions.getInt(1)>0)throw new IllegalStateException("Unexpected migration history; refusing provisioning");
                 }
             }
         }
         Flyway.configure().dataSource(url,"neighbortrade_migrator",migrator).locations("classpath:db/migration")
-                .target("18").baselineOnMigrate(false).cleanDisabled(true).load().migrate();
+                .target(Integer.toString(TARGET)).baselineOnMigrate(false).cleanDisabled(true).load().migrate();
         String root=readSecret(System.getenv("BOOTSTRAP_ROOT_PASSWORD_FILE"));
         try(Connection connection=DriverManager.getConnection(url,"root",root)) {
             verifyServer(connection,url);
