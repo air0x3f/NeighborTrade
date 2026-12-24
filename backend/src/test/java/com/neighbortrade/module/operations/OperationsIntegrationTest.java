@@ -141,4 +141,87 @@ class OperationsIntegrationTest {
             assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM ops_participation WHERE content_id=? AND state='JOINED'",Integer.class,id));
         }finally{pool.shutdownNow();}
     }
+    @Test @Transactional void revokedOwnerCannotReuseLiveTicketsEvenWithStalePrincipal(){
+        var admin=actor("ADMIN");
+        var day=LocalDate.now(ZoneOffset.UTC).minusDays(1);
+        var filter=new OperationsMetrics.Filter(day,day,null,null,"ALL");
+        var keys=List.of(UUID.randomUUID(),UUID.randomUUID());
+        for(int i=0;i<keys.size();i++){
+            var key=keys.get(i);
+            exports.create(admin,filter,i==0?"csv":"xlsx",key);
+            assertTrue(exports.download(admin,key).getBody().length>200);
+        }
+        assertEquals(1,db.update("DELETE FROM user_roles WHERE user_id=? AND role_id=(SELECT id FROM roles WHERE role_code='ADMIN')",admin.id()));
+        for(var key:keys){
+            assertThrows(ApiException.class,()->exports.download(admin,key));
+            assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM ops_downloads WHERE ticket=? AND actor=? AND expires>UTC_TIMESTAMP(3)",Integer.class,key.toString(),admin.id()));
+        }
+    }
+
+    // Synthetic historical facts in a rollback-only test, no edits to live records or clocks.
+    @Test @Transactional void shanghaiBoundaryAndMatureCohorts(){
+        var admin=actor("ADMIN");
+        long seller=actor("USER").id(),buyer=actor("USER").id(),other=actor("USER").id();
+        var day=LocalDate.of(2005,4,10);
+        var midnight=day.plusDays(1).atStartOfDay().minusHours(8);
+        for(int i=0;i<6;i++){
+            long p=seq(),r=seq();
+            long user=i<3?buyer:other;
+            var created=midnight.minusHours(4).plusMinutes(i);
+            var closed=i<3?midnight.minusNanos(1000000):midnight.plusHours(i==5?168:0);
+            db.update("""
+                INSERT INTO products(id,seller_id,category_id,title,description,price,condition_code,
+                province_code,city_code,district_code,location_text) VALUES(?,?,1105,'fixture','fixture',10,'GOOD','310000','310100','310101','test')
+                """,p,seller);
+            db.update("""
+                INSERT INTO reservations(id,product_id,buyer_id,seller_id,status,created_at,respond_by_at,accepted_at,closed_at)
+                VALUES(?,?,?,?,'COMPLETED',?,?,?,?)
+                """,r,p,user,seller,created,created.plusDays(1),created.plusMinutes(1),closed);
+            db.update("""
+                INSERT INTO reservation_snapshots(id,reservation_id,product_id,seller_id,category_name,title,description,price,
+                condition_code,province_code,city_code,district_code,location_text,intent_type)
+                VALUES(?,?,?,?,'图书','fixture','fixture',10,'GOOD','310000','310100','310101','test','SALE')
+                """,seq(),r,p,seller);
+            if(i==0){
+                long deal=seq();
+                db.update("""
+                    INSERT INTO negotiations(id,state,turn,seller,recipient,products_key,latest,expires,deadline,buyer,original,trade_id,created)
+                    VALUES(?,'ACCEPTED',1,?,?,?,8.25,?,?,?,10,?,?)
+                    """,deal,seller,seller,String.valueOf(p),created.plusHours(1),created.plusDays(1),buyer,r,created.minusMinutes(10));
+                db.update("INSERT INTO negotiation_items(deal_id,product_id,revision,title,price,final_price,trade_leg) VALUES(?,?,1,'fixture',10,8.25,?)",deal,p,r);
+                long later=seq();
+                db.update("""
+                    INSERT INTO products(id,seller_id,category_id,title,description,price,condition_code,
+                    province_code,city_code,district_code,location_text) VALUES(?,?,1105,'later','fixture',10,'GOOD','310000','310100','310101','test')
+                    """,later,seller);
+                db.update("INSERT INTO reservations(id,product_id,buyer_id,seller_id,created_at,respond_by_at) VALUES(?,?,?,?,?,?)",
+                        seq(),later,buyer,seller,created.plusDays(1),created.plusDays(2));
+            }
+            if(i==1){
+                long demand=seq();
+                db.update("""
+                    INSERT INTO demands(id,owner_id,title,state,quantity,kind,expires,details,delivery,category_id,budget_max,published)
+                    VALUES(?,?,'fixture','FULFILLED',1,'BUY',?,'fixture','MEET',1105,20,?)
+                    """,demand,buyer,created.plusDays(1),created.minusMinutes(10));
+                db.update("""
+                    INSERT INTO demand_replies(id,product_id,product_version,responder,revision,state,demand_id,trade_id)
+                    VALUES(?,?,1,?,1,'LINKED',?,?)
+                    """,seq(),p,seller,demand,r);
+            }
+        }
+        var result=metrics.board(admin,new OperationsMetrics.Filter(day,day,null,null,"ALL")).current();
+        var values=result.values();
+        assertEquals(6,OperationsService.id(values,"reservations"));
+        assertEquals(3,OperationsService.id(values,"completed"));
+        assertEquals("28.25",values.get("amount").toString());
+        assertEquals("83.33%",values.get("completionRate"));
+        assertEquals("50.00%",values.get("retentionRate"));
+        assertEquals("100.00%",values.get("inquiryRate"));
+        assertEquals("100.00%",values.get("demandRate"));
+        assertEquals(day.toString(),result.days().get(0).get("dayKey"));
+        var next=metrics.board(admin,new OperationsMetrics.Filter(day.plusDays(1),day.plusDays(1),null,null,"ALL"));
+        assertEquals(2,OperationsService.id(next.current().values(),"completed"));
+        assertTrue(next.current().days().isEmpty());
+        assertEquals(values,next.previous().values());
+    }
 }
