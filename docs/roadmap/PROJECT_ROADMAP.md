@@ -1,6 +1,6 @@
 # NeighborTrade 版本计划
 
-## V17 运营管理与数据看板 · 本机联调完成，保留复验项
+## V17 运营管理与数据看板 · 九项场景已核对，发布记录见 15-V17-R1
 
 [验收矩阵](../quality/v17-acceptance-checklist.md)
 

@@ -1,5 +1,9 @@
 # NeighborTrade（邻里易物）
 
+## V17 R1 · 2026-12-24
+
+[运营复验记录](docs/quality/v17-r1.md)补充两个自然日逐格对账、七日成熟期和管理员撤权后下载检查。本次只增加测试和说明，数据库仍为 Flyway V18。
+
 ## V17 运营管理与数据看板
 
 运行 `python scripts/v17.py up` 和 `python scripts/v17.py demo`，按输出地址登录。管理或运营身份可进入 /operations，个人举报在 /my/reports。演示前先读[交接](docs/delivery/V17交接.md)、[九项实测](docs/quality/v17-acceptance-checklist.md)、[运营口径](docs/quality/v17-metrics.md)及[五视图](docs/architecture/v17.md)。本轮为独立分支，冻结版本记录在下方。
