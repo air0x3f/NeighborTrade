@@ -1,5 +1,9 @@
 # NeighborTrade 版本计划
 
+## V18 账号安全、隐私与风险治理 · 开发中
+
+[验收矩阵](../quality/v18-acceptance-checklist.md)
+
 ## V17 运营管理与数据看板 · 九项场景已核对，发布记录见 15-V17-R1
 
 [验收矩阵](../quality/v17-acceptance-checklist.md)
