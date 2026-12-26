@@ -94,13 +94,6 @@ public class ProductReadRepository {
         if(query.negotiable()) where.append(" AND p.negotiable=1");
         if(query.intentType()!=null) {where.append(" AND p.intent_type=:intentType");params.addValue("intentType",query.intentType());}
 
-        Long total = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*)" + baseFrom + where, params, Long.class);
-        long totalElements = total == null ? 0 : total;
-        if (totalElements == 0) {
-            return PageResponse.of(List.of(), query.page(), query.size(), 0);
-        }
-
         String select = """
                 SELECT p.id, p.seller_id,
                        p.title,
@@ -145,6 +138,15 @@ public class ProductReadRepository {
         List<PublicProductSummaryResponse> content = jdbcTemplate.query(
                 dataSql, params, new PublicProductSummaryRowMapper());
 
+        // A short page proves the total unless the offset is past the end.
+        long offset = (long) query.page() * query.size();
+        long totalElements;
+        if (content.size() < query.size() && (offset == 0 || !content.isEmpty())) {
+            totalElements = offset + content.size();
+        } else {
+            totalElements = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*)" + baseFrom + where, params, Long.class);
+        }
         return PageResponse.of(content, query.page(), query.size(), totalElements);
     }
 

@@ -374,6 +374,25 @@ class ProductPublicApiIntegrationTest {
     }
 
     // MockMvc and JdbcTemplate share the real transaction-bound MySQL connection.
+    @Test
+    void shortPagesSkipOneSelectButPastEndStillReportsExactTotal() throws Exception {
+        long category = fixture.createCategory(null, unique("SHORT"), 1, true);
+        long seller = fixture.createUser(UserStatus.ACTIVE);
+        for (int i=0;i<3;i++) listed(seller, category);
+        String filter = "?categoryId=" + category + "&size=";
+        long start = selects();
+        JsonNode first = list(filter + "2");
+        long full = selects();
+        JsonNode last = list(filter + "2&page=1");
+        long partial = selects();
+        assertThat(partial-full).isEqualTo(full-start-1);
+        assertThat(contentIds(first)).hasSize(2);
+        assertThat(contentIds(last)).hasSize(1).doesNotContainAnyElementsOf(contentIds(first));
+        for (JsonNode page : List.of(first,last,list(filter+"4"),list(filter+"2&page=9"))) {
+            assertThat(page.at("/data/totalElements").asLong()).isEqualTo(3);
+        }
+    }
+
     private long selects() {
         return jdbcTemplate.queryForObject("SHOW SESSION STATUS LIKE 'Com_select'", (rs, n) -> rs.getLong(2));
     }
