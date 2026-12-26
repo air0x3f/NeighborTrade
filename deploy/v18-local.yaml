@@ -1,0 +1,8 @@
+# Local V18 demo only. No exposed mail port. Message files disappear on stop.
+services:
+  backend:
+    environment:
+      NT_ISOLATED_MAILBOX: 'true'
+      NT_DISPOSABLE_LOGIN: "${NT_DISPOSABLE_LOGIN:-}"
+    tmpfs:
+      - /tmp/nt-mail:uid=10001,gid=10001,mode=0700,size=8m

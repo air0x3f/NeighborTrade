@@ -42,6 +42,7 @@ public class DiscoveryService {
     public void save(long uid,String input) {
         String term = keyword(input);
         db.queryForObject("SELECT id FROM users WHERE id=? FOR UPDATE",Long.class,uid);
+        if(db.queryForObject("SELECT COUNT(*) FROM account_privacy WHERE user_id=? AND preferences->>'$.search'='false'",Integer.class,uid)>0)return;
         db.update("""
                 INSERT INTO search_history(user_id,keyword,searched_at) VALUES (?,?,UTC_TIMESTAMP(3))
                 ON DUPLICATE KEY UPDATE searched_at=UTC_TIMESTAMP(3),keyword=?

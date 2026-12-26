@@ -19,6 +19,10 @@ public class NotificationRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    public boolean allowsSocial(long id,String type) {
+        return jdbcTemplate.queryForObject("SELECT COUNT(*) FROM community_profiles WHERE user_id=? AND IF(?='NEW_FOLLOWER',notify_fans,notify_items)=0",Integer.class,id,type)==0;
+    }
+
     public long insertPending(Long id,
                               Long recipientId,
                               String businessType,

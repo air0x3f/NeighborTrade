@@ -23,6 +23,8 @@ public class AccountRestrictionRepository {
 
     public Set<String> activeScopes(Long userId) {
         return new HashSet<>(jdbcTemplate.queryForList("""
+                SELECT 'CLOSING' FROM account_closures WHERE active_owner=?
+                UNION
                 SELECT DISTINCT scope_code
                 FROM punishments p
                 WHERE user_id = ?
@@ -37,6 +39,6 @@ public class AccountRestrictionRepository {
                       AND p.scope_code IN ('LISTING','TRADING','COMMUNICATION')
                       AND JSON_CONTAINS(pause.scope_codes,JSON_QUOTE(p.scope_code))
                   )
-                """, String.class, userId));
+                """, String.class, userId,userId));
     }
 }

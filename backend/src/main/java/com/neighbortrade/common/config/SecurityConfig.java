@@ -38,11 +38,11 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    ObjectMapper objectMapper,
-                                                   JwtService jwtService,
+                                                   JwtService jwtService, org.springframework.jdbc.core.JdbcTemplate safetyDb,
                                                    AccountAccessService accountAccessService,
                                                    @Value("${springdoc.api-docs.enabled:false}") boolean apiDocsEnabled) throws Exception {
         JwtAuthenticationFilter jwtAuthenticationFilter =
-                new JwtAuthenticationFilter(jwtService, accountAccessService);
+                new JwtAuthenticationFilter(jwtService, accountAccessService, safetyDb);
 
         if (apiDocsEnabled) {
             http.authorizeHttpRequests(auth -> auth.requestMatchers(
@@ -58,7 +58,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/api/auth/register",
-                                "/api/auth/login",
+                                "/api/auth/login", "/api/recovery/request", "/api/recovery/reset",
                                 "/api/health",
                                 "/api/chat/socket",
                                 "/actuator/health",

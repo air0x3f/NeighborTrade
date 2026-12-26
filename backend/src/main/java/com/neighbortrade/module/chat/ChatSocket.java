@@ -87,7 +87,7 @@ public class ChatSocket extends TextWebSocketHandler implements WebSocketConfigu
     }
     private void enqueue(WebSocketSession ws,String text){
         try{pool.execute(()->{
-            try{if(ws.isOpen())ws.sendMessage(new TextMessage(text));}
+            try{if(!valid(auth(ws)))close(ws);else if(ws.isOpen())ws.sendMessage(new TextMessage(text));}
             catch(Exception e){close(ws);}
         });}catch(RejectedExecutionException e){close(ws);}
     }

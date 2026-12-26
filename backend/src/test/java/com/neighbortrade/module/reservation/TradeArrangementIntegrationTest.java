@@ -90,6 +90,7 @@ class TradeArrangementIntegrationTest {
         for (long user : users) {
             jdbc.update("DELETE FROM audit_logs WHERE actor_id=?", user);
             jdbc.update("DELETE FROM user_roles WHERE user_id=?", user);
+            jdbc.update("DELETE FROM account_sessions WHERE user_id=?", user);
             jdbc.update("DELETE FROM users WHERE id=?", user);
         }
         users.clear();

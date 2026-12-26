@@ -26,7 +26,10 @@ public class JwtService {
     private final JwtProperties properties;
     private final SecretKey signingKey;
 
-    public JwtService(JwtProperties properties) {
+    private final org.springframework.jdbc.core.JdbcTemplate db;
+
+    public JwtService(JwtProperties properties, org.springframework.jdbc.core.JdbcTemplate db) {
+        this.db = db;
         this.properties = properties;
         this.signingKey = Keys.hmacShaKeyFor(properties.getSecret().getBytes(StandardCharsets.UTF_8));
     }
@@ -42,12 +45,22 @@ public class JwtService {
      * Callers must not expose the token or its claims in logs.
      */
     public String createToken(Long userId, Set<String> roles, Instant issuedAt, Instant expiresAt) {
+        String key = UUID.randomUUID().toString();
+        String device = "客户端";
+        if (org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()
+                instanceof org.springframework.web.context.request.ServletRequestAttributes current) {
+            String agent = current.getRequest().getHeader("User-Agent");
+            if (agent != null) device = List.of("Edg/", "Firefox/", "Chrome/", "Safari/").stream()
+                    .filter(agent::contains).findFirst().orElse("浏览器/").replace("/", "");
+        }
+        db.update("INSERT INTO account_sessions(jti,user_id,device,expires_at) VALUES(?,?,?,?)",
+                key,userId,device,java.sql.Timestamp.from(expiresAt));
         return Jwts.builder()
                 .subject(userId.toString())
                 .issuer(properties.getIssuer())
                 .issuedAt(Date.from(issuedAt))
                 .expiration(Date.from(expiresAt))
-                .id(UUID.randomUUID().toString())
+                .id(key)
                 .claim("roles", List.copyOf(roles))
                 .signWith(signingKey)
                 .compact();
@@ -65,11 +78,24 @@ public class JwtService {
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
-            return Optional.of(Long.parseLong(claims.getSubject()));
+            long uid = Long.parseLong(claims.getSubject());
+            if (!Boolean.TRUE.equals(db.queryForObject("""
+                    SELECT EXISTS(SELECT 1 FROM account_sessions WHERE user_id=? AND jti=?
+                    AND revoked_at IS NULL AND expires_at>UTC_TIMESTAMP(3))
+                    """,Boolean.class,uid,claims.getId()))) return Optional.empty();
+            return Optional.of(uid);
+        } catch (org.springframework.dao.DataAccessException unavailable) {
+            log.warn("Session store unavailable, refusing access");
+            return Optional.empty();
         } catch (JwtException | IllegalArgumentException ex) {
             log.debug("Rejected JWT: {}", ex.getClass().getSimpleName());
             return Optional.empty();
         }
+    }
+
+    public String sessionKey(String bearer) {
+        return Jwts.parser().verifyWith(signingKey).requireIssuer(properties.getIssuer()).build()
+                .parseSignedClaims(bearer.substring(7).trim()).getPayload().getId();
     }
 
     public long getAccessTokenSeconds() {

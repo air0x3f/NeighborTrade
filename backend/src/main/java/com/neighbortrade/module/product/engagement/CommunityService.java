@@ -31,7 +31,7 @@ public class CommunityService {
     }
 
     static final String ACTIVE="""
-        u.status='ACTIVE' AND NOT EXISTS (SELECT 1 FROM punishments ban WHERE ban.user_id=u.id
+        u.status='ACTIVE' AND NOT EXISTS (SELECT 1 FROM account_closures ac WHERE ac.active_owner=u.id) AND NOT EXISTS (SELECT 1 FROM punishments ban WHERE ban.user_id=u.id
         AND ban.status='ACTIVE' AND ban.scope_code IN ('ACCOUNT','LOGIN','ALL')
         AND ban.start_at<=UTC_TIMESTAMP(3) AND (ban.is_permanent=1 OR ban.end_at>UTC_TIMESTAMP(3)))
         """;

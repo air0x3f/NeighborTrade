@@ -22,10 +22,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
+    private final org.springframework.jdbc.core.JdbcTemplate safetyDb;
+
     private final JwtService jwtService;
     private final AccountAccessService accountAccessService;
 
-    public JwtAuthenticationFilter(JwtService jwtService, AccountAccessService accountAccessService) {
+    public JwtAuthenticationFilter(JwtService jwtService, AccountAccessService accountAccessService, org.springframework.jdbc.core.JdbcTemplate safetyDb) {
+        this.safetyDb=safetyDb;
         this.jwtService = jwtService;
         this.accountAccessService = accountAccessService;
     }
@@ -56,6 +59,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
+            String path=request.getServletPath();
+            if (path.isEmpty()) path=request.getRequestURI();
+            if(path.startsWith("/api/assistant/") && "POST".equals(request.getMethod())
+                    && safetyDb.queryForObject("SELECT COUNT(*) FROM account_privacy WHERE user_id=? AND preferences->>'$.ai'='false'",Integer.class,userId.get())>0){
+                response.setStatus(403);
+                return;
+            }
+            if(path.startsWith("/api/ops/exports") && safetyDb.queryForObject(
+                    "SELECT COUNT(*) FROM account_sessions WHERE jti=? AND verified_at>UTC_TIMESTAMP(3)-INTERVAL 15 MINUTE AND revoked_at IS NULL",
+                    Integer.class,jwtService.sessionKey(authorization))==0){
+                response.setStatus(403);
+                return;
+            }
             List<SimpleGrantedAuthority> authorities = principal.get().roles().stream()
                     .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
                     .toList();

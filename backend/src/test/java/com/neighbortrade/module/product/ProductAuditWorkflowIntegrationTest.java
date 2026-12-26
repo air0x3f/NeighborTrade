@@ -126,6 +126,7 @@ class ProductAuditWorkflowIntegrationTest {
         }
         for (Long userId : userIds) {
             jdbcTemplate.update("DELETE FROM user_roles WHERE user_id=?", userId);
+            jdbcTemplate.update("DELETE FROM account_sessions WHERE user_id=?", userId);
             jdbcTemplate.update("DELETE FROM users WHERE id=?", userId);
         }
         productIds.clear();

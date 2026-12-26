@@ -18,6 +18,7 @@ import java.util.Set;
 
 @Entity
 @Table(name = "users")
+@org.hibernate.annotations.DynamicUpdate
 public class UserEntity {
 
     @Id

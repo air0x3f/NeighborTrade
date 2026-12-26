@@ -21,6 +21,7 @@ if sys.argv[1]=="up" and os.environ.get("NT_V18_NETWORK") and not overlay.exists
     folder.mkdir(parents=True,exist_ok=True)
     overlay.write_text("networks: {web: {ipam: {config: [{subnet: "+str(web)+"}]}}, data: {internal: true, ipam: {config: [{subnet: "+str(data)+"}]}}}\n")
 if overlay.exists():os.environ["COMPOSE_FILE"]+=os.pathsep+str(overlay)
+os.environ["COMPOSE_FILE"]+=os.pathsep+str(root/"deploy/v18-local.yaml")
 location=folder/"port"
 if location.is_symlink():raise SystemExit("Redirected port file")
 port=int(location.read_text()) if location.exists() else 18019

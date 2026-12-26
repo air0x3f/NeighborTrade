@@ -42,6 +42,8 @@ public class AuthService {
     private final SnowflakeIdGenerator idGenerator;
     private final JwtService jwtService;
     private final AccountAccessService accountAccessService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.jdbc.core.JdbcTemplate db;
     private final String dummyPasswordHash;
 
     public AuthService(UserRepository userRepository,
@@ -118,6 +120,9 @@ public class AuthService {
         }
 
         UserEntity authenticated = user.get();
+        // Serialize token creation with credential replacement. Never write back a stale password.
+        if (!hash.equals(db.queryForObject("SELECT password_hash FROM users WHERE id=? AND status<>'DEACTIVATED' FOR UPDATE",
+                String.class, authenticated.getId()))) throw new ApiException(ErrorCode.INVALID_CREDENTIALS);
         authenticated.setLastLoginAt(LocalDateTime.now(ZoneOffset.UTC));
         userRepository.save(authenticated);
 

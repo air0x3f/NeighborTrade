@@ -61,7 +61,7 @@ public class AccountAccessService {
 
     private AccessResponse access(UserEntity user) {
         Set<String> scopes = accountRestrictionRepository.activeScopes(user.getId());
-        boolean limited = user.getStatus() != UserStatus.ACTIVE
+        boolean limited = scopes.contains("CLOSING") || user.getStatus() != UserStatus.ACTIVE
                 || scopes.stream().anyMatch(Set.of("ACCOUNT", "LOGIN", "ALL")::contains);
         return new AccessResponse(user.getStatus().name(), Set.copyOf(scopes), limited,
                 !limited && !scopes.contains("LISTING"), !limited && !scopes.contains("TRADING"),

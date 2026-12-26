@@ -112,6 +112,11 @@ public class NotificationService {
                     || !java.util.Objects.equals(head.businessId(),row.businessId())) {
                 throw new NotificationDeliverySupport.InvariantFailure("Notification association changed");
             }
+            if(("NEW_FOLLOWER".equals(row.notificationType()) || "FOLLOWED_PRODUCT".equals(row.notificationType()))
+                    && "PENDING".equals(row.deliveryStatus()) && !notificationRepository.allowsSocial(row.recipientId(),row.notificationType())){
+                delivery.suppressClaim(claim,row,"SUPPRESSED_SOCIAL_PREFERENCE");
+                return;
+            }
             if("SWAP_MATCH".equals(row.notificationType()) && "PENDING".equals(row.deliveryStatus())
                     && !matchPolicy.getObject().valid(row.recipientId(),row.dedupeKey())){
                 delivery.suppressClaim(claim,row,"SUPPRESSED_STALE_MATCH");
