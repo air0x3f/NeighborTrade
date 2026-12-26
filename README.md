@@ -2,6 +2,8 @@
 
 ## V19 质量候选
 
+[第二轮专项复验](docs/quality/v19-r1.md)补充登录接口对照、消息恢复、移动端、导出与百炼联调。最终发布结果见交付目录 17-V19-R1。
+
 [启动和演示](docs/delivery/V19交接.md) · [历史追踪](docs/quality/v19-trace.md) · [本轮验证](docs/quality/v19-verification.md)。默认回环端口 18020。
 
 ## V18 安全与隐私
