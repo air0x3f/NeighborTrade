@@ -14,7 +14,7 @@
 | product | 84 |
 | reservation | 41 |
 | review | 13 |
-| user | 22 |
+| user | 27 |
 
 ## 业务模块依赖
 
@@ -44,6 +44,7 @@
 - review → product
 - review → reservation
 - review → user
+- user → notification
 
 ## 路由候选
 
@@ -300,6 +301,22 @@
 | GET | /api/auth/credit | backend\src\main\java\com\neighbortrade\module\user\controller\CreditController.java |
 | GET | /api/auth/profile | backend\src\main\java\com\neighbortrade\module\user\controller\ProfileController.java |
 | PUT | /api/auth/profile | backend\src\main\java\com\neighbortrade\module\user\controller\ProfileController.java |
+| GET | /api/safety/privacy | backend\src\main\java\com\neighbortrade\module\user\safety\PrivacyController.java |
+| POST | /api/safety/privacy | backend\src\main\java\com\neighbortrade\module\user\safety\PrivacyController.java |
+| POST | /api/safety/minimize | backend\src\main\java\com\neighbortrade\module\user\safety\PrivacyController.java |
+| POST | /api/safety/export | backend\src\main\java\com\neighbortrade\module\user\safety\PrivacyController.java |
+| GET | /api/safety/closure | backend\src\main\java\com\neighbortrade\module\user\safety\PrivacyController.java |
+| POST | /api/safety/closure/{action} | backend\src\main\java\com\neighbortrade\module\user\safety\PrivacyController.java |
+| GET | /api/safety/risks | backend\src\main\java\com\neighbortrade\module\user\safety\RiskController.java |
+| POST | /api/safety/risks/check | backend\src\main\java\com\neighbortrade\module\user\safety\RiskController.java |
+| POST | /api/safety/risks/{id} | backend\src\main\java\com\neighbortrade\module\user\safety\RiskController.java |
+| GET | /api/safety | backend\src\main\java\com\neighbortrade\module\user\safety\SafetyController.java |
+| POST | /api/safety/reauth | backend\src\main\java\com\neighbortrade\module\user\safety\SafetyController.java |
+| POST | /api/safety/logout | backend\src\main\java\com\neighbortrade\module\user\safety\SafetyController.java |
+| POST | /api/safety/revoke | backend\src\main\java\com\neighbortrade\module\user\safety\SafetyController.java |
+| POST | /api/safety/password | backend\src\main\java\com\neighbortrade\module\user\safety\SafetyController.java |
+| POST | /api/safety/verify | backend\src\main\java\com\neighbortrade\module\user\safety\SafetyController.java |
+| POST | /api/recovery/request | backend\src\main\java\com\neighbortrade\module\user\safety\SafetyController.java |
 
 ## 需要处理的问题
 

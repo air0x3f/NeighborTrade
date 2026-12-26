@@ -1,0 +1,19 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+title 单设备撤销
+actor 用户
+participant 安全中心
+database MySQL
+participant HTTP
+participant 聊天
+用户 -> 安全中心 : 选择设备并复验
+安全中心 -> MySQL : 锁本人，核对当前会话
+安全中心 -> MySQL : 吊销目标，撤销导出，Outbox 与审计
+MySQL --> 安全中心 : 提交
+HTTP -> MySQL : 校验签名后核验会话
+MySQL --> HTTP : 已撤销，拒绝私有访问
+聊天 -> MySQL : 握手、发送与定期检查
+MySQL --> 聊天 : 拒绝旧票据或关闭连接
+@enduml

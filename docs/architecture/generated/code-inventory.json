@@ -241,6 +241,11 @@
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\repository\\CreditProjectionRepository.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\repository\\RoleRepository.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\repository\\UserRepository.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\AccountSecurity.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\ClosureService.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\PrivacyController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\RiskController.java",
+      "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\SafetyController.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\service\\AccountAccessService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\service\\AuthService.java",
       "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\service\\CreditService.java",
@@ -354,6 +359,10 @@
     [
       "review",
       "user"
+    ],
+    [
+      "user",
+      "notification"
     ]
   ],
   "routeCandidates": [
@@ -1611,6 +1620,86 @@
       "method": "PUT",
       "path": "/api/auth/profile",
       "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\controller\\ProfileController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/safety/privacy",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\PrivacyController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/safety/privacy",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\PrivacyController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/safety/minimize",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\PrivacyController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/safety/export",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\PrivacyController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/safety/closure",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\PrivacyController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/safety/closure/{action}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\PrivacyController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/safety/risks",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\RiskController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/safety/risks/check",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\RiskController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/safety/risks/{id}",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\RiskController.java"
+    },
+    {
+      "method": "GET",
+      "path": "/api/safety",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\SafetyController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/safety/reauth",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\SafetyController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/safety/logout",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\SafetyController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/safety/revoke",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\SafetyController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/safety/password",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\SafetyController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/safety/verify",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\SafetyController.java"
+    },
+    {
+      "method": "POST",
+      "path": "/api/recovery/request",
+      "source": "backend\\src\\main\\java\\com\\neighbortrade\\module\\user\\safety\\SafetyController.java"
     }
   ],
   "violations": [],

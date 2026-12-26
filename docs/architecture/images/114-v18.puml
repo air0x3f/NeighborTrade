@@ -1,0 +1,25 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+title Flyway V19 增量关系
+entity users
+entity account_sessions
+entity account_verified_emails
+entity account_challenges
+entity account_privacy
+entity account_closures
+entity account_cleanup_items
+entity account_risk_cases
+entity account_risk_reviews
+users ||--o{ account_sessions
+users ||--o| account_verified_emails
+users ||--o{ account_challenges
+users ||--o| account_privacy
+users ||--o{ account_closures
+account_closures ||--o{ account_cleanup_items
+users ||--o{ account_risk_cases : 当事人
+users |o--o{ account_risk_cases : 初审
+account_risk_cases ||--o{ account_risk_reviews
+users ||--o{ account_risk_reviews : 操作人
+@enduml

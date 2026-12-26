@@ -1,0 +1,18 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #276455
+title 账号申请与隔离演练
+[*] --> 正常
+正常 --> 等待 : 原密码复验及确认
+等待 --> 正常 : 撤回
+等待 --> 暂缓 : 演示账号到期且存在保全项
+暂缓 --> 正常 : 撤回
+暂缓 --> 匿名化 : 阻塞解除且再次检查
+等待 --> 匿名化 : 指定演示账号到期且检查通过
+匿名化 --> [*]
+note right of 等待
+正式账号无自动终态
+允许履约和救济
+end note
+@enduml

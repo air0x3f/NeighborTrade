@@ -1097,6 +1097,388 @@ paths:
           description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
       security:
       - bearerAuth: []
+  /api/safety/verify:
+    post:
+      tags:
+      - safety-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Safety_verify
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Command'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/safety/risks/{id}:
+    post:
+      tags:
+      - risk-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Risk_review
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/safety/risks/check:
+    post:
+      tags:
+      - risk-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Risk_check
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/safety/revoke:
+    post:
+      tags:
+      - safety-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Safety_revoke
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Command'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/safety/reauth:
+    post:
+      tags:
+      - safety-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Safety_reauthenticate
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Command'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/safety/privacy:
+    get:
+      tags:
+      - privacy-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Privacy_privacy
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - privacy-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Privacy_save
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Privacy'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/safety/password:
+    post:
+      tags:
+      - safety-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Safety_change
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Command'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/safety/minimize:
+    post:
+      tags:
+      - privacy-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Privacy_minimize
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/safety/logout:
+    post:
+      tags:
+      - safety-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Safety_logout
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/safety/export:
+    post:
+      tags:
+      - privacy-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Privacy_export
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Confirm'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/safety/closure/{action}:
+    post:
+      tags:
+      - privacy-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Privacy_close
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: action
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Confirm'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
   /api/reviews/{id}/reply:
     post:
       tags:
@@ -1614,6 +1996,64 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/ApiResponseLong'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/recovery/reset:
+    post:
+      tags:
+      - safety-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Safety_recover
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Command'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/recovery/request:
+    post:
+      tags:
+      - safety-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Safety_recover_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Command'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
         '401':
           description: 未认证或登录失效
         '403':
@@ -2557,7 +2997,7 @@ paths:
     post:
       tags:
       - meet-controller
-      description: 角色门禁：hasRole('USER') and @accountAccessService.requireCapability(#p0,'TRADING')；数据归属和状态约束仍由应用服务验证。
+      description: 角色门禁：hasRole('USER') and @accountAccessService.requireCapability(#p0,'FULFILLMENT')；数据归属和状态约束仍由应用服务验证。
       operationId: Meet_act
       parameters:
       - name: root
@@ -5307,6 +5747,102 @@ paths:
           type: integer
           format: int32
           default: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/safety:
+    get:
+      tags:
+      - safety-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Safety_center
+      parameters:
+      - name: Authorization
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/safety/risks:
+    get:
+      tags:
+      - risk-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Risk_list
+      parameters:
+      - name: queue
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseObject'
+        '401':
+          description: 未认证或登录失效
+        '403':
+          description: 角色或业务访问权限不足
+        '400':
+          description: 参数校验不通过
+        '409':
+          description: 业务状态、版本或幂等内容冲突；需刷新后明确重新确认
+      security:
+      - bearerAuth: []
+  /api/safety/closure:
+    get:
+      tags:
+      - privacy-controller
+      description: 数据归属和状态约束仍由应用服务验证。
+      operationId: Privacy_preview
       responses:
         '200':
           description: OK
@@ -9523,6 +10059,51 @@ components:
         closedAt:
           type: string
           format: date-time
+    Command:
+      type: object
+      properties:
+        password:
+          type: string
+        next:
+          type: string
+        scope:
+          type: string
+        key:
+          type: string
+        email:
+          type: string
+        code:
+          type: string
+    Decision:
+      type: object
+      properties:
+        action:
+          type: string
+        reason:
+          type: string
+        password:
+          type: string
+    Privacy:
+      type: object
+      properties:
+        search:
+          type: boolean
+        ai:
+          type: boolean
+        footprints:
+          type: boolean
+        preview:
+          type: boolean
+        receipts:
+          type: boolean
+        version:
+          type: integer
+          format: int64
+    Confirm:
+      type: object
+      properties:
+        password:
+          type: string
     CreateReservationRequest:
       required:
       - productId
@@ -9973,40 +10554,6 @@ components:
           format: date-time
     JsonNode:
       type: object
-    Command:
-      type: object
-      properties:
-        request:
-          type: string
-          format: uuid
-        products:
-          type: array
-          items:
-            type: integer
-            format: int64
-        versions:
-          type: array
-          items:
-            type: integer
-            format: int64
-        replyId:
-          type: integer
-          format: int64
-        revision:
-          type: integer
-          format: int32
-        turn:
-          type: integer
-          format: int32
-        action:
-          type: string
-        amount:
-          type: number
-        minutes:
-          type: integer
-          format: int32
-        note:
-          type: string
     ApiResponseMapStringObject:
       type: object
       properties:
@@ -10847,34 +11394,6 @@ components:
           maxLength: 1000
           minLength: 0
           type: string
-    Decision:
-      required:
-      - basis
-      - explanation
-      - result
-      - subjectUserId
-      type: object
-      properties:
-        subjectUserId:
-          minimum: 0
-          exclusiveMinimum: true
-          type: integer
-          format: int64
-        result:
-          minLength: 1
-          type: string
-        explanation:
-          maxLength: 10000
-          minLength: 0
-          type: string
-        basis:
-          maxLength: 10000
-          minLength: 0
-          type: string
-        assignmentVersion:
-          minimum: 0
-          type: integer
-          format: int32
     Contact:
       required:
       - contactedAt
