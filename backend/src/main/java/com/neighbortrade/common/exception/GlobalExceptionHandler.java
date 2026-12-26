@@ -2,6 +2,7 @@ package com.neighbortrade.common.exception;
 
 import com.neighbortrade.common.api.ApiResponse;
 import com.neighbortrade.common.api.ErrorCode;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -88,6 +89,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex) {
         return ResponseEntity.status(ErrorCode.METHOD_NOT_ALLOWED.status())
                 .body(ApiResponse.failure(ErrorCode.METHOD_NOT_ALLOWED, ex.getMessage()));
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> missingResource() {
+        return ResponseEntity.status(ErrorCode.NOT_FOUND.status())
+                .body(ApiResponse.failure(ErrorCode.NOT_FOUND));
     }
 
     @ExceptionHandler(Exception.class)

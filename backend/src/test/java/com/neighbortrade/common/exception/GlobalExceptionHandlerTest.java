@@ -28,6 +28,15 @@ class GlobalExceptionHandlerTest {
             .andExpect(status().isNotAcceptable()).andExpect(content().string(""));
     }
 
+    @Test
+    void unknownRouteReturnsNotFoundWithoutEchoingPath() throws Exception {
+        mockMvc.perform(get("/api/no-route-v20-example"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"))
+                .andExpect(jsonPath("$.message").value("Resource not found"));
+    }
+
     @Autowired
     private MockMvc mockMvc;
 
