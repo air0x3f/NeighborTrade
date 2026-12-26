@@ -76,6 +76,10 @@ public class AccountAccessService {
         boolean allowed = switch (capability) {
             case "LISTING" -> access.canPublish();
             case "TRADING" -> access.canTrade();
+            // Existing obligations survive a closure request. All original restrictions still apply.
+            case "FULFILLMENT" -> access.canTrade() ||
+                    (access.restrictedScopes().contains("CLOSING") && "ACTIVE".equals(access.status())
+                    && java.util.Collections.disjoint(access.restrictedScopes(),Set.of("ACCOUNT","LOGIN","ALL","TRADING")));
             case "COMMUNICATION" -> access.canCommunicate();
             default -> throw new IllegalArgumentException("Unknown account capability");
         };

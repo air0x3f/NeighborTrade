@@ -246,6 +246,9 @@ export function connect(me: string | undefined) {
     )
       return;
     try {
+      // Never show cached preview consent when another device has disabled it.
+      const permission = await api<Pref>(base + "/settings");
+      if (!current() || !permission.alerts) return;
       const list = await api<Thread[]>(base + "/inbox?unread=true");
       if (!current() || !myPrefs.value?.alerts) return;
       const activePeer =
@@ -258,7 +261,10 @@ export function connect(me: string | undefined) {
       if (item)
         window.dispatchEvent(
           new CustomEvent("nt-chat-alert", {
-            detail: myPrefs.value.preview ? item.summary : "收到新的私聊消息",
+            detail:
+              permission.preview && myPrefs.value.preview
+                ? item.summary
+                : "收到新的私聊消息",
           }),
         );
     } catch {

@@ -58,7 +58,7 @@ public class CancellationService {
         tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
-    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'TRADING')")
+    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'FULFILLMENT')")
     public CancellationResponse create(AuthenticatedUser actor, Long reservationId, String reason) {
         String normalized=reason(reason);
         Long id=transaction(() -> {
@@ -94,7 +94,7 @@ public class CancellationService {
         });
     }
 
-    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'TRADING')")
+    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'FULFILLMENT')")
     public CancellationResponse resolve(AuthenticatedUser actor, Long requestId, String action, String note) {
         if (!Set.of("APPROVED","REJECTED","WITHDRAWN").contains(action)) throw new IllegalArgumentException("Invalid cancellation action");
         if (note != null && note.length()>1000) throw new ApiException(ErrorCode.VALIDATION_ERROR);

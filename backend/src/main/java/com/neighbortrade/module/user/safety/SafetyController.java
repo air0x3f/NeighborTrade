@@ -44,6 +44,12 @@ public class SafetyController {
             "mail",capture,"verified",db.queryForObject("SELECT COUNT(*) FROM account_verified_emails v JOIN users u ON v.user_id=u.id AND u.email=v.email WHERE u.id=?",Integer.class,u.id())>0));
     }
 
+    @PostMapping("/safety/reauth")
+    public ApiResponse<?> reauthenticate(@AuthenticationPrincipal AuthenticatedUser u,@RequestHeader("Authorization") String auth,@RequestBody Command c){
+        a.verify(u.id(),auth,c.password);
+        return ApiResponse.success(true);
+    }
+
     @PostMapping("/safety/logout")
     public ApiResponse<?> logout(@AuthenticationPrincipal AuthenticatedUser u,@RequestHeader("Authorization") String auth) {
         db.update("UPDATE account_sessions SET revoked_at=UTC_TIMESTAMP(3) WHERE user_id=? AND jti=? AND revoked_at IS NULL",u.id(),a.jwt.sessionKey(auth));

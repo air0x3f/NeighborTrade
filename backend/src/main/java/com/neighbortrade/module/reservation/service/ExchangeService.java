@@ -213,7 +213,7 @@ public class ExchangeService {
         }));
         if(accepted==0)throw new ApiException(ErrorCode.CONFLICT,"The exchange proposal expired");return accepted;
     }
-    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'TRADING')")
+    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'FULFILLMENT')")
     public void finishOffer(AuthenticatedUser actor,long proposal,boolean withdraw) {
         boolean expired=ReservationTransactionRetry.execute(()->tx.execute(status -> {
             var row=lock(proposal);participant(actor,row);

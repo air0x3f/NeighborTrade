@@ -279,7 +279,9 @@ public class ReservationService {
             throw new ApiException(ErrorCode.RESERVATION_PRODUCT_NOT_AVAILABLE,
                     "Buyer account is not active");
         }
-        if (product.sellerStatus() != UserStatus.ACTIVE) {
+        if (product.sellerStatus() != UserStatus.ACTIVE ||
+                !coordination.rows("SELECT id FROM account_closures WHERE active_owner IN (?,?) FOR SHARE",
+                        actor.id(),lockedProduct.sellerId()).isEmpty()) {
             throw new ApiException(ErrorCode.RESERVATION_PRODUCT_NOT_AVAILABLE,
                     "Seller account is not active");
         }
@@ -389,7 +391,7 @@ public class ReservationService {
         return detail(actor, reservationId);
     }
 
-    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'TRADING')")
+    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'FULFILLMENT')")
     public ReservationDetailResponse reject(AuthenticatedUser actor,
                                             Long reservationId,
                                             String reason) {
@@ -402,7 +404,7 @@ public class ReservationService {
         return detail(actor, reservationId);
     }
 
-    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'TRADING')")
+    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'FULFILLMENT')")
     public ReservationDetailResponse withdraw(AuthenticatedUser actor,
                                               Long reservationId,
                                               String reason) {

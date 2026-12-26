@@ -50,7 +50,7 @@ public class TradeArrangementService {
         transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
-    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'TRADING')")
+    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'FULFILLMENT')")
     public TradeArrangementResponse create(AuthenticatedUser actor, Long reservationId, CreateTradeArrangementRequest input) {
         if (input == null || input.expectedLatestVersion() == null || input.expectedLatestVersion() < 0) {
             throw new ApiException(ErrorCode.VALIDATION_ERROR, "expectedLatestVersion must be a nonnegative integer");
@@ -110,7 +110,7 @@ public class TradeArrangementService {
         });
     }
 
-    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'TRADING')")
+    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'FULFILLMENT')")
     public TradeArrangementResponse confirm(AuthenticatedUser actor, Long id) {
         return write(() -> {
             Locked locked = lock(actor, id);
@@ -156,7 +156,7 @@ public class TradeArrangementService {
         });
     }
 
-    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'TRADING')")
+    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'FULFILLMENT')")
     public TradeArrangementResponse reject(AuthenticatedUser actor, Long id, String reason) {
         if (reason == null || reason.isBlank() || reason.length() > 1000) {
             throw new ApiException(ErrorCode.VALIDATION_ERROR, "Rejection reason must contain 1 to 1000 characters");

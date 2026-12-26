@@ -65,7 +65,7 @@ public class CompletionService {
         });
     }
 
-    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'TRADING')")
+    @org.springframework.security.access.prepost.PreAuthorize("@accountAccessService.requireCapability(#p0, 'FULFILLMENT')")
     public CompletionResponse confirm(AuthenticatedUser actor, Long reservationId, String expectedContext) {
         if (expectedContext == null || expectedContext.isBlank() || expectedContext.length() > 100) {
             throw new ApiException(ErrorCode.VALIDATION_ERROR, "expectedContext is required");

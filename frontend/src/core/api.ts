@@ -242,6 +242,20 @@ export async function api<T>(
           response.status,
         );
       if (!("data" in envelope)) throw httpError(response.status);
+      if (
+        typeof window !== "undefined" &&
+        method === "POST" &&
+        token &&
+        /^[/]api[/](products|chat[/]peers[/][0-9]+[/]messages|negotiations(?:[/][0-9]+)?)$/.test(
+          path,
+        )
+      ) {
+        const version = getSessionVersion();
+        window.setTimeout(() => {
+          if (version === getSessionVersion() && token)
+            void api("/api/safety/risks/check", "POST").catch(() => {});
+        }, 500);
+      }
       return envelope.data as T;
     },
     signal,

@@ -295,9 +295,7 @@ onBeforeUnmount(() => {
       <main class="main-content">
         <RouterView
           :key="
-            (route.meta.roles || route.meta.auth
-              ? 'private'
-              : auth.user?.id || 'guest') +
+            (auth.user?.id || 'guest') +
             ':' +
             (route.path === '/operations' || route.path === '/my/reports'
               ? route.path + ':' + auth.user?.id

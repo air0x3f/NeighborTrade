@@ -54,7 +54,7 @@ public class MeetController {
     }
     boolean swap(long root){return !db.rows("SELECT id FROM exchange_proposals WHERE first_reservation_id=?",root).isEmpty();}
     @PostMapping
-    @PreAuthorize("hasRole('USER') and @accountAccessService.requireCapability(#p0,'TRADING')")
+    @PreAuthorize("hasRole('USER') and @accountAccessService.requireCapability(#p0,'FULFILLMENT')")
     @Transactional(isolation=Isolation.READ_COMMITTED)
     public ApiResponse<Object> act(@AuthenticationPrincipal AuthenticatedUser user,@PathVariable long root,@RequestBody Input input){
         var trade=trades.lockTrade(root);

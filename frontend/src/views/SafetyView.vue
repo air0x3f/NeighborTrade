@@ -218,6 +218,15 @@ async function decide(r: Risk, d: string) {
           "
           >更改密码</el-button
         >
+        <div class="buttons" v-if="hasRole('ADMIN')">
+          <el-button
+            :disabled="busy || !password"
+            @click="action('reauth', { password })"
+            >复验运营导出权限</el-button
+          >
+          <RouterLink to="/operations">返回运营工作台</RouterLink>
+          <small>复验后十五分钟内可发起导出，下载票据五分钟有效。</small>
+        </div>
         <h3>邮箱 · {{ center.verified ? "已验证" : "未验证" }}</h3>
         <template v-if="center.mail">
           <p>邮件仅投递至演示环境的隔离收件箱。</p>
