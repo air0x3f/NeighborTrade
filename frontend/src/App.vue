@@ -87,7 +87,19 @@ const after = router.afterEach(() => {
   menu.value = false;
   refreshUnread();
 });
-function signOut() {
+let channel: BroadcastChannel | undefined;
+function recheck() {
+  if (auth.user) void api("/api/auth/me").catch(() => {});
+}
+async function signOut() {
+  const current = auth.user;
+  try {
+    await api("/api/safety/logout", "POST");
+  } catch {
+    ElMessage.warning("未确认服务端退出，请在安全中心核对设备。");
+  }
+  if (auth.user !== current) return;
+  channel?.postMessage("recheck");
   logout();
   void router.push("/");
   ElMessage.success("已退出登录");
@@ -101,6 +113,11 @@ function expired(event: Event) {
     void router.replace({ path: "/login", query: { next } });
 }
 onMounted(() => {
+  if (typeof BroadcastChannel !== "undefined") {
+    channel = new BroadcastChannel("nt-safety");
+    channel.onmessage = recheck;
+  }
+  window.addEventListener("focus", recheck);
   document.addEventListener("visibilitychange", refreshUnread);
   window.addEventListener("nt-session-expired", expired);
   window.addEventListener("nt-notice-read", queueUnread);
@@ -109,6 +126,8 @@ onMounted(() => {
   refreshUnread();
 });
 onBeforeUnmount(() => {
+  channel?.close();
+  window.removeEventListener("focus", recheck);
   after();
   document.removeEventListener("visibilitychange", refreshUnread);
   window.clearTimeout(noticeTimer);
@@ -220,6 +239,9 @@ onBeforeUnmount(() => {
         >
         <RouterLink to="/assistant" class="nav-item"
           ><span class="nav-icon" aria-hidden="true">✦</span>AI 助手</RouterLink
+        >
+        <RouterLink v-if="auth.user" to="/safety" class="nav-item"
+          ><span class="nav-icon">◇</span>安全与隐私</RouterLink
         >
         <RouterLink v-if="auth.user" to="/account" class="nav-item"
           ><span class="nav-icon">◉</span>我的账户</RouterLink

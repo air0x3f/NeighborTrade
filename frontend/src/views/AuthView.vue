@@ -146,6 +146,9 @@ async function submit() {
           >{{ register ? "注册并登录" : "登录" }}</el-button
         ></el-form
       >
+      <p class="auth-switch" v-if="!register">
+        <RouterLink to="/recover">忘记密码</RouterLink>
+      </p>
       <p class="auth-switch">
         {{ register ? "已有账户？" : "还没有账户？"
         }}<RouterLink

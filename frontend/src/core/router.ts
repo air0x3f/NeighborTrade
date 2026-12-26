@@ -4,6 +4,16 @@ export const router = createRouter({
   history: createWebHistory(),
   routes: [
     {
+      path: "/safety",
+      component: () => import("../views/SafetyView.vue"),
+      meta: { title: "安全与隐私", auth: true },
+    },
+    {
+      path: "/recover",
+      component: () => import("../views/RecoverView.vue"),
+      meta: { title: "找回密码" },
+    },
+    {
       path: "/operations",
       component: () => import("../views/OperationsView.vue"),
       meta: { title: "运营工作台", roles: ["ADMIN", "AUDITOR", "OPERATOR"] },
