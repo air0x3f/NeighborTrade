@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontSize 17
+rectangle "演示项目" {
+ component "Nginx" as W
+ component "Spring Boot" as B
+ database "MySQL 8.4" as D
+ folder "附件卷" as F
+}
+actor 浏览器 as U
+U -right-> W : 127.0.0.1
+W -right-> B : HTTP / WebSocket
+B --> D : JDBC
+B --> F : 文件读写
+artifact "同一停写点的备份" as P
+D --> P : 逻辑导出
+F --> P : 文件归档
+node "独立恢复项目" as R
+P -right-> R : 仅导入空卷
+@enduml

@@ -1,0 +1,23 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam sequenceMessageAlign center
+actor 买家
+participant "议价服务" as N
+participant "预约服务" as R
+database MySQL as D
+participant "通知任务" as J
+actor 卖家
+买家 -> N: 提交正式报价
+卖家 -> N: 接受当前轮次
+N -> D: 锁定商品并复核版本
+alt 仍可成交
+ N -> R: 在同一事务创建预约
+ R -> D: 保存占用、快照和通知
+ N -> D: 写入分摊与成交关联并提交
+ J -> D: 提交后领取投递任务
+else 商品已占用或版本已变
+ N --> 卖家: 返回冲突，刷新后再操作
+end
+@enduml
