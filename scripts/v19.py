@@ -4,8 +4,8 @@ from prepare_secrets import secret_folder
 from pathlib import Path
 
 root=Path(__file__).resolve().parents[1]
-if len(sys.argv)!=2 or sys.argv[1] not in ('up','status','stop','demo'):
-    raise SystemExit("usage: python scripts/v19.py up|status|stop|demo")
+if len(sys.argv)!=2 or sys.argv[1] not in ('up','status','stop','demo','samples'):
+    raise SystemExit("usage: python scripts/v19.py up|status|stop|demo|samples")
 os.environ.update(COMPOSE_PROJECT_NAME="neighbortrade-v19",NT_SECRET_PREFIX="v19/",
                   NT_LOCAL_TAG="v19",COMPOSE_FILE=str(root/"docker-compose.yml"))
 # Docker Desktop may have exhausted its default bridge pool. Only override
@@ -39,7 +39,10 @@ print(f'http://127.0.0.1:{port}',flush=True)
 os.environ["FRONTEND_PORT"]=str(port)
 def run(script,*args):
     subprocess.run([sys.executable,str(root/"scripts"/script),*args],check=True,cwd=root)
-if sys.argv[1]=="demo":
+if sys.argv[1]=="samples":
+    from seed_demo_products import main
+    main(benchmark=True)
+elif sys.argv[1]=="demo":
     import json
     accounts = folder / "demo-accounts.json"
     products = folder / "demo-products.json"
