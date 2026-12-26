@@ -1,5 +1,9 @@
 # NeighborTrade 变更记录
 
+## V20 最终集成
+
+[启动与恢复](docs/delivery/V20交接.md) · [用户与管理](docs/delivery/V20操作.md) · [演示](docs/delivery/V20答辩.md) · [验收](docs/quality/v20-verification.md)。独立部署使用 18021，修复未知资源误报 500。以下为历史版本。
+
 ## V19 质量候选
 
 [第二轮专项复验](docs/quality/v19-r1.md)补充登录接口对照、消息恢复、移动端、导出与百炼联调。最终发布结果见交付目录 17-V19-R1。

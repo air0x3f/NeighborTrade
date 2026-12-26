@@ -1,5 +1,9 @@
 # NeighborTrade Skill 真实使用记录
 
+## V20
+
+执行 arch-doc-sync 的 inventory.py --root . 并与运行时合同对照。静态清单不能替代运行时路由。
+
 ## 2026-12-19 V12
 
 执行 project-scaffold 的只读校验和 arch-doc-sync 源码清单。26 个冻结文件一致。静态候选 203，运行时 OpenAPI 204 项，依据运行时导出更新接口文档。静态图仅反映编译依赖，另查连接握手与事务测试。
