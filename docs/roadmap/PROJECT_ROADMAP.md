@@ -1,6 +1,6 @@
 # NeighborTrade 版本计划
 
-## V18 账号安全、隐私与风险治理 · 开发中
+## V18 账号安全、隐私与风险治理 · 本地专项复验完成，最终封版见交付报告
 
 [验收矩阵](../quality/v18-acceptance-checklist.md)
 

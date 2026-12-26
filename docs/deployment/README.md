@@ -1,5 +1,9 @@
 # 本地部署与验证
 
+## V18 本机隔离
+
+执行 `python scripts/v18.py up`，再执行 demo、status 或 stop。V18 使用 neighbortrade-v18、.secrets/v18 和独立卷。若默认网络池耗尽，仅在确认私有 /27 未被占用后设置 NT_V18_NETWORK。演示专属 deploy/v18-local.yaml 使用临时邮件目录，勿用于公网部署。正式环境无邮件渠道时保持关闭，勿启用 NT_DISPOSABLE_LOGIN。参见[升级演练](../database/v18.md)。
+
 ## V17 本版入口
 
 在仓库根目录执行 `python scripts/v17.py up`、`python scripts/v17.py status` 和 `python scripts/v17.py demo`。运行端口默认 18018，冲突时以启动器输出为准。使用 `python scripts/v17.py stop` 停止，重新 up 保留同卷数据。Docker 默认地址耗尽时，先核对网络占用，再为首次 up 设置 NT_V17_NETWORK 为一个空闲私网 /27。已选网络保存在本版密钥目录。详见[交接](../delivery/V17交接.md)。
