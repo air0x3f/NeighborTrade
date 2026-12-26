@@ -14,6 +14,40 @@ class LocalSecretTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         (root/'backend').mkdir();(root/'backend/pom.xml').write_text('<project/>');(root/'docker-compose.yml').write_text('services: {}')
         return root
+    def test_v20_resumes_partial_demo_without_recreating_users(self):
+        import json, os, runpy
+        from unittest.mock import patch
+        from contextlib import redirect_stdout
+        from io import StringIO
+        folder = self.fixture()
+        launcher = PROJECT_ROOT / 'scripts/v20.py'
+        (folder/'demo-accounts.json').write_text('{}')
+        saved = folder/'demo-products.json'
+        saved.write_text('{"1":{"listed":true}}')
+        with patch.dict(os.environ, NT_V20_SLOT=""), patch.object(sys, 'argv', [str(launcher), 'demo']), patch(
+                'prepare_secrets.secret_folder', return_value=folder), patch(
+                'subprocess.run') as run, redirect_stdout(StringIO()):
+            runpy.run_path(str(launcher))
+            self.assertEqual(run.call_count, 1)
+            self.assertEqual(Path(run.call_args.args[0][1]).name, 'seed_demo_products.py')
+            self.assertEqual(os.environ['FRONTEND_PORT'], '18021')
+            self.assertEqual(os.environ['COMPOSE_PROJECT_NAME'], 'neighbortrade-v20')
+            saved.write_text(json.dumps({i: {'listed': i < 5, 'submitted': True} for i in range(1, 6)}))
+            run.reset_mock()
+            runpy.run_path(str(launcher))
+            run.assert_not_called()
+
+    def test_v20_rejects_other_slot_secrets(self):
+        import os
+        from unittest.mock import patch
+        from prepare_secrets import secret_folder
+        root = self.fixture()
+        with patch.dict(os.environ, COMPOSE_PROJECT_NAME="neighbortrade-v20-restore", NT_SECRET_PREFIX="v20/"):
+            with self.assertRaises(ValueError):
+                secret_folder(root)
+            os.environ["NT_SECRET_PREFIX"] = "v20-restore/"
+            self.assertEqual(secret_folder(root), root / ".secrets/v20-restore")
+
     def test_v19_resumes_partial_demo_without_recreating_users(self):
         import json, os, runpy
         from unittest.mock import patch
