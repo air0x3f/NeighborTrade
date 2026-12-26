@@ -1,0 +1,15 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+title 公开商品列表的精确计数
+start
+:校验请求和分类权限;
+:按当前身份、商品可见性与稳定排序查询一页;
+if (页未满且位于首页或有返回记录？) then (满足)
+ :总数 = 偏移量 + 本页条数;
+else (不满足)
+ :同一只读事务按原条件执行 COUNT;
+endif
+:返回原分页契约;
+stop
+@enduml

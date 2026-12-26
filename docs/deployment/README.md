@@ -1,5 +1,9 @@
 # 本地部署与验证
 
+## V19 独立运行
+
+[本轮部署和恢复](../delivery/V19交接.md)。沿用 Flyway V19。测试库与演示库分别部署。
+
 ## V18 本机隔离
 
 执行 `python scripts/v18.py up`，再执行 demo、status 或 stop。V18 使用 neighbortrade-v18、.secrets/v18 和独立卷。若默认网络池耗尽，仅在确认私有 /27 未被占用后设置 NT_V18_NETWORK。演示专属 deploy/v18-local.yaml 使用临时邮件目录，勿用于公网部署。正式环境无邮件渠道时保持关闭，勿启用 NT_DISPOSABLE_LOGIN。参见[升级演练](../database/v18.md)。

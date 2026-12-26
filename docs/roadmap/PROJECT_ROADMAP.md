@@ -1,6 +1,6 @@
 # NeighborTrade 版本计划
 
-## V19 性能优化与全量回归 · 开发中
+## V19 性能优化与全量回归 · 候选复核，最终结果见交付资料
 
 [验收阈值](../quality/v19-acceptance-checklist.md)
 

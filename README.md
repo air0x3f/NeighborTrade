@@ -1,5 +1,9 @@
 # NeighborTrade（邻里易物）
 
+## V19 质量候选
+
+[启动和演示](docs/delivery/V19交接.md) · [历史追踪](docs/quality/v19-trace.md) · [本轮验证](docs/quality/v19-verification.md)。默认回环端口 18020。
+
 ## V18 安全与隐私
 
 在根目录执行 `python scripts/v18.py up` 和 `python scripts/v18.py demo`。入口为脚本打印的回环地址，优先 http://127.0.0.1:18019/safety 。仅本地隔离收件箱。账号清理默认关闭。[操作手册](docs/user/使用说明.md) · [架构与数据边界](docs/architecture/v18.md) · [验收矩阵](docs/quality/v18-acceptance-checklist.md) · [交接](docs/delivery/V18交接.md)
