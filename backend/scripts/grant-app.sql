@@ -95,3 +95,11 @@ GRANT SELECT, INSERT, UPDATE ON neighbortrade_dev.`ops_participation` TO 'neighb
 GRANT SELECT, INSERT, UPDATE ON neighbortrade_dev.`ops_reports` TO 'neighbortrade_app'@'127.0.0.1';
 GRANT SELECT, INSERT ON neighbortrade_dev.`ops_commands` TO 'neighbortrade_app'@'127.0.0.1';
 GRANT SELECT, INSERT, DELETE ON neighbortrade_dev.`ops_downloads` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`account_sessions` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`account_verified_emails` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`account_challenges` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON neighbortrade_dev.`account_privacy` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE ON neighbortrade_dev.`account_closures` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE ON neighbortrade_dev.`account_cleanup_items` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE ON neighbortrade_dev.`account_risk_cases` TO 'neighbortrade_app'@'127.0.0.1';
+GRANT SELECT, INSERT ON neighbortrade_dev.`account_risk_reviews` TO 'neighbortrade_app'@'127.0.0.1';

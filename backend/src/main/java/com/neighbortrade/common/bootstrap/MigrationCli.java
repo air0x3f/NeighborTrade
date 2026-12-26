@@ -15,7 +15,7 @@ import java.net.URLDecoder;
 
 /** One-shot migration/provisioning entry point. The web runtime never receives root/migrator secrets. */
 public final class MigrationCli {
-    static final int TARGET=18;
+    static final int TARGET=19;
     static String allowedVersions(){
         return java.util.stream.IntStream.rangeClosed(1,TARGET).mapToObj(i->"'"+i+"'")
                 .collect(java.util.stream.Collectors.joining(","));
@@ -45,7 +45,7 @@ public final class MigrationCli {
                 applyRuntimeGrants(connection,new String(input.readAllBytes(),StandardCharsets.UTF_8),host);
             }
         }
-        System.out.println("V1-V18 validated/applied; runtime DML grants installed on 94 business tables. No migration credential is needed by the web runtime.");
+        System.out.println("V1-V19 validated/applied; runtime DML grants installed on 102 business tables. No migration credential is needed by the web runtime.");
     }
     static void validateTarget(String url) {
         if(url==null || !url.startsWith("jdbc:mysql://"))throw new IllegalArgumentException("Missing isolated JDBC target");
@@ -84,15 +84,15 @@ public final class MigrationCli {
             String name=match.group(2);
             String permissions=switch(name){
                 case "ops_catalog" -> "SELECT, UPDATE";
-                case "ops_commands" -> "SELECT, INSERT";
+                case "account_risk_reviews","ops_commands" -> "SELECT, INSERT";
                 case "ops_downloads" -> "SELECT, INSERT, DELETE";
-                case "ops_content","ops_reports","ops_participation" -> "SELECT, INSERT, UPDATE";
+                case "account_closures","account_cleanup_items","account_risk_cases","ops_content","ops_reports","ops_participation" -> "SELECT, INSERT, UPDATE";
                 default -> "SELECT, INSERT, UPDATE, DELETE";
             };
             if(!permissions.equals(match.group(1)) || !tables.add(name))throw new IllegalArgumentException("Invalid table grant");
             rights.put(name,permissions);
         }
-        if(tables.size()!=94 || tables.contains("flyway_schema_history"))throw new IllegalArgumentException("Expected exactly 94 business table grants");
+        if(tables.size()!=102 || tables.contains("flyway_schema_history"))throw new IllegalArgumentException("Expected exactly 102 business table grants");
         String grantee="'neighbortrade_app'@'"+host+"'";
         Set<String> dml=Set.of("SELECT","INSERT","UPDATE","DELETE");
         try(var statement=connection.prepareStatement("SELECT PRIVILEGE_TYPE FROM information_schema.USER_PRIVILEGES WHERE GRANTEE=? AND PRIVILEGE_TYPE<>'USAGE'")) {

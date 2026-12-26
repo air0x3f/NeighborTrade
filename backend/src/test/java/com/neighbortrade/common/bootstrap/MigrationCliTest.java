@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.*;
 
 class MigrationCliTest {
     @Test void allowsReopeningTheCurrentVolumeButNotFutureVersions() {
-        assertThat(MigrationCli.allowedVersions().split(",")).hasSize(18)
-                .contains("'17'","'18'").doesNotContain("'19'","'0'");
+        assertThat(MigrationCli.allowedVersions().split(",")).hasSize(19)
+                .contains("'17'","'18'","'19'").doesNotContain("'20'","'0'");
     }
     @Test void rejectsExistingMysql80AndOtherSchemasBeforeConnecting() {
         for(String url:new String[]{"jdbc:mysql://127.0.0.1:3306/neighbortrade_dev?x=1","jdbc:mysql://localhost:3306/neighbortrade_dev?x=1","jdbc:mysql://127.0.0.1:3308/neighbortrade_backend_test?x=1","jdbc:mysql://db:3306/another?x=1"})

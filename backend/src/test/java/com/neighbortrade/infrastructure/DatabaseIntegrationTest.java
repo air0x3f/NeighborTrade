@@ -139,11 +139,11 @@ class DatabaseIntegrationTest {
                   AND generation_expression <> ''
                 """, Integer.class);
 
-        assertThat(tables).isEqualTo(94);
-        assertThat(primaryKeys).isEqualTo(94);
-        assertThat(foreignKeys).isEqualTo(210);
-        assertThat(checks).isEqualTo(270);
-        assertThat(generatedColumns).isEqualTo(16);
+        assertThat(tables).isEqualTo(102);
+        assertThat(primaryKeys).isEqualTo(102);
+        assertThat(foreignKeys).isEqualTo(220);
+        assertThat(checks).isEqualTo(274);
+        assertThat(generatedColumns).isEqualTo(17);
     }
 
     @Test
