@@ -14,6 +14,43 @@ class LocalSecretTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         (root/'backend').mkdir();(root/'backend/pom.xml').write_text('<project/>');(root/'docker-compose.yml').write_text('services: {}')
         return root
+    def test_v19_resumes_partial_demo_without_recreating_users(self):
+        import json, os, runpy
+        from unittest.mock import patch
+        from contextlib import redirect_stdout
+        from io import StringIO
+        folder = self.fixture()
+        launcher = PROJECT_ROOT / 'scripts/v19.py'
+        (folder/'demo-accounts.json').write_text('{}')
+        saved = folder/'demo-products.json'
+        saved.write_text('{"1":{"listed":true}}')
+        with patch.dict(os.environ), patch.object(sys, 'argv', [str(launcher), 'demo']), patch(
+                'prepare_secrets.secret_folder', return_value=folder), patch(
+                'subprocess.run') as run, redirect_stdout(StringIO()):
+            runpy.run_path(str(launcher))
+            self.assertEqual(run.call_count, 1)
+            self.assertEqual(Path(run.call_args.args[0][1]).name, 'seed_demo_products.py')
+            self.assertEqual(os.environ['FRONTEND_PORT'], '18020')
+            self.assertEqual(os.environ['COMPOSE_PROJECT_NAME'], 'neighbortrade-v19')
+            saved.write_text(json.dumps({i: {'listed': i < 5, 'submitted': True} for i in range(1, 6)}))
+            run.reset_mock()
+            runpy.run_path(str(launcher))
+            run.assert_not_called()
+
+    def test_v19_must_use_its_own_secret_directory(self):
+        from unittest.mock import patch
+        import prepare_secrets as config
+        root = self.fixture()
+        with patch.dict(config.os.environ, COMPOSE_PROJECT_NAME='neighbortrade-v19', NT_SECRET_PREFIX='v19/'):
+            self.assertEqual(config.secret_folder(root), root/'.secrets'/'v19')
+            for prefix in ('', 'v18/', '../v19/'):
+                config.os.environ['NT_SECRET_PREFIX'] = prefix
+                with self.assertRaises(ValueError):
+                    config.secret_folder(root)
+            config.os.environ.update(COMPOSE_PROJECT_NAME='neighbortrade-v18', NT_SECRET_PREFIX='v19/')
+            with self.assertRaises(ValueError):
+                config.secret_folder(root)
+
     def test_v18_resumes_partial_demo_without_recreating_users(self):
         import json, os, runpy
         from unittest.mock import patch

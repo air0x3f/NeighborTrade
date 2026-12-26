@@ -28,7 +28,7 @@ def main():
     def api(path,body,token=None):
         req=urllib.request.Request(base+path,data=json.dumps(body).encode(),headers={'Content-Type':'application/json',**({'Authorization':'Bearer '+token} if token else {})})
         with open_with_retry(req, timeout=20) as res:return json.load(res)['data']
-    for role,name,label in ([('operator','demo_nt_ops','运营人员')] if directory.name in ('v17','v18') else [])+[('buyer','demo_nt_buyer','买家'),('seller','demo_nt_seller','卖家'),('auditor','demo_nt_auditor','审核员'),('admin','demo_nt_admin','管理员'),('admin2','demo_nt_admin2','独立复核管理员')]+([('buyer2','demo_nt_buyer2','买家乙'),('seller2','demo_nt_seller2','卖家乙')] if directory.name in ('v11c','v12','v13','v13r1','v14','v15','v16','v17','v18') else [])+([('buyer3','demo_nt_buyer3','买家丙')] if directory.name in ('v13','v13r1','v14','v15','v16','v17','v18') else []):
+    for role,name,label in ([('operator','demo_nt_ops','运营人员')] if directory.name in ('v17','v18','v19') else [])+[('buyer','demo_nt_buyer','买家'),('seller','demo_nt_seller','卖家'),('auditor','demo_nt_auditor','审核员'),('admin','demo_nt_admin','管理员'),('admin2','demo_nt_admin2','独立复核管理员')]+([('buyer2','demo_nt_buyer2','买家乙'),('seller2','demo_nt_seller2','卖家乙')] if directory.name in ('v11c','v12','v13','v13r1','v14','v15','v16','v17','v18','v19') else [])+([('buyer3','demo_nt_buyer3','买家丙')] if directory.name in ('v13','v13r1','v14','v15','v16','v17','v18','v19') else []):
         if role not in data:
             password='Demo_'+secrets.token_hex(16)+'!'
             created=api('/api/auth/register',{'username':name,'email':name+'@example.invalid','password':password,'displayName':'演示样例·'+label})
