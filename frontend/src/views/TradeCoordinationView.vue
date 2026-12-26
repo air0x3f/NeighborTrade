@@ -67,9 +67,14 @@ async function action(entry: Entry, claim: boolean) {
   busy.value = true;
   try {
     if (claim) {
-      await ElMessageBox.confirm("确认后会创建正式预约并等待卖家响应。", "确认预约", {
-        confirmButtonText: "创建预约", cancelButtonText: "暂不确认",
-      });
+      await ElMessageBox.confirm(
+        "确认后会创建正式预约并等待卖家响应。",
+        "确认预约",
+        {
+          confirmButtonText: "创建预约",
+          cancelButtonText: "暂不确认",
+        },
+      );
       if (!offerTimer(entry.offeredUntil, Date.now()).open) {
         ElMessage.warning("请刷新核对候补期限");
         await load();
@@ -100,7 +105,9 @@ async function action(entry: Entry, claim: boolean) {
 }
 function exportCalendar(slot: Slot) {
   try {
-    const file = new Blob([handoverCalendar(slot)], { type: "text/calendar;charset=utf-8" });
+    const file = new Blob([handoverCalendar(slot)], {
+      type: "text/calendar;charset=utf-8",
+    });
     const url = URL.createObjectURL(file);
     const link = document.createElement("a");
     link.download = "NeighborTrade.ics";
@@ -134,7 +141,8 @@ onMounted(() => load());
               {{ date(entry.joinedAt) }}
             </p>
             <p v-if="entry.status === 'OFFERED' && entry.offeredUntil">
-              确认截止 {{ date(entry.offeredUntil) }} · {{ offerTimer(entry.offeredUntil, now).text }}
+              确认截止 {{ date(entry.offeredUntil) }} ·
+              {{ offerTimer(entry.offeredUntil, now).text }}
             </p>
           </div>
           <el-button
@@ -172,7 +180,8 @@ onMounted(() => load());
       </el-tab-pane>
       <el-tab-pane label="我的交接日程" name="schedule">
         <p v-if="slots.length" class="muted">
-          日历文件包含时段及提前 15 分钟提醒，省略商品名和地址。改期后请自行更新日历。
+          日历文件包含时段及提前 15
+          分钟提醒，省略商品名和地址。改期后请自行更新日历。
         </p>
         <article v-for="slot in slots" :key="slot.id" class="notice-row">
           <div class="grow">

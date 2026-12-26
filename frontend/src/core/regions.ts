@@ -38,6 +38,7 @@ export function marketRegion(codes?: string[] | null) {
 }
 
 export const marketRegions = regions.map(({ value, label, children }) => ({
-  value, label,
+  value,
+  label,
   children: children?.map((city) => ({ value: city.value, label: city.label })),
 }));

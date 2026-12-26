@@ -3,10 +3,16 @@ import { unreadCounter, unreadPolling } from "./unread";
 
 it("keeps the latest count after network errors and ignores stale replies on logout", async () => {
   let finish!: (count: number) => void;
-  const load = vi.fn<() => Promise<number>>()
+  const load = vi
+    .fn<() => Promise<number>>()
     .mockResolvedValueOnce(3)
     .mockRejectedValueOnce(new Error("offline"))
-    .mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
   const display = vi.fn();
   const refresh = unreadCounter(load, display);
   await refresh(true);

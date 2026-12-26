@@ -1,6 +1,9 @@
 import { latestRequest } from "./latest";
 
-export function unreadCounter(load: () => Promise<number>, update: (count: number) => void) {
+export function unreadCounter(
+  load: () => Promise<number>,
+  update: (count: number) => void,
+) {
   const begin = latestRequest();
   return async (enabled: boolean) => {
     const current = begin();

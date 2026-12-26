@@ -88,6 +88,7 @@ export const intentLabel = (type: string) =>
 
 export function tradePrice(price: number, intent?: string) {
   if (intent === "GIFT") return "免费赠送";
-  if (intent === "EXCHANGE") return price > 0 ? "换物 · 参考 ¥" + money(price) : "以物换物";
+  if (intent === "EXCHANGE")
+    return price > 0 ? "换物 · 参考 ¥" + money(price) : "以物换物";
   return "¥" + money(price);
 }

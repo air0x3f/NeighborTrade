@@ -28,13 +28,11 @@ afterEach(() => {
 
 describe("request lifetime and session ownership", () => {
   it("does not treat a rejected login as expiry of an existing session", async () => {
-    const fetcher = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue(
-        new Response('{"code":"INVALID_CREDENTIALS","data":null}', {
-          status: 401,
-        }),
-      );
+    const fetcher = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response('{"code":"INVALID_CREDENTIALS","data":null}', {
+        status: 401,
+      }),
+    );
     setAccessToken("existing-session");
     await expect(
       api("/api/auth/login", "POST", {
@@ -54,10 +52,13 @@ describe("request lifetime and session ownership", () => {
     vi.stubGlobal("window", browser);
     vi.spyOn(globalThis, "fetch").mockResolvedValue(unauthorized());
     setAccessToken("current-session");
-    await expect(api("/api/my/notifications/unread-count")).rejects.toMatchObject({ status: 401 });
+    await expect(
+      api("/api/my/notifications/unread-count"),
+    ).rejects.toMatchObject({ status: 401 });
     expect(getAccessToken()).toBe("");
     expect(dispatch.mock.calls[0]![0]).toMatchObject({
-      type: "nt-session-expired", detail: { silent: true },
+      type: "nt-session-expired",
+      detail: { silent: true },
     });
   });
 
