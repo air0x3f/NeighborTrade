@@ -40,11 +40,14 @@ const ranges = [
   ["500", "1000"],
   ["1000", ""],
 ];
+const beginCounts = latestRequest();
 async function refreshCounts() {
+  const current = beginCounts();
   try {
-    counts.value = await counters(products.value.map((item) => item.id));
+    const next = await counters(products.value.map((item) => item.id));
+    if (current()) counts.value = next;
   } catch {
-    ElMessage.warning("互动数据暂不可用，请重试");
+    if (current()) ElMessage.warning("互动数据暂不可用，请重试");
   }
 }
 const filters = reactive({ ...applied.filters });
@@ -345,7 +348,7 @@ onMounted(async () => {
           :to="{ path: '/products/' + p.id, query: route.query }"
           class="product-card"
           ><div class="card-image">
-            <SecureImage :src="p.coverImageUrl" :alt="p.title" /><StateTag
+            <SecureImage lazy :src="p.coverImageUrl" :alt="p.title" /><StateTag
               :value="p.availability"
             />
           </div>

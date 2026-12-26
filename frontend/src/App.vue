@@ -3,7 +3,7 @@ import { connect, counts, myPrefs } from "./core/chat";
 import "./chat.css";
 import PersonLink from "./components/PersonLink.vue";
 import { unreadCounter, unreadPolling } from "./core/unread";
-import { ref, watch, onMounted, onBeforeUnmount } from "vue";
+import { nextTick, ref, watch, onMounted, onBeforeUnmount } from "vue";
 import { useRoute } from "vue-router";
 import { ElMessage } from "element-plus";
 import { auth, hasRole, logout } from "./core/auth";
@@ -138,16 +138,33 @@ onBeforeUnmount(() => {
   window.removeEventListener("nt-chat", queueUnread);
   window.removeEventListener("nt-chat-alert", alertPrivate);
 });
+const content = ref<HTMLElement>();
+const menuButton = ref<HTMLButtonElement>();
+const navigation = ref<HTMLElement>();
+async function toggleMenu() {
+  menu.value = !menu.value;
+  await nextTick();
+  if (menu.value) navigation.value?.querySelector("a")?.focus();
+  else menuButton.value?.focus();
+}
 </script>
 <template>
-  <div class="app-shell">
+  <div class="app-shell" @keydown.esc="menu && toggleMenu()">
+    <a class="skip-link" href="#page-content" @click.prevent="content?.focus()"
+      >跳至正文</a
+    >
     <button
       v-if="menu"
       class="nav-scrim"
       aria-label="关闭菜单"
       @click="menu = false"
     ></button>
-    <aside class="sidebar" :class="{ open: menu }">
+    <aside
+      id="navigation"
+      ref="navigation"
+      class="sidebar"
+      :class="{ open: menu }"
+    >
       <RouterLink to="/" class="brand"
         ><span class="brand-symbol">邻</span
         ><span
@@ -258,8 +275,11 @@ onBeforeUnmount(() => {
         <div class="topbar-left">
           <button
             class="mobile-menu"
-            aria-label="打开菜单"
-            @click="menu = !menu"
+            ref="menuButton"
+            aria-controls="navigation"
+            :aria-expanded="menu"
+            :aria-label="menu ? '关闭菜单' : '打开菜单'"
+            @click="toggleMenu"
           >
             ☰</button
           ><span class="breadcrumb"
@@ -292,7 +312,7 @@ onBeforeUnmount(() => {
           >
         </div>
       </header>
-      <main class="main-content">
+      <main id="page-content" ref="content" class="main-content" tabindex="-1">
         <RouterView
           :key="
             (auth.user?.id || 'guest') +

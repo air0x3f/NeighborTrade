@@ -5,6 +5,7 @@ const props = defineProps<{
   src?: string | null;
   alt?: string;
   private?: boolean;
+  lazy?: boolean;
 }>();
 const url = ref(""),
   failed = ref(false);
@@ -51,6 +52,8 @@ onBeforeUnmount(dispose);
     <img
       v-if="url && !failed"
       :src="url"
+      :loading="lazy ? 'lazy' : 'eager'"
+      decoding="async"
       :alt="alt || '商品图片'"
       @error="failed = true"
     />
