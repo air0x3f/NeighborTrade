@@ -29,8 +29,15 @@ public class SafetyController {
     private final JdbcTemplate db;
     private final boolean capture;
 
+    private final Path mailbox;
+
+    @org.springframework.beans.factory.annotation.Autowired
     SafetyController(AccountSecurity a,@Value("${nt.isolated-mailbox:false}") boolean capture) {
-        this.a=a; this.db=a.db; this.capture=capture;
+        this(a,capture,Path.of("/tmp/nt-mail"));
+    }
+
+    SafetyController(AccountSecurity a,boolean capture,Path mailbox) {
+        this.a=a; this.db=a.db; this.capture=capture; this.mailbox=mailbox;
     }
 
     record Command(String password,String next,String scope,String key,String email,String code) {}
@@ -122,7 +129,7 @@ public class SafetyController {
         db.update("INSERT INTO account_challenges(digest,user_id,purpose,destination_hash,expires_at) VALUES(?,?,?,?,UTC_TIMESTAMP(3)+INTERVAL 10 MINUTE)",digest(code),id,purpose,digest(email));
         // Only the local demo container mounts this private in-memory mail spool.
         try {
-            Files.writeString(Path.of("/tmp/nt-mail",purpose+"-"+id+"-"+UUID.randomUUID()+".eml"),
+            Files.writeString(mailbox.resolve(purpose+"-"+id+"-"+UUID.randomUUID()+".eml"),
                     "To: "+email+"\r\nSubject: "+purpose+"\r\n\r\n"+code,StandardOpenOption.CREATE_NEW);
         } catch(java.io.IOException e) {throw new ApiException(SERVICE_UNAVAILABLE);}
     }
