@@ -144,8 +144,14 @@ const navigation = ref<HTMLElement>();
 async function toggleMenu() {
   menu.value = !menu.value;
   await nextTick();
-  if (menu.value) navigation.value?.querySelector("a")?.focus();
-  else menuButton.value?.focus();
+  if (!menu.value) {
+    menuButton.value?.focus();
+    return;
+  }
+  // Wait for the closed drawer's visibility style to be released.
+  requestAnimationFrame(() => {
+    if (menu.value) navigation.value?.querySelector("a")?.focus();
+  });
 }
 </script>
 <template>

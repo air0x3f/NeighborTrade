@@ -1825,7 +1825,7 @@ button:focus-visible {
 }
 @media (max-width: 720px) {
   .sidebar:not(.open) {
-    visibility: hidden;
+    display: none;
   }
   .topbar .mobile-menu,
   .market-filters .fold,
